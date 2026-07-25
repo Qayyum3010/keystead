@@ -1,8 +1,12 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ⚡
+
 # PROJECT CONTEXT
+
 # Paste this at the start of every new Claude chat along with
-#   _subtasks_checklist.md and the SESSION START PROMPT.
+
+# \_subtasks_checklist.md and the SESSION START PROMPT.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ## 1. WHAT WE ARE BUILDING
@@ -16,6 +20,7 @@ Has AI Features: NO — explicitly out of scope for this project.
 Description: Keystead is a web-based property management platform for independent landlords and small property management operations (1–50 units). It centralizes properties, units, leases, rent collection, maintenance, tenant applications, vendor contacts, and tenant communication in one tool. Tenants get a self-service portal to pay rent, track leases, submit maintenance requests, and message their landlord; prospective tenants can view public listings and apply. Property managers get delegated, server-enforced, scoped access to specific properties.
 
 MVP Definition:
+
 - [ ] Landlord can register, create properties/units, and invite tenants
 - [ ] Tenant can accept invite, view lease, pay rent (Stripe), see payment history
 - [ ] Landlord can record manual payments; automated monthly rent charges generate correctly
@@ -28,36 +33,37 @@ MVP Definition:
 - [ ] Core in-app + email notifications fire correctly for all key events
 
 Explicit scope boundaries:
+
 - In MVP: core property/unit/lease/payment/maintenance workflows, auto rent charges, late fees, in-app + email notifications, responsive web.
 - Deferred to V2: e-signature capture, tenant applications/screening (self-reported, not FCRA), public listings + lead capture, vendor contact directory, direct messaging, WebSocket real-time layer, i18n (English + Spanish), multi-currency display, accounting-ready export, expense tracking, dark mode.
 - Explicitly excluded (not just deferred): native mobile apps, SaaS billing/subscriptions, certified legal e-signature (DocuSign-equivalent), real paid credit/background checks, live FX conversion.
 
 ## 2. TECH STACK
 
-| Layer | Technology | Why Chosen |
-|---|---|---|
-| Frontend | React (Vite) + TypeScript | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time |
-| CSS | Tailwind CSS | Fast, consistent dashboard styling with design-token discipline |
-| Components | shadcn/ui | Accessible, owned/customizable (tables, dialogs, forms) |
-| Animation | Framer Motion (sparing use) | Subtle modal/status/drawer transitions |
-| Icons | lucide-react | Consistent icon set |
-| Routing | React Router | Client-side routing across public/landlord/tenant/public-listing route trees |
-| Data fetching | TanStack Query (React Query) | Caching, mutations, optimistic updates |
-| Backend | Node.js + Express + TypeScript | Shared types with frontend, JSON REST API fit |
-| Validation | Zod | Request validation (Express has none built-in) |
-| Database | PostgreSQL (Supabase) | Fundamentally relational domain (properties→units→leases→tenants→payments) |
-| ORM | Prisma | Type-safe queries, versioned migrations |
-| Auth | Supabase Auth | Email/password + invite flows + Row-Level Security tied to Postgres |
-| Real-Time | Supabase Realtime (V2) | Live notifications/messaging/maintenance comments via Postgres change subscriptions, polling fallback |
-| File Storage | Supabase Storage | Lease PDFs, maintenance photos, signature captures; private buckets, signed URLs |
-| Email | Resend | Transactional email (invites, receipts, reminders) |
-| Payments | Stripe (Payment Intents) | Card + ACH rent payments |
-| E-Signature (V2) | signature_pad (OSS) + pdf-lib | Free, self-built acknowledgment signature capture stamped onto PDF |
-| PDF Generation | pdf-lib (fallback Puppeteer) | Fills lease templates/stamps signatures/receipts |
-| i18n (V2) | react-i18next | English + Spanish translation files |
-| Deployment (FE) | Vercel | Zero-config static/edge hosting |
-| Deployment (BE) | Railway | Simple Node+Postgres hosting |
-| Error tracking | Sentry | Frontend + backend error capture |
+| Layer            | Technology                                      | Why Chosen                                                                                                   |
+| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Frontend         | React (Vite) + TypeScript                       | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time       |
+| CSS              | Tailwind CSS v4                                 | Fast, consistent dashboard styling with design-token discipline; CSS-first config via @theme, no config file |
+| Components       | shadcn/ui (Base UI, Vega preset — Lucide/Inter) | Accessible, owned/customizable (tables, dialogs, forms)                                                      |
+| Animation        | Framer Motion (sparing use)                     | Subtle modal/status/drawer transitions                                                                       |
+| Icons            | lucide-react                                    | Consistent icon set                                                                                          |
+| Routing          | React Router                                    | Client-side routing across public/landlord/tenant/public-listing route trees                                 |
+| Data fetching    | TanStack Query (React Query)                    | Caching, mutations, optimistic updates                                                                       |
+| Backend          | Node.js + Express + TypeScript                  | Shared types with frontend, JSON REST API fit                                                                |
+| Validation       | Zod                                             | Request validation (Express has none built-in)                                                               |
+| Database         | PostgreSQL (Supabase)                           | Fundamentally relational domain (properties→units→leases→tenants→payments)                                   |
+| ORM              | Prisma                                          | Type-safe queries, versioned migrations                                                                      |
+| Auth             | Supabase Auth                                   | Email/password + invite flows + Row-Level Security tied to Postgres                                          |
+| Real-Time        | Supabase Realtime (V2)                          | Live notifications/messaging/maintenance comments via Postgres change subscriptions, polling fallback        |
+| File Storage     | Supabase Storage                                | Lease PDFs, maintenance photos, signature captures; private buckets, signed URLs                             |
+| Email            | Resend                                          | Transactional email (invites, receipts, reminders)                                                           |
+| Payments         | Stripe (Payment Intents)                        | Card + ACH rent payments                                                                                     |
+| E-Signature (V2) | signature_pad (OSS) + pdf-lib                   | Free, self-built acknowledgment signature capture stamped onto PDF                                           |
+| PDF Generation   | pdf-lib (fallback Puppeteer)                    | Fills lease templates/stamps signatures/receipts                                                             |
+| i18n (V2)        | react-i18next                                   | English + Spanish translation files                                                                          |
+| Deployment (FE)  | Vercel                                          | Zero-config static/edge hosting                                                                              |
+| Deployment (BE)  | Railway                                         | Simple Node+Postgres hosting                                                                                 |
+| Error tracking   | Sentry                                          | Frontend + backend error capture                                                                             |
 
 AI Provider: N/A — no AI features in scope.
 
@@ -68,10 +74,12 @@ Approach: Mobile-first for tenant portal and public listing pages; landlord/PM d
 Breakpoints: sm 640px / md 768px / lg 1024px / xl 1280px / 2xl 1536px
 
 Mobile navigation:
+
 - Landlord/PM app: sidebar collapses to an off-canvas drawer (slide-in from left, 300ms cubic-bezier(0.4,0,0.2,1), triggered by hamburger icon) on screens ≤1024px; bottom icon-only nav bar alternative on mobile (Dashboard, Properties, Payments, Maintenance, More).
 - Tenant portal: fixed bottom tab bar (Home, Lease, Payments, Maintenance, More), 64px height, mobile-first; simplified top nav on desktop.
 
 Key layout shifts per screen type:
+
 - Stat card rows: grid-cols-4 (desktop) → 2×2 grid (tablet) → stacked 1-col (mobile)
 - Data tables: full `<table>` (desktop) → horizontal-scroll table (tablet) → stacked cards with `data-label` pseudo-headers (mobile, <768px)
 - Tabs: horizontal tab bar (desktop) → horizontal scrollable pill selector (mobile), no visible scrollbar
@@ -86,48 +94,48 @@ Touch target minimum: 44×44px (all icon buttons, nav items, checkboxes, table r
 Skipped — no AI features in scope per project spec.
 
 ## 5. PROJECT FOLDER STRUCTURE
+
 /keystead (monorepo)
-├── /frontend                      # React + Vite + TS SPA
-│   ├── /src
-│   │   ├── components/
-│   │   │   ├── ui/                # Button, Input, Modal, Toast, Badge, Card, Table, Skeleton, ThemeToggle, AnimatedModal
-│   │   │   ├── layout/             # SideNavBar, TopNavBar, TenantBottomTabBar, TenantTopNav, PageTransition, NotificationsPanel
-│   │   │   ├── modals/              # RecordPaymentModal, InviteManagerModal, AddVendorModal
-│   │   │   └── onboarding/          # StepProperty, StepUnit, StepInvite
-│   │   ├── pages/                  # One file per screen (Landing, Login, Signup, LandlordDashboard, PropertyDetail, LeaseDetail, TenantDashboard, MakePayment, etc.)
-│   │   ├── layouts/                 # LandlordLayout, TenantLayout
-│   │   ├── routes/                  # publicRoutes, landlordRoutes, tenantRoutes
-│   │   ├── hooks/
-│   │   │   ├── queries/             # useProperties, useUnits, useLeases, usePayments, useMaintenanceRequests
-│   │   │   ├── useAuth.ts, useTheme.ts, useMediaQuery.ts
-│   │   │   └── useRealtimeNotifications.ts, useRealtimeComments.ts (V2)
-│   │   ├── contexts/                # AuthContext, ThemeContext, ToastContext
-│   │   ├── lib/
-│   │   │   ├── api/                 # properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, auth.ts, reports.ts, uploads.ts
-│   │   │   ├── validation/          # authSchemas.ts, propertySchemas.ts, leaseSchemas.ts (Zod, mirrors backend)
-│   │   │   ├── apiClient.ts, queryClient.ts, motionVariants.ts, supabase.ts
-│   │   └── styles/                  # index.css (Tailwind + design tokens)
-│   ├── tailwind.config.js
-│   ├── vite.config.ts
-│   └── .env.example
-├── /backend                        # Node + Express + TS REST API
-│   ├── /src
-│   │   ├── routes/                  # auth.ts, properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
-│   │   ├── controllers/             # one per route file above
-│   │   ├── services/                 # leaseService.ts, stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
-│   │   ├── middleware/               # requireAuth.ts, requireRole.ts, requirePropertyAccess.ts, validate.ts, rateLimit.ts, errorHandler.ts
-│   │   ├── jobs/                     # generateRentCharges.ts, applyLateFees.ts, scheduler.ts
-│   │   ├── emails/templates/         # tenantInvite, paymentReceipt, paymentReceivedLandlord, rentDueReminder, rentOverdueAlert, lateFeeApplied, newMaintenanceRequest, maintenanceStatusUpdate, leaseExpiringSoon
-│   │   ├── lib/                      # supabase.ts
-│   │   └── index.ts
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   ├── seed.ts
-│   │   ├── rls_policies.sql
-│   │   └── migrations/
-│   └── .env.example
-├── /shared                          # Shared TS types (User, Property, Unit, Lease, Payment, MaintenanceRequest, Notification, etc.)
-└── /docs                             # QA logs, roadmap, smoke test notes
+├── /frontend # React + Vite + TS SPA
+│ ├── /src
+│ │ ├── components/
+│ │ │ ├── ui/ # shadcn (Base UI/Vega) Button, Input, Dialog, Select + Modal, Toast, Badge, Card, Table, Skeleton, ThemeToggle, AnimatedModal
+│ │ │ ├── layout/ # SideNavBar, TopNavBar, TenantBottomTabBar, TenantTopNav, PageTransition, NotificationsPanel
+│ │ │ ├── modals/ # RecordPaymentModal, InviteManagerModal, AddVendorModal
+│ │ │ └── onboarding/ # StepProperty, StepUnit, StepInvite
+│ │ ├── pages/ # One file per screen (Landing, Login, Signup, LandlordDashboard, PropertyDetail, LeaseDetail, TenantDashboard, MakePayment, etc.)
+│ │ ├── layouts/ # LandlordLayout, TenantLayout
+│ │ ├── routes/ # publicRoutes, landlordRoutes, tenantRoutes
+│ │ ├── hooks/
+│ │ │ ├── queries/ # useProperties, useUnits, useLeases, usePayments, useMaintenanceRequests
+│ │ │ ├── useAuth.ts, useTheme.ts, useMediaQuery.ts
+│ │ │ └── useRealtimeNotifications.ts, useRealtimeComments.ts (V2)
+│ │ ├── contexts/ # AuthContext, ThemeContext, ToastContext
+│ │ ├── lib/
+│ │ │ ├── api/ # properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, auth.ts, reports.ts, uploads.ts
+│ │ │ ├── validation/ # authSchemas.ts, propertySchemas.ts, leaseSchemas.ts (Zod, mirrors backend)
+│ │ │ ├── apiClient.ts, queryClient.ts, motionVariants.ts, supabase.ts
+│ │ └── styles/ # index.css (Tailwind v4 @theme + design tokens)
+│ ├── vite.config.ts
+│ └── .env.example
+├── /backend # Node + Express + TS REST API
+│ ├── /src
+│ │ ├── routes/ # auth.ts, properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
+│ │ ├── controllers/ # one per route file above
+│ │ ├── services/ # leaseService.ts, stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
+│ │ ├── middleware/ # requireAuth.ts, requireRole.ts, requirePropertyAccess.ts, validate.ts, rateLimit.ts, errorHandler.ts
+│ │ ├── jobs/ # generateRentCharges.ts, applyLateFees.ts, scheduler.ts
+│ │ ├── emails/templates/ # tenantInvite, paymentReceipt, paymentReceivedLandlord, rentDueReminder, rentOverdueAlert, lateFeeApplied, newMaintenanceRequest, maintenanceStatusUpdate, leaseExpiringSoon
+│ │ ├── lib/ # supabase.ts
+│ │ └── index.ts
+│ ├── prisma/
+│ │ ├── schema.prisma
+│ │ ├── seed.ts
+│ │ ├── rls_policies.sql
+│ │ └── migrations/
+│ └── .env.example
+├── /shared # Shared TS types (User, Property, Unit, Lease, Payment, MaintenanceRequest, Notification, etc.)
+└── /docs # QA logs, roadmap, smoke test notes
 
 ## 6. DATABASE SCHEMA
 
@@ -236,6 +244,7 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 ## 10. DESIGN SYSTEM SUMMARY
 
 **Colors (light mode primary tokens):**
+
 - Primary `#022448` (sidebar, primary buttons, brand) · on-primary `#ffffff`
 - Primary container `#1e3a5f` (hover/active states)
 - Secondary `#2c6197` (links, secondary CTAs)
@@ -246,7 +255,7 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 
 **Custom hex overrides:** brand-navy `#1E3A5F` · brand-navy-light `#EBF1F8` (info banners) · gray-bg-alt `#F7F8FA` · error-red `#D64545` · success-green `#2F9E44` · warning-amber `#E8A33D` · warning-orange `#f97316` (high priority chip) · info-blue-accent `#3B6EA5` (focus rings)
 
-**Dark mode:** activated via `class="dark"` on `<html>`; Material-3 tonal inversion (primary becomes `#adc8f5`, background `#12141a`, surface-container-lowest `#0d0e13`); 200ms transition on all color properties.
+**Dark mode:** activated via `class="dark"` on `<html>`; implemented in Tailwind v4 via `@custom-variant dark (&:where(.dark, .dark *));` in index.css (v4 has no `darkMode` config option). Material-3 tonal inversion (primary becomes `#adc8f5`, background `#12141a`, surface-container-lowest `#0d0e13`); 200ms transition on all color properties.
 
 **Typography:** Inter (400/500/600/700/800/900) + Material Symbols Outlined for icons. Scale: display-lg 48px/700, headline-lg 32px/700 (H1 desktop, 24px mobile), headline-md 24px/700 (H2), headline-sm 20px/700 (H3/card titles), body-md 16px/400 (default), body-sm 14px/400, label-md 14px/600 (buttons/labels), label-sm 12px/600 (badges/captions).
 
@@ -271,12 +280,14 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 ## 11. DESIGN REFERENCE INSTRUCTIONS
 
 Designs stored in:
+
 - `_designs/screens/` — desktop PNG screenshots
 - `_designs/html_exports/` — desktop HTML/CSS per screen
 - `_designs/ALL_SCREENS_HTML.md` — all screens combined
 - `_designs/DESIGN_SYSTEM.md` — full design + responsive + AI component guide
 
 INSTRUCTION FOR AI when building any frontend screen or component:
+
 1. Ask me to paste that screen's section from ALL_SCREENS_HTML.md
 2. Also reference `_user_flows_and_screens.md` for that screen's content requirements
 3. Build desktop layout first — match the Stitch design exactly
@@ -309,27 +320,69 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 
 ## 13. CURRENT PROGRESS
 
-Last updated: 2026-07-15
+Last updated: 2026-07-25
 
-Completed subtasks: None yet. Starting from subtask 1.1.1.
+Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1, 1.2.1, 1.3.1, 1.4.1, 1.5.1, 1.5.2, 1.6.1, 1.7.1, 1.8.1, 1.9.1, 1.9.2
 
 Current subtask:
-  ID: 0.1.1
-  Title: Install Node.js LTS and Git
-  Goal: Install Node 20.x LTS and Git on dev machine, verify with `node -v` and `git --version`
-  Files involved: none
+ID: 1.10.1
+Title: Set up dark mode toggle infra
+Goal: Confirm `@custom-variant dark` in index.css works end-to-end with a real toggle mechanism (class on `<html>`), ahead of building the actual ThemeContext/ThemeToggle component in Phase 5
+Files involved: frontend/src/index.css (already has the custom-variant, per 1.5.2), frontend/src/App.tsx (temporary manual toggle test only)
+Note: since Tailwind v4 has no `tailwind.config.js`, this subtask is a CSS/DOM verification step, not a config-file edit — see Known Issues.
 
 Next subtask:
-  ID: 0.1.2
-  Title: Install package manager (pnpm)
+ID: 2.1.1
+Title: Write Prisma schema (MVP tables)
 
 ## 14. ACTIVE CODEBASE
 
-No code yet — starting fresh.
+**/backend/package.json** — Express + TS backend with dev/build/start/lint scripts, cors/dotenv/express deps, ESLint/Prettier/ts-node-dev devDeps. Also has prisma + @prisma/client (added in 1.9.1).
+
+**/backend/tsconfig.json** — strict TS config targeting ES2020, `@shared/*` path alias to `/shared`. No `baseUrl` (removed — conflicting/version-fragile behavior of `ignoreDeprecations` across TS 5.9.3 forced dropping `baseUrl` entirely rather than suppressing the warning; `paths` still resolves correctly without it).
+
+**/backend/.eslintrc.cjs** — ESLint config for TS backend, extends recommended + prettier.
+
+**/backend/.prettierrc** — `{ semi: true, singleQuote: false, trailingComma: "all", printWidth: 90, tabWidth: 2 }`
+
+**/backend/src/index.ts** — Express app with CORS, JSON body parsing, `/health` route, listens on `process.env.PORT || 4000`.
+
+**/backend/prisma/schema.prisma** — generated by `prisma init`, not yet populated with models (Phase 2 — next subtask).
+
+**/backend/.env** — `DATABASE_URL` now set to the real Supabase Postgres connection string (completed in 1.9.2). Gitignored — never committed.
+
+**/frontend** — Vite + React + TS scaffold via `npm create vite@latest -- --template react-ts`.
+
+**/frontend/.eslintrc.cjs** — ESLint config for TS+React frontend (adds react-hooks plugin), extends recommended + prettier.
+
+**/frontend/.prettierrc** — same formatting rules as backend.
+
+**/frontend/vite.config.ts** — Vite config with `@vitejs/plugin-react` and `@tailwindcss/vite` plugin (Tailwind v4's Vite-native integration — no PostCSS config needed), plus `@` alias → `./src` and `@shared` alias → `/shared`.
+
+**/frontend/src/index.css** — Tailwind v4 CSS-first setup: `@import "tailwindcss";` followed by an `@theme` block defining the full Keystead design-token palette (--color-primary, --color-secondary, --color-tertiary, --color-error, --color-warning-_, --color-surface-_, --color-brand-navy, --color-gray-bg-alt, --color-info-blue-accent), Inter font family, custom spacing scale (--spacing-xs through --spacing-2xl), border radius scale (--radius-chip/DEFAULT/modal/pill), card/modal shadows. Dark mode enabled via `@custom-variant dark (&:where(.dark, .dark *));` (v4 has no `tailwind.config.js` `darkMode` option). No `tailwind.config.js` or `postcss.config.js` exists in this project — v4 is fully CSS-config-driven.
+
+**/frontend/tsconfig.json** — strict TS config with `@/*` alias → `./src` (added to satisfy shadcn/ui CLI's import-alias requirement) and `@shared/*` alias → `/shared`; `types: ["vite/client"]` added explicitly for CSS/asset module declarations. No `baseUrl` and no project `references` (both removed — `references` required `composite: true` on `tsconfig.node.json` which isn't needed since Vite handles bundling independently of `tsc`; `baseUrl` dropped for the same version-fragility reason as backend).
+
+**/frontend/components.json** — generated by `npx shadcn@latest init`; library: Base UI, preset: Vega (Lucide icons / Inter font), matching our design system's icon and font choices.
+
+**/frontend/src/components/ui/** — shadcn/ui Button, Input, Dialog, Select installed via `npx shadcn@latest add` (Base UI primitives under the hood, not Radix).
+
+**/shared/types/index.ts** — Full shared domain types: `User`, `UserRole`, `Property`, `Unit`, `UnitStatus`, `Lease`, `LeaseStatus`, `LateFeeType`, `Payment`, `PaymentType`, `PaymentMethod`, `PaymentStatus`, `MaintenanceRequest`, `MaintenancePriority`, `MaintenanceStatus`, `Notification` — imported via `@shared/*` from both frontend and backend.
+
+**Libraries installed but not yet wired into app structure (Phase 5/6 will wire these into providers):** framer-motion, lucide-react, react-router-dom, @tanstack/react-query.
+
+**Verification status:** `npx tsc --noEmit` passes cleanly with zero errors in both `/frontend` and `/backend` (TS 5.9.3 in both, confirmed matching versions).
 
 ## 15. SESSION LOG
 
 - 2026-07-15: Planning complete. Project definition, full feature list, user flows/screen docs, design system, implementation plan, and granular subtask checklist all finalized. Ready to start Phase 0.
+- 2026-07-15: Phase 0 complete — Node/Git/pnpm verified, VS Code extensions installed, GitHub repo created with /frontend and /backend, Supabase/Stripe/Resend/Vercel/Railway/Sentry accounts created, env templates written, Supabase/Vercel/Railway CLIs installed. Ready to start Phase 1 (project scaffolding).
+- 2026-07-16: Hit a GitHub push-protection block — a real Stripe test secret key had been committed into `backend/.env.example`. Resolved by rotating the Stripe test key and resetting git history via an orphan branch + force push, plus adding a proper `.gitignore` for `.env`/`node_modules`. Repo is now clean.
+- 2026-07-16: Phase 1 subtasks 1.1.1–1.9.1 complete — backend (Express+TS) and frontend (Vite+React+TS) scaffolded, ESLint/Prettier configured on both, shadcn/ui base components installed, framer-motion/lucide-react/react-router-dom/react-query installed, `/shared/types` created with all core domain types wired via `@shared/*` path alias, Prisma initialized (schema.prisma generated, not yet populated).
+- 2026-07-16: Corrected 1.5.1/1.5.2 — initial instructions were written for Tailwind v3 (`tailwind.config.js` + `postcss.config.js`). Rewrote for Tailwind v4: installed `tailwindcss` + `@tailwindcss/vite`, added the Vite plugin directly in `vite.config.ts` (no PostCSS config file), and moved all design tokens into `index.css` via the `@theme` directive. Dark mode now uses `@custom-variant dark` instead of the old `darkMode: 'class'` config option.
+- 2026-07-16: `npx shadcn@latest init` failed on import-alias validation — added `@/*` alias to `tsconfig.json`/`vite.config.ts` alongside `@shared/*`. Re-ran init successfully with Base UI + Vega preset (Lucide/Inter). Installed button/input/dialog/select components.
+- 2026-07-16 to 2026-07-25: Chased a series of `tsc --noEmit` errors across both `/frontend` and `/backend` tsconfigs — `rootDir` conflicting with the `../shared` include, `baseUrl` deprecation warnings with inconsistent/version-fragile `ignoreDeprecations` values (tried `"6.0"` and `"5.0"`, both rejected depending on context), broken `references` to `tsconfig.node.json` (missing `composite: true`), and a missing `vite/client` types declaration causing CSS import errors. Final fix: dropped `baseUrl` and `references` entirely from both configs (unnecessary once `paths` doesn't depend on `baseUrl`), added `types: ["vite/client"]` to frontend. Confirmed both projects run TS 5.9.3 and `npx tsc --noEmit` now passes cleanly with zero errors in both.
+- 2026-07-25: Completed 1.9.2 — Prisma connected to Supabase via `DATABASE_URL` in `/backend/.env`. Phase 1 subtasks 1.1.1–1.9.2 all complete. Ready for 1.10.1 (dark mode toggle verification) then Phase 2 (Prisma schema).
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
@@ -339,4 +392,8 @@ No code yet — starting fresh.
 - **WebSocket real-time layer:** meaningfully increases backend complexity (connection handling, reconnection, scaling) — strong candidate to defer past MVP even though listed as V2.
 - **Public listing pages / lead capture:** expands the app's identity toward "marketing tool" — confirm this scope expansion is still wanted.
 - **Vendor directory:** kept deliberately lightweight (private contact list, not a marketplace) — confirm this matches intent.
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- **Secrets hygiene:** a real Stripe test key was accidentally committed once already (resolved via history reset + rotation). Reinforce: `.env` files must stay gitignored and only `.env.example` (blank values) gets committed — this now also applies to the real `DATABASE_URL` set in 1.9.2, confirm it was never staged/committed.
+- **Tailwind v4 migration:** all remaining checklist items and any future Claude sessions referencing `tailwind.config.js` (e.g. subtask 1.10.1 "Set up dark mode Tailwind config") need to be interpreted as CSS `@theme`/`@custom-variant` edits in `index.css`, not config-file edits. Confirmed and applied for 1.10.1's rewritten scope above.
+- **tsconfig `baseUrl`/`ignoreDeprecations` fragility:** resolved by removing `baseUrl` entirely from both tsconfigs rather than trying to pin a correct `ignoreDeprecations` value — the accepted value differed inconsistently across runs on the same TS 5.9.3 install, so avoid reintroducing `baseUrl` unless a real need for it arises (e.g. a library that specifically requires it).
+- **1.9.2 verification gap:** Prisma→Supabase connection was confirmed complete by user statement only; no `npx prisma db pull` / connection-test output was reviewed in-chat (expected, since it would expose the connection string). Worth a quick sanity check (e.g. `npx prisma db pull --print` truncated, or just proceeding to 2.1.1 and letting the first real migration confirm connectivity).
+- **Project dump upload:** user referenced an exported "project dump" file in this session intended for review, but the uploaded document arrived empty on Claude's end — recommend re-uploading if it contained code, config, or file-tree data not otherwise captured in this session log.

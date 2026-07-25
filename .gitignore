@@ -10,3 +10,4 @@ __pycache__/ *.pyc venv/ .venv/ *.egg-info/ .pytest_cache/
 .DS_Store Thumbs.db *.log
 coverage/ supabase/.temp/
 *.zip
+/generated/prisma

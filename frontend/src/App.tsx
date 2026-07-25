@@ -1,7 +1,26 @@
-export default function App() {
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { useTheme } from "@/hooks/useTheme";
+
+function ThemeTestButton() {
+  const { theme, toggleTheme } = useTheme();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-red-500">
-      <h1 className="text-4xl font-bold text-white">Tailwind v4 Works!</h1>
-    </div>
+    <button
+      onClick={toggleTheme}
+      className="px-4 py-2 rounded-lg bg-primary text-on-primary"
+    >
+      Current theme: {theme}
+    </button>
   );
 }
+
+function App() {
+  return (
+    <ThemeProvider>
+      <div className="min-h-screen bg-surface text-on-surface dark:bg-brand-navy dark:text-white flex items-center justify-center">
+        <ThemeTestButton />
+      </div>
+    </ThemeProvider>
+  );
+}
+
+export default App;
