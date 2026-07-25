@@ -11,3 +11,427 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─────────────────────────────────────────────
+// USERS
+// ─────────────────────────────────────────────
+
+enum UserRole {
+  LANDLORD
+  PROPERTY_MANAGER
+  TENANT
+}
+
+model User {
+  id                String            @id @default(uuid())
+  email             String            @unique
+  passwordHash      String            @map("password_hash")
+  fullName          String            @map("full_name")
+  phone             String?
+  role              UserRole
+  preferredLanguage String            @default("en") @map("preferred_language")
+  emailVerified     Boolean           @default(false) @map("email_verified")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  properties            Property[]
+  managedProperties     PropertyManager[]
+  leases                Lease[]
+  paymentsRecorded      Payment[]
+  maintenanceSubmitted  MaintenanceRequest[]  @relation("MaintenanceTenant")
+  maintenanceAssigned   MaintenanceRequest[]  @relation("MaintenanceAssignee")
+  maintenanceComments   MaintenanceComment[]
+  notifications         Notification[]
+  applicationsReviewed  RentalApplication[]
+  signatures            LeaseSignature[]
+  vendors               Vendor[]
+  messagesSent          Message[]
+  expensesRecorded      Expense[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// PROPERTIES / UNITS / PROPERTY MANAGERS
+// ─────────────────────────────────────────────
+
+model Property {
+  id           String   @id @default(uuid())
+  landlordId   String   @map("landlord_id")
+  landlord     User     @relation(fields: [landlordId], references: [id], onDelete: Restrict)
+  name         String
+  addressLine1 String   @map("address_line1")
+  addressLine2 String?  @map("address_line2")
+  city         String
+  state        String
+  postalCode   String   @map("postal_code")
+  country      String   @default("US")
+  currency     String   @default("USD")
+  isArchived   Boolean  @default(false) @map("is_archived")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  propertyManagers PropertyManager[]
+  units            Unit[]
+  expenses         Expense[]
+
+  @@index([landlordId])
+  @@map("properties")
+}
+
+enum PropertyManagerStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+model PropertyManager {
+  id         String                @id @default(uuid())
+  userId     String                @map("user_id")
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  propertyId String                @map("property_id")
+  property   Property              @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  invitedBy  String                @map("invited_by")
+  status     PropertyManagerStatus @default(PENDING)
+  createdAt  DateTime              @default(now()) @map("created_at")
+  updatedAt  DateTime              @updatedAt @map("updated_at")
+
+  @@unique([userId, propertyId])
+  @@map("property_managers")
+}
+
+enum UnitStatus {
+  VACANT
+  OCCUPIED
+  MAINTENANCE
+}
+
+model Unit {
+  id         String     @id @default(uuid())
+  propertyId String     @map("property_id")
+  property   Property   @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  unitNumber String     @map("unit_number")
+  bedrooms   Int
+  bathrooms  Decimal    @db.Decimal(3, 1)
+  sqft       Int?       @map("square_feet")
+  baseRent   Decimal    @map("base_rent") @db.Decimal(10, 2)
+  status     UnitStatus @default(VACANT)
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  leases              Lease[]
+  maintenanceRequests  MaintenanceRequest[]
+  listing              UnitListing?
+  applications         RentalApplication[]
+
+  @@unique([propertyId, unitNumber])
+  @@index([propertyId])
+  @@map("units")
+}
+
+// ─────────────────────────────────────────────
+// LEASES / SIGNATURES
+// ─────────────────────────────────────────────
+
+enum LeaseStatus {
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+enum LateFeeType {
+  NONE
+  FLAT
+  PERCENT
+}
+
+model Lease {
+  id               String      @id @default(uuid())
+  unitId           String      @map("unit_id")
+  unit             Unit        @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  tenantId         String      @map("tenant_id")
+  tenant           User        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  startDate        DateTime    @map("start_date")
+  endDate          DateTime    @map("end_date")
+  rentAmount       Decimal     @map("rent_amount") @db.Decimal(10, 2)
+  depositAmount    Decimal?    @map("deposit_amount") @db.Decimal(10, 2)
+  rentDueDay       Int         @map("rent_due_day")
+  lateFeeType      LateFeeType @default(NONE) @map("late_fee_type")
+  lateFeeAmount    Decimal?    @map("late_fee_amount") @db.Decimal(10, 2)
+  gracePeriodDays  Int         @default(0) @map("grace_period_days")
+  status           LeaseStatus @default(ACTIVE)
+  leaseDocumentUrl String?     @map("lease_document_url")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  payments   Payment[]
+  signatures LeaseSignature[]
+  messages   Message[]
+
+  // NOTE: "one active lease per unit" partial unique index
+  // (WHERE status = 'ACTIVE') is not expressible in Prisma schema DSL.
+  // Must be added as raw SQL in the migration generated at 2.10.1.
+
+  @@index([unitId])
+  @@index([tenantId])
+  @@map("leases")
+}
+
+model LeaseSignature {
+  id                String   @id @default(uuid())
+  leaseId           String   @map("lease_id")
+  lease             Lease    @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  signerId          String   @map("signer_id")
+  signer            User     @relation(fields: [signerId], references: [id], onDelete: Restrict)
+  signatureImageUrl String   @map("signature_image_url")
+  ipAddress         String   @map("ip_address")
+  signedAt          DateTime @default(now()) @map("signed_at")
+
+  @@index([leaseId])
+  @@map("lease_signatures")
+}
+
+// ─────────────────────────────────────────────
+// PAYMENTS / EXPENSES
+// ─────────────────────────────────────────────
+
+enum PaymentType {
+  RENT
+  LATE_FEE
+  DEPOSIT
+  OTHER
+}
+
+enum PaymentMethod {
+  STRIPE_CARD
+  STRIPE_ACH
+  CASH
+  CHECK
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id                    String        @id @default(uuid())
+  leaseId               String        @map("lease_id")
+  lease                 Lease         @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  amount                Decimal       @db.Decimal(10, 2)
+  type                  PaymentType   @map("payment_type")
+  method                PaymentMethod @map("payment_method")
+  status                PaymentStatus @default(PENDING)
+  dueDate               DateTime      @map("due_date")
+  paidDate              DateTime?     @map("paid_date")
+  stripePaymentIntentId String?       @map("stripe_payment_intent_id")
+  recordedBy            String?       @map("recorded_by")
+  recordedByUser        User?         @relation(fields: [recordedBy], references: [id], onDelete: Restrict)
+  notes                 String?
+  createdAt             DateTime      @default(now()) @map("created_at")
+
+  @@index([leaseId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("payments")
+}
+
+model Expense {
+  id              String   @id @default(uuid())
+  propertyId      String   @map("property_id")
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  category        String
+  amount          Decimal  @db.Decimal(10, 2)
+  description     String?
+  expenseDate     DateTime @map("expense_date")
+  recordedBy      String   @map("recorded_by")
+  recordedByUser  User     @relation(fields: [recordedBy], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([propertyId])
+  @@map("expenses")
+}
+
+// ─────────────────────────────────────────────
+// MAINTENANCE
+// ─────────────────────────────────────────────
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model MaintenanceRequest {
+  id                      String              @id @default(uuid())
+  unitId                  String              @map("unit_id")
+  unit                    Unit                @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  tenantId                String              @map("tenant_id")
+  tenant                  User                @relation("MaintenanceTenant", fields: [tenantId], references: [id], onDelete: Restrict)
+  title                   String
+  description             String
+  priority                MaintenancePriority @default(MEDIUM)
+  status                  MaintenanceStatus   @default(OPEN)
+  assignedTo              String?             @map("assigned_to")
+  assignedToUser          User?               @relation("MaintenanceAssignee", fields: [assignedTo], references: [id], onDelete: Restrict)
+  estimatedResolutionDate DateTime?           @map("estimated_resolution_date")
+  createdAt               DateTime            @default(now()) @map("created_at")
+  resolvedAt              DateTime?           @map("resolved_at")
+
+  photos   MaintenancePhoto[]
+  comments MaintenanceComment[]
+
+  @@index([unitId])
+  @@index([status])
+  @@map("maintenance_requests")
+}
+
+model MaintenancePhoto {
+  id                   String              @id @default(uuid())
+  maintenanceRequestId String              @map("maintenance_request_id")
+  maintenanceRequest   MaintenanceRequest  @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
+  photoUrl             String              @map("photo_url")
+  uploadedAt           DateTime            @default(now()) @map("uploaded_at")
+
+  @@map("maintenance_photos")
+}
+
+model MaintenanceComment {
+  id                   String              @id @default(uuid())
+  maintenanceRequestId String              @map("maintenance_request_id")
+  maintenanceRequest   MaintenanceRequest  @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
+  authorId             String              @map("author_id")
+  author               User                @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  comment              String
+  createdAt            DateTime            @default(now()) @map("created_at")
+
+  @@map("maintenance_comments")
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  payload   Json
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([readAt])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────
+// V2 — LISTINGS / APPLICATIONS
+// ─────────────────────────────────────────────
+
+model UnitListing {
+  id          String    @id @default(uuid())
+  unitId      String    @unique @map("unit_id")
+  unit        Unit      @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  description String?
+  isPublished Boolean   @default(false) @map("is_published")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  photos ListingPhoto[]
+  leads  ListingLead[]
+
+  @@map("unit_listings")
+}
+
+model ListingPhoto {
+  id            String      @id @default(uuid())
+  unitListingId String      @map("unit_listing_id")
+  unitListing   UnitListing @relation(fields: [unitListingId], references: [id], onDelete: Cascade)
+  photoUrl      String      @map("photo_url")
+  sortOrder     Int         @default(0) @map("sort_order")
+
+  @@map("listing_photos")
+}
+
+model ListingLead {
+  id            String      @id @default(uuid())
+  unitListingId String      @map("unit_listing_id")
+  unitListing   UnitListing @relation(fields: [unitListingId], references: [id], onDelete: Cascade)
+  name          String
+  email         String
+  phone         String?
+  message       String?
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@index([unitListingId])
+  @@map("listing_leads")
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model RentalApplication {
+  id             String            @id @default(uuid())
+  unitId         String            @map("unit_id")
+  unit           Unit              @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  applicantName  String            @map("applicant_name")
+  applicantEmail String            @map("applicant_email")
+  applicantPhone String?           @map("applicant_phone")
+  employmentInfo String?           @map("employment_info")
+  income         Decimal?          @db.Decimal(10, 2)
+  priorAddress   String?           @map("prior_address")
+  references     Json?
+  status         ApplicationStatus @default(PENDING)
+  reviewedBy     String?           @map("reviewed_by")
+  reviewer       User?             @relation(fields: [reviewedBy], references: [id], onDelete: Restrict)
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  @@map("rental_applications")
+}
+
+// ─────────────────────────────────────────────
+// V2 — VENDORS / MESSAGES
+// ─────────────────────────────────────────────
+
+model Vendor {
+  id         String   @id @default(uuid())
+  landlordId String   @map("landlord_id")
+  landlord   User     @relation(fields: [landlordId], references: [id], onDelete: Restrict)
+  name       String
+  trade      String?
+  phone      String?
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("vendors")
+}
+
+model Message {
+  id        String    @id @default(uuid())
+  leaseId   String    @map("lease_id")
+  lease     Lease     @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  senderId  String    @map("sender_id")
+  sender    User      @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  body      String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([leaseId])
+  @@map("messages")
+}
