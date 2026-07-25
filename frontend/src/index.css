@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-primary: #022448;
+  --color-primary-container: #1e3a5f;
+  --color-on-primary: #ffffff;
+  --color-secondary: #2c6197;
+  --color-tertiary: #4db95b;
+
+  --color-success: #2f9e44;
+  --color-success-badge: #8dfa94;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-error-red: #d64545;
+
+  --color-warning-amber: #e8a33d;
+  --color-warning-orange: #f97316;
+
+  --color-surface: #f9f9ff;
+  --color-surface-on-surface: #191c22;
+  --color-surface-on-surface-variant: #43474e;
+  --color-surface-container-lowest: #ffffff;
+
+  --color-outline-variant: #c4c6cf;
+
+  --color-brand-navy: #1e3a5f;
+  --color-brand-navy-light: #ebf1f8;
+
+  --color-gray-bg-alt: #f7f8fa;
+  --color-info-blue-accent: #3b6ea5;
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 48px;
+  --spacing-2xl: 112px;
+
+  /* Border radius */
+  --radius-chip: 4px;
+  --radius-DEFAULT: 8px;
+  --radius-modal: 12px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Dark mode — v4 has no built-in class-based dark variant by default,
+   so we define one explicitly using the custom variant API */
+@custom-variant dark (&:where(.dark, .dark *));

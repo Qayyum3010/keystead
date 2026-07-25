@@ -1,3 +1,134 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚡
+# PROJECT CONTEXT
+# Paste this at the start of every new Claude chat along with
+#   _subtasks_checklist.md and the SESSION START PROMPT.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+## 1. WHAT WE ARE BUILDING
+
+App Name: **Keystead** ("keeping" + "homestead")
+
+Project Type: FULL STACK (decoupled React SPA + Node/Express REST API — not SaaS, not native mobile)
+
+Has AI Features: NO — explicitly out of scope for this project.
+
+Description: Keystead is a web-based property management platform for independent landlords and small property management operations (1–50 units). It centralizes properties, units, leases, rent collection, maintenance, tenant applications, vendor contacts, and tenant communication in one tool. Tenants get a self-service portal to pay rent, track leases, submit maintenance requests, and message their landlord; prospective tenants can view public listings and apply. Property managers get delegated, server-enforced, scoped access to specific properties.
+
+MVP Definition:
+- [ ] Landlord can register, create properties/units, and invite tenants
+- [ ] Tenant can accept invite, view lease, pay rent (Stripe), see payment history
+- [ ] Landlord can record manual payments; automated monthly rent charges generate correctly
+- [ ] Late fees auto-apply after a configurable grace period
+- [ ] Tenant can submit maintenance requests with photos; landlord updates status; both can comment
+- [ ] Lease PDF auto-generates from entered data and is downloadable
+- [ ] Landlord dashboard shows occupancy, income vs. expected, open tickets, expiring leases
+- [ ] Property Manager role has correctly scoped, server-enforced access
+- [ ] Fully responsive on mobile (tenant portal is mobile-first)
+- [ ] Core in-app + email notifications fire correctly for all key events
+
+Explicit scope boundaries:
+- In MVP: core property/unit/lease/payment/maintenance workflows, auto rent charges, late fees, in-app + email notifications, responsive web.
+- Deferred to V2: e-signature capture, tenant applications/screening (self-reported, not FCRA), public listings + lead capture, vendor contact directory, direct messaging, WebSocket real-time layer, i18n (English + Spanish), multi-currency display, accounting-ready export, expense tracking, dark mode.
+- Explicitly excluded (not just deferred): native mobile apps, SaaS billing/subscriptions, certified legal e-signature (DocuSign-equivalent), real paid credit/background checks, live FX conversion.
+
+## 2. TECH STACK
+
+| Layer | Technology | Why Chosen |
+|---|---|---|
+| Frontend | React (Vite) + TypeScript | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time |
+| CSS | Tailwind CSS | Fast, consistent dashboard styling with design-token discipline |
+| Components | shadcn/ui | Accessible, owned/customizable (tables, dialogs, forms) |
+| Animation | Framer Motion (sparing use) | Subtle modal/status/drawer transitions |
+| Icons | lucide-react | Consistent icon set |
+| Routing | React Router | Client-side routing across public/landlord/tenant/public-listing route trees |
+| Data fetching | TanStack Query (React Query) | Caching, mutations, optimistic updates |
+| Backend | Node.js + Express + TypeScript | Shared types with frontend, JSON REST API fit |
+| Validation | Zod | Request validation (Express has none built-in) |
+| Database | PostgreSQL (Supabase) | Fundamentally relational domain (properties→units→leases→tenants→payments) |
+| ORM | Prisma | Type-safe queries, versioned migrations |
+| Auth | Supabase Auth | Email/password + invite flows + Row-Level Security tied to Postgres |
+| Real-Time | Supabase Realtime (V2) | Live notifications/messaging/maintenance comments via Postgres change subscriptions, polling fallback |
+| File Storage | Supabase Storage | Lease PDFs, maintenance photos, signature captures; private buckets, signed URLs |
+| Email | Resend | Transactional email (invites, receipts, reminders) |
+| Payments | Stripe (Payment Intents) | Card + ACH rent payments |
+| E-Signature (V2) | signature_pad (OSS) + pdf-lib | Free, self-built acknowledgment signature capture stamped onto PDF |
+| PDF Generation | pdf-lib (fallback Puppeteer) | Fills lease templates/stamps signatures/receipts |
+| i18n (V2) | react-i18next | English + Spanish translation files |
+| Deployment (FE) | Vercel | Zero-config static/edge hosting |
+| Deployment (BE) | Railway | Simple Node+Postgres hosting |
+| Error tracking | Sentry | Frontend + backend error capture |
+
+AI Provider: N/A — no AI features in scope.
+
+## 3. RESPONSIVENESS STRATEGY
+
+Approach: Mobile-first for tenant portal and public listing pages; landlord/PM dashboard is responsive but data-density-first on desktop.
+
+Breakpoints: sm 640px / md 768px / lg 1024px / xl 1280px / 2xl 1536px
+
+Mobile navigation:
+- Landlord/PM app: sidebar collapses to an off-canvas drawer (slide-in from left, 300ms cubic-bezier(0.4,0,0.2,1), triggered by hamburger icon) on screens ≤1024px; bottom icon-only nav bar alternative on mobile (Dashboard, Properties, Payments, Maintenance, More).
+- Tenant portal: fixed bottom tab bar (Home, Lease, Payments, Maintenance, More), 64px height, mobile-first; simplified top nav on desktop.
+
+Key layout shifts per screen type:
+- Stat card rows: grid-cols-4 (desktop) → 2×2 grid (tablet) → stacked 1-col (mobile)
+- Data tables: full `<table>` (desktop) → horizontal-scroll table (tablet) → stacked cards with `data-label` pseudo-headers (mobile, <768px)
+- Tabs: horizontal tab bar (desktop) → horizontal scrollable pill selector (mobile), no visible scrollbar
+- Modals: centered dialog max-width 480–640px (desktop/tablet) → full-width bottom sheet, rounded top corners only (mobile ≤640px)
+- Two-column detail layouts (Lease Detail, Property Detail, Unit Detail): collapse to single column, primary content first, sidebar/meta content below
+- Forms (Create Lease, Add Property, Onboarding): single column at all breakpoints; sticky submit button becomes full-width bottom bar on mobile
+
+Touch target minimum: 44×44px (all icon buttons, nav items, checkboxes, table row actions), 8px minimum gutter between adjacent interactive elements.
+
+## 4. AI INTEGRATION OVERVIEW
+
+Skipped — no AI features in scope per project spec.
+
+## 5. PROJECT FOLDER STRUCTURE
+/keystead (monorepo)
+├── /frontend                      # React + Vite + TS SPA
+│   ├── /src
+│   │   ├── components/
+│   │   │   ├── ui/                # Button, Input, Modal, Toast, Badge, Card, Table, Skeleton, ThemeToggle, AnimatedModal
+│   │   │   ├── layout/             # SideNavBar, TopNavBar, TenantBottomTabBar, TenantTopNav, PageTransition, NotificationsPanel
+│   │   │   ├── modals/              # RecordPaymentModal, InviteManagerModal, AddVendorModal
+│   │   │   └── onboarding/          # StepProperty, StepUnit, StepInvite
+│   │   ├── pages/                  # One file per screen (Landing, Login, Signup, LandlordDashboard, PropertyDetail, LeaseDetail, TenantDashboard, MakePayment, etc.)
+│   │   ├── layouts/                 # LandlordLayout, TenantLayout
+│   │   ├── routes/                  # publicRoutes, landlordRoutes, tenantRoutes
+│   │   ├── hooks/
+│   │   │   ├── queries/             # useProperties, useUnits, useLeases, usePayments, useMaintenanceRequests
+│   │   │   ├── useAuth.ts, useTheme.ts, useMediaQuery.ts
+│   │   │   └── useRealtimeNotifications.ts, useRealtimeComments.ts (V2)
+│   │   ├── contexts/                # AuthContext, ThemeContext, ToastContext
+│   │   ├── lib/
+│   │   │   ├── api/                 # properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, auth.ts, reports.ts, uploads.ts
+│   │   │   ├── validation/          # authSchemas.ts, propertySchemas.ts, leaseSchemas.ts (Zod, mirrors backend)
+│   │   │   ├── apiClient.ts, queryClient.ts, motionVariants.ts, supabase.ts
+│   │   └── styles/                  # index.css (Tailwind + design tokens)
+│   ├── tailwind.config.js
+│   ├── vite.config.ts
+│   └── .env.example
+├── /backend                        # Node + Express + TS REST API
+│   ├── /src
+│   │   ├── routes/                  # auth.ts, properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
+│   │   ├── controllers/             # one per route file above
+│   │   ├── services/                 # leaseService.ts, stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
+│   │   ├── middleware/               # requireAuth.ts, requireRole.ts, requirePropertyAccess.ts, validate.ts, rateLimit.ts, errorHandler.ts
+│   │   ├── jobs/                     # generateRentCharges.ts, applyLateFees.ts, scheduler.ts
+│   │   ├── emails/templates/         # tenantInvite, paymentReceipt, paymentReceivedLandlord, rentDueReminder, rentOverdueAlert, lateFeeApplied, newMaintenanceRequest, maintenanceStatusUpdate, leaseExpiringSoon
+│   │   ├── lib/                      # supabase.ts
+│   │   └── index.ts
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── seed.ts
+│   │   ├── rls_policies.sql
+│   │   └── migrations/
+│   └── .env.example
+├── /shared                          # Shared TS types (User, Property, Unit, Lease, Payment, MaintenanceRequest, Notification, etc.)
+└── /docs                             # QA logs, roadmap, smoke test notes
+
 ## 6. DATABASE SCHEMA
 
 **users** — id (UUID PK) · email (UNIQUE) · password_hash · full_name · phone · role (ENUM: landlord, property_manager, tenant) · preferred_language (default 'en') · email_verified (bool) · created_at · updated_at

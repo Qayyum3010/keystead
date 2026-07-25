@@ -1,6 +1,7 @@
 node_modules/
 stitch_keystead_property_management_landing/
 _designs/
+project_configuration/
 .npm
 dist/ build/ .next/ out/ .svelte-kit/
 __pycache__/ *.pyc venv/ .venv/ *.egg-info/ .pytest_cache/
@@ -8,4 +9,4 @@ __pycache__/ *.pyc venv/ .venv/ *.egg-info/ .pytest_cache/
 !.env.example
 .DS_Store Thumbs.db *.log
 coverage/ supabase/.temp/
-.zip
+*.zip
