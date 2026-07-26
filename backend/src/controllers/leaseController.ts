@@ -285,3 +285,66 @@ export async function terminateLease(req: Request, res: Response) {
 
   return res.json({ lease: updated });
 }
+
+// ── Renew (4.3.5) — POST /leases/:id/renew ───────────────────
+
+export const renewLeaseSchema = z.object({
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+  rentAmount: z.number().positive().optional(),
+  depositAmount: z.number().min(0).optional(),
+  rentDueDay: z.number().int().min(1).max(31).optional(),
+  lateFeeType: z.enum(["NONE", "FLAT", "PERCENT"]).optional(),
+  lateFeeAmount: z.number().min(0).optional(),
+  gracePeriodDays: z.number().int().min(0).optional(),
+});
+
+export async function renewLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const data = req.body as z.infer<typeof renewLeaseSchema>;
+
+  const oldLease = await prisma.lease.findUnique({ where: { id } });
+  if (!oldLease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot renew leases" });
+  }
+
+  const unit = await prisma.unit.findUnique({ where: { id: oldLease.unitId } });
+  const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  if (oldLease.status !== "ACTIVE") {
+    return res.status(400).json({ error: "Only an active lease can be renewed" });
+  }
+
+  if (data.endDate <= data.startDate) {
+    return res.status(400).json({ error: "endDate must be after startDate" });
+  }
+
+  const [, newLease] = await prisma.$transaction([
+    prisma.lease.update({ where: { id: oldLease.id }, data: { status: "EXPIRED" } }),
+    prisma.lease.create({
+      data: {
+        unitId: oldLease.unitId,
+        tenantId: oldLease.tenantId,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        rentAmount: data.rentAmount ?? oldLease.rentAmount,
+        depositAmount: data.depositAmount ?? oldLease.depositAmount ?? undefined,
+        rentDueDay: data.rentDueDay ?? oldLease.rentDueDay,
+        lateFeeType: data.lateFeeType ?? oldLease.lateFeeType,
+        lateFeeAmount: data.lateFeeAmount ?? oldLease.lateFeeAmount ?? undefined,
+        gracePeriodDays: data.gracePeriodDays ?? oldLease.gracePeriodDays,
+        status: "ACTIVE",
+      },
+    }),
+  ]);
+
+  return res.status(201).json({ lease: newLease, previousLeaseId: oldLease.id });
+}
