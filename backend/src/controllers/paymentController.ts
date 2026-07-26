@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { userHasPropertyAccess } from "../services/propertyAccessService";
-import { createPaymentIntent } from "../services/stripeService";
+import { createPaymentIntent, createRefund } from "../services/stripeService";
 
 // ── Shared access helper (mirrors leaseController's userHasLeaseAccess) ──
 // A user may act on a lease's payments if they have property access to the
@@ -232,4 +232,68 @@ export async function getPaymentsSummary(req: Request, res: Response) {
     leaseCount: leaseIds.length,
     paymentCount: payments.length,
   });
+}
+
+// ── Refund (4.7.4) — POST /payments/:id/refund ──────────────────────────
+// Landlord/PM only. Stripe-paid payments get a real Stripe refund issued
+// against the stored PaymentIntent id; cash/check/other payments are
+// marked REFUNDED directly (there's no external gateway to reverse) with
+// a note recording who processed it and when.
+
+export const refundPaymentSchema = z.object({
+  reason: z.string().optional(),
+});
+
+export async function refundPayment(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const data = req.body as z.infer<typeof refundPaymentSchema>;
+
+  const payment = await prisma.payment.findUnique({ where: { id } });
+  if (!payment) {
+    return res.status(404).json({ error: "Payment not found" });
+  }
+
+  const lease = await prisma.lease.findUnique({ where: { id: payment.leaseId } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found for this payment" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot issue refunds" });
+  }
+
+  const hasAccess = await userHasLeaseAccess(user, lease.unitId, lease.tenantId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  if (payment.status !== "COMPLETED") {
+    return res.status(400).json({ error: "Only a COMPLETED payment can be refunded" });
+  }
+
+  const isStripePayment =
+    (payment.method === "STRIPE_CARD" || payment.method === "STRIPE_ACH") &&
+    !!payment.stripePaymentIntentId;
+
+  if (isStripePayment) {
+    try {
+      await createRefund(payment.stripePaymentIntentId!);
+    } catch (err) {
+      console.error("[refundPayment] Stripe refund error:", err);
+      return res.status(502).json({ error: "Failed to issue Stripe refund" });
+    }
+  }
+
+  const refundNote = `Refunded by ${user.id} (${user.role})${data.reason ? `: ${data.reason}` : ""}`;
+
+  const updated = await prisma.payment.update({
+    where: { id },
+    data: {
+      status: "REFUNDED",
+      notes: payment.notes ? `${payment.notes} | ${refundNote}` : refundNote,
+    },
+  });
+
+  return res.json({ payment: updated });
 }

@@ -32,3 +32,14 @@ export async function createPaymentIntent(params: {
     },
   });
 }
+
+/**
+ * Issues a Stripe refund for a given PaymentIntent id. Used by the refund
+ * endpoint (4.7.4) — only called for payments that actually went through
+ * Stripe (i.e. have a stripePaymentIntentId).
+ */
+export async function createRefund(paymentIntentId: string): Promise<Stripe.Refund> {
+  return stripe.refunds.create({
+    payment_intent: paymentIntentId,
+  });
+}

@@ -6,6 +6,8 @@ import propertyRoutes from "./routes/properties";
 import unitRoutes from "./routes/units";
 import leaseRoutes from "./routes/leases";
 import paymentRoutes, { leasePaymentsRouter } from "./routes/payments";
+import webhookRoutes from "./routes/webhooks";
+import maintenanceRoutes from "./routes/maintenance";
 import { startScheduler } from "./jobs/scheduler";
 
 const app = express();
@@ -22,6 +24,10 @@ app.use(
   }),
 );
 
+// Stripe webhook needs the raw body for signature verification — must be
+// mounted BEFORE express.json() below, or the body will already be parsed.
+app.use("/webhooks", express.raw({ type: "application/json" }), webhookRoutes);
+
 app.use(express.json());
 
 app.use("/auth", authRoutes);
@@ -35,6 +41,7 @@ app.use("/units", unitRoutes);
 app.use("/leases", leaseRoutes);
 app.use("/leases/:leaseId/payments", leasePaymentsRouter);
 app.use("/payments", paymentRoutes);
+app.use("/maintenance-requests", maintenanceRoutes);
 
 startScheduler();
 
