@@ -3,7 +3,8 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth";
 import propertyRoutes from "./routes/properties";
-
+import unitRoutes from "./routes/units";
+import leaseRoutes from "./routes/leases";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -28,6 +29,8 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/units", unitRoutes);
+app.use("/leases", leaseRoutes);
 
 app.listen(PORT, () => {
   console.log(`Keystead backend listening on port ${PORT}`);
