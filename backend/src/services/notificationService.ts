@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import type { Prisma } from "../generated/prisma";
 
 // Not a DB enum (notifications.type is a plain string column) — kept as a
 // union here purely for compile-time safety at call sites. Extend as new
@@ -29,7 +30,7 @@ export type NotificationType =
 export async function createNotification(
   userId: string,
   type: NotificationType | string,
-  payload: Record<string, unknown>,
+  payload: Prisma.InputJsonValue,
 ) {
   return prisma.notification.create({
     data: {
