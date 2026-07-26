@@ -4,6 +4,10 @@ import { randomUUID } from "crypto";
 import { supabaseAdmin } from "../lib/supabase";
 import { prisma } from "../lib/prisma";
 import { userHasPropertyAccess } from "../services/propertyAccessService";
+import { generateLeasePdf } from "../services/pdfService";
+import { uploadBuffer, createSignedDownloadUrl } from "../services/storageService";
+
+const LEASE_DOCUMENTS_BUCKET = "lease-documents";
 
 /**
  * Stub for tenant invite generation, called from full lease creation logic in Phase 4.
@@ -41,6 +45,74 @@ export async function generateTenantInvite(email: string, fullName: string) {
   console.log(`[INVITE STUB] Would email ${email} a tenant invite/accept link`);
 
   return tenant;
+}
+
+/**
+ * Generates a lease PDF for the given lease (with property/unit/tenant
+ * details loaded), uploads it to the private lease-documents bucket at
+ * `${lease.id}.pdf` (upsert — safe to call again for the same lease id),
+ * and persists the storage path on Lease.leaseDocumentUrl.
+ *
+ * NOTE ON NAMING: leaseDocumentUrl stores a Supabase Storage *path*
+ * (e.g. "abc123.pdf"), not a fetchable URL — the bucket is private, so
+ * callers must go through getLeaseDocument/createSignedDownloadUrl to get
+ * something downloadable. Kept the existing schema field name rather than
+ * renaming it, but flagging the name/contents mismatch as a minor gap
+ * (Known Issues), not silently glossed over.
+ *
+ * Wrapped in try/catch so a PDF-generation/storage failure never blocks
+ * the lease action itself (creation, renewal, term update) from
+ * succeeding — same fire-and-forget-but-logged pattern as
+ * createNotification.
+ */
+async function generateAndStoreLeaseDocument(leaseId: string): Promise<string | null> {
+  try {
+    const lease = await prisma.lease.findUnique({
+      where: { id: leaseId },
+      include: {
+        tenant: { select: { fullName: true } },
+        unit: {
+          select: {
+            unitNumber: true,
+            property: {
+              select: { name: true, addressLine1: true, city: true, state: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!lease) return null;
+
+    const pdfBytes = await generateLeasePdf({
+      leaseId: lease.id,
+      tenantName: lease.tenant.fullName,
+      propertyName: lease.unit.property.name,
+      propertyAddress: `${lease.unit.property.addressLine1}, ${lease.unit.property.city}, ${lease.unit.property.state}`,
+      unitNumber: lease.unit.unitNumber,
+      startDate: lease.startDate,
+      endDate: lease.endDate,
+      rentAmount: Number(lease.rentAmount),
+      depositAmount: lease.depositAmount ? Number(lease.depositAmount) : null,
+      rentDueDay: lease.rentDueDay,
+      lateFeeType: lease.lateFeeType,
+      lateFeeAmount: lease.lateFeeAmount ? Number(lease.lateFeeAmount) : null,
+      gracePeriodDays: lease.gracePeriodDays,
+    });
+
+    const path = `${lease.id}.pdf`;
+    await uploadBuffer(LEASE_DOCUMENTS_BUCKET, path, pdfBytes, "application/pdf");
+
+    await prisma.lease.update({
+      where: { id: leaseId },
+      data: { leaseDocumentUrl: path },
+    });
+
+    return path;
+  } catch (err) {
+    console.error(`[generateAndStoreLeaseDocument] Failed for lease ${leaseId}:`, err);
+    return null;
+  }
 }
 
 export const createLeaseSchema = z.object({
@@ -105,7 +177,15 @@ export async function createLease(req: Request, res: Response) {
     data: { status: "OCCUPIED" },
   });
 
-  return res.status(201).json({ lease });
+  // 4.17.2: generate the lease PDF and store it. Awaited (not
+  // fire-and-forget) so the response's `lease` reflects leaseDocumentUrl
+  // when generation succeeds — but failure is caught internally and never
+  // throws, so a PDF/storage problem never blocks lease creation.
+  const documentPath = await generateAndStoreLeaseDocument(lease.id);
+
+  return res.status(201).json({
+    lease: documentPath ? { ...lease, leaseDocumentUrl: documentPath } : lease,
+  });
 }
 
 // ── Access helper shared by list/detail/update/terminate ────
@@ -204,6 +284,46 @@ export async function getLease(req: Request, res: Response) {
   return res.json({ lease });
 }
 
+// ── Document (4.17.2) — GET /leases/:id/document ─────────────
+// Returns a time-limited signed download URL for the lease's generated
+// PDF. If leaseDocumentUrl is missing (e.g. this lease predates 4.17.2, or
+// the original generation attempt failed and was swallowed by
+// generateAndStoreLeaseDocument's try/catch), regenerates it on demand
+// rather than 404ing — a lease should always be able to produce its
+// document, even if the original auto-generation at creation time failed.
+
+export async function getLeaseDocument(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  const hasAccess = await userHasLeaseAccess(user, lease.unitId, lease.tenantId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  let path = lease.leaseDocumentUrl;
+
+  if (!path) {
+    path = await generateAndStoreLeaseDocument(lease.id);
+    if (!path) {
+      return res.status(500).json({ error: "Failed to generate lease document" });
+    }
+  }
+
+  try {
+    const signedUrl = await createSignedDownloadUrl(LEASE_DOCUMENTS_BUCKET, path);
+    return res.json({ url: signedUrl });
+  } catch (err) {
+    console.error(`[getLeaseDocument] Failed to sign URL for lease ${id}:`, err);
+    return res.status(500).json({ error: "Failed to generate document download link" });
+  }
+}
+
 // ── Update (4.3.3) — PATCH /leases/:id ───────────────────────
 // Tenants may not update lease terms; only landlord/PM with property access.
 
@@ -244,6 +364,15 @@ export async function updateLease(req: Request, res: Response) {
   // dedicated audit_log table yet in the schema — this stores it in
   // server logs rather than losing it silently. Flagging as a known gap.
   console.log(`[AUDIT] Lease ${id} updated by ${user.id} (${user.role}): ${auditNote}`);
+
+  // Terms that appear on the printed lease document changed — regenerate
+  // the PDF so leaseDocumentUrl doesn't go stale relative to the DB record.
+  // Fire-and-forget-but-logged (same pattern as creation) so a
+  // regeneration failure never blocks the term update itself.
+  const termsFieldsChanged = Object.keys(data).length > 0;
+  if (termsFieldsChanged) {
+    void generateAndStoreLeaseDocument(id);
+  }
 
   return res.json({ lease: updated });
 }
@@ -346,5 +475,13 @@ export async function renewLease(req: Request, res: Response) {
     }),
   ]);
 
-  return res.status(201).json({ lease: newLease, previousLeaseId: oldLease.id });
+  // 4.17.2: the new lease gets its own PDF (different id, path, and
+  // possibly different terms) — awaited so the response reflects it, same
+  // failure-tolerant pattern as createLease.
+  const documentPath = await generateAndStoreLeaseDocument(newLease.id);
+
+  return res.status(201).json({
+    lease: documentPath ? { ...newLease, leaseDocumentUrl: documentPath } : newLease,
+    previousLeaseId: oldLease.id,
+  });
 }

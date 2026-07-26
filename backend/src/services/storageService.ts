@@ -32,3 +32,56 @@ export async function createSignedUploadUrl(
     token: data.token,
   };
 }
+
+/**
+ * Server-side upload of file bytes generated in-process (e.g. a lease PDF
+ * built with pdf-lib) — distinct from createSignedUploadUrl above, which is
+ * for client-originated uploads. Used by 4.17.2 (lease PDF generation) to
+ * push the generated PDF straight into Supabase Storage without a round
+ * trip through the frontend. Overwrites any existing object at the same
+ * path (upsert: true) so regenerating a lease's PDF (e.g. on renewal, or
+ * after a term update) is idempotent rather than erroring on a duplicate
+ * path.
+ */
+export async function uploadBuffer(
+  bucket: string,
+  path: string,
+  data: Uint8Array,
+  contentType: string,
+): Promise<{ path: string }> {
+  const { data: result, error } = await supabaseAdmin.storage
+    .from(bucket)
+    .upload(path, data, {
+      contentType,
+      upsert: true,
+    });
+
+  if (error || !result) {
+    throw new Error(`Failed to upload file: ${error?.message ?? "unknown error"}`);
+  }
+
+  return { path: result.path };
+}
+
+/**
+ * Generates a time-limited signed download URL for a private bucket object.
+ * Used to serve the generated lease PDF back to the caller without making
+ * the lease-documents bucket public. Default expiry: 1 hour.
+ */
+export async function createSignedDownloadUrl(
+  bucket: string,
+  path: string,
+  expiresInSeconds = 3600,
+): Promise<string> {
+  const { data, error } = await supabaseAdmin.storage
+    .from(bucket)
+    .createSignedUrl(path, expiresInSeconds);
+
+  if (error || !data) {
+    throw new Error(
+      `Failed to create signed download URL: ${error?.message ?? "unknown error"}`,
+    );
+  }
+
+  return data.signedUrl;
+}

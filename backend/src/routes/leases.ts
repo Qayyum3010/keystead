@@ -6,6 +6,7 @@ import {
   createLeaseSchema,
   listLeases,
   getLease,
+  getLeaseDocument,
   updateLease,
   updateLeaseSchema,
   terminateLease,
@@ -17,6 +18,7 @@ const router = Router();
 
 router.get("/", requireAuth, listLeases);
 router.get("/:id", requireAuth, getLease);
+router.get("/:id/document", requireAuth, getLeaseDocument);
 router.post("/", requireAuth, validate(createLeaseSchema), createLease);
 router.patch("/:id", requireAuth, validate(updateLeaseSchema), updateLease);
 router.post("/:id/terminate", requireAuth, terminateLease);

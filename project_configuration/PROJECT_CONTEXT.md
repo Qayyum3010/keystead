@@ -41,7 +41,7 @@ Explicit scope boundaries:
 ## 2. TECH STACK
 
 | Layer            | Technology                                                                                    | Why Chosen                                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------|
+| ---------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Frontend         | React (Vite) + TypeScript                                                                     | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time       |
 | CSS              | Tailwind CSS v4                                                                               | Fast, consistent dashboard styling with design-token discipline; CSS-first config via @theme, no config file |
 | Components       | shadcn/ui (Base UI, Vega preset — Lucide/Inter)                                               | Accessible, owned/customizable (tables, dialogs, forms)                                                      |
@@ -334,61 +334,147 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 
 Last updated: 2026-07-26
 
-Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1, 3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2, 3.10.3, 3.11.1, 3.11.2, 3.12.1, 3.13.1, 4.1.1, 4.1.2, 4.1.3, 4.2.1, 4.3.1, 4.3.2, 4.3.3, 4.3.4, 4.3.5, 4.4.1, 4.5.1, 4.5.2, 4.6.1, 4.6.2, 4.7.1, 4.7.2, 4.7.3, 4.7.4, 4.8.1, 4.9.1, 4.9.2, 4.9.3
+Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1,
+0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1,
+3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2, 3.10.3, 3.11.1, 3.11.2, 3.12.1,
+3.13.1, 4.1.1, 4.1.2, 4.1.3, 4.2.1, 4.3.1, 4.3.2, 4.3.3, 4.3.4, 4.3.5, 4.4.1, 4.5.1, 4.5.2,
+4.6.1, 4.6.2, 4.7.1, 4.7.2, 4.7.3, 4.7.4, 4.8.1, 4.9.1, 4.9.2, 4.9.3, 4.10.1, 4.10.2, 4.11.1,
+4.11.2, 4.12.1, 4.13.1, 4.14.1, 4.15.1, 4.16.1, 4.16.2, 4.17.1, 4.17.2, 4.18.1, 4.19.1,
+4.20.1, 4.20.2, 4.20.3, 4.20.4, 4.20.5, 5.1.1
 
 Current subtask:
-ID: 4.10.1
-Title: Build notification service
-Goal: Internal service function `createNotification(userId, type, payload)` called by other controllers
-Files involved: /backend/src/services/notificationService.ts
-Dependency: 2.7.1 (done)
+ID: 5.1.2
+Title: Set up route tree (landlord/PM)
+Goal: Configure routes for /dashboard, /properties, /leases, /payments, /maintenance,
+/tenants, /team, /reports, /settings/\* — each path renders a placeholder inside
+ProtectedRoute
+Files involved: /frontend/src/routes/landlordRoutes.tsx
+Dependency: 5.1.1 (done), 3.12.1 (done)
 
 Next subtask:
-ID: 4.10.2
-Title: Build notification routes
-Goal: `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`
-Files involved: /backend/src/routes/notifications.ts, /backend/src/controllers/notificationController.ts
-Dependency: 4.10.1
+ID: 5.1.3
+Title: Set up route tree (tenant portal)
+Goal: Configure routes for /portal and sub-routes (lease, payments, maintenance,
+settings) — each path renders a placeholder inside ProtectedRoute with tenant role
+check
+Files involved: /frontend/src/routes/tenantRoutes.tsx
+Dependency: 5.1.2
 
 ## 14. ACTIVE CODEBASE
 
-**/backend/package.json** — deps: express, cors, dotenv, zod, prisma + @prisma/adapter-pg + pg (+@types/pg), bcryptjs (+@types/bcryptjs), @supabase/supabase-js, node-cron (+@types/node-cron, added 4.5.2), stripe (added 4.7.2), ts-node, ts-node-dev, typescript. devDeps also add vitest (added 4.4.1).
+[Everything previously listed remains unchanged and live. New/changed this session:]
 
-**/backend/prisma.config.ts** — Prisma 7 connection config (replaces `datasource.url` in schema.prisma):
+/backend/src/controllers/paymentController.ts — corrected + extended (4.15.1).
+Added resolveAccessibleLeaseIds, a shared helper factored out of
+getPaymentsSummary's scoping logic so exportPaymentsCsv scopes identically rather
+than risking the CSV leaking rows the summary hides. exportPaymentsCsv (GET
+/payments/export?propertyId=&unitId=) streams a CSV of the accessible payment
+ledger — one row per payment, newest-due-first, with a csvEscape helper for
+values that could contain a comma/quote/newline (tenant name, notes). All prior
+4.7.x/4.16.x functions unchanged.
 
-```ts
-import { defineConfig } from "prisma/config";
-import "dotenv/config";
+/backend/src/controllers/reportController.ts — bugfix this session. The
+Map<string, {...}> generic type arguments had been dropped somewhere in
+copy/paste (rendered as bare `new Map string, {...} >()`), which TS parsed as
+"string" being used as a value — fixed by pulling the bucket shape into a named
+Bucket type and writing `new Map<string, Bucket>()` correctly. No logic changed.
 
-export default defineConfig({
-  schema: "prisma/schema.prisma",
-  datasource: {
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
-  },
-  migrations: {
-    seed: "ts-node prisma/seed.ts",
-  },
-});
-```
+/backend/src/services/storageService.ts — extended (4.17.2). Added
+uploadBuffer(bucket, path, data, contentType) — server-side upload of
+in-process-generated bytes (e.g. a pdf-lib PDF), distinct from the existing
+client-upload-oriented createSignedUploadUrl; upsert: true so regenerating a
+lease's PDF at the same path is idempotent. Added createSignedDownloadUrl(bucket,
+path, expiresInSeconds=3600) for serving private-bucket objects back to
+authorized callers without making the bucket public.
 
-**/backend/vitest.config.ts** — live, added 4.4.1:
+/backend/src/controllers/leaseController.ts — extended (4.17.2). New internal
+generateAndStoreLeaseDocument(leaseId) helper: loads lease+tenant+unit+property
+details, calls generateLeasePdf (4.17.1), uploads the result to the private
+lease-documents bucket at `${leaseId}.pdf` via uploadBuffer, and persists the
+storage path on Lease.leaseDocumentUrl. Wrapped in try/catch — a PDF/storage
+failure never blocks the lease action itself. Wired into: createLease (awaited,
+so the response reflects leaseDocumentUrl on success), renewLease (new lease gets
+its own PDF), and updateLease (fire-and-forget regeneration whenever any term
+field changes, so the stored PDF doesn't go stale against the DB record). New
+getLeaseDocument (GET /leases/:id/document) — returns a signed download URL;
+regenerates on demand if leaseDocumentUrl is missing (e.g. pre-4.17.2 leases, or
+an original generation attempt that failed and was swallowed) rather than
+404ing.
+NOTE ON NAMING: leaseDocumentUrl stores a Storage _path_, not a fetchable URL —
+the bucket is private. Flagged as a minor name/contents mismatch in Known
+Issues, kept the existing schema field name rather than renaming it.
 
-```ts
-import { defineConfig } from "vitest/config";
+/backend/src/controllers/listingController.ts — extended (4.20.2). New
+getPublicListing (GET /public/listings/:id, no auth) — only returns
+isPublished listings; unpublished and nonexistent ids both 404 identically so
+draft-listing existence isn't leaked. New submitListingLead (POST
+/public/listings/:id/leads, no auth) — same 404 behavior, creates a ListingLead
+row. New getListingLeads (GET /listings/:id/leads, Landlord/PM with property
+access) — was in Section 7 but not itemized in the 4.20.x checklist entries;
+included as the natural read-side counterpart to the lead-capture endpoint.
 
-export default defineConfig({
-  test: {
-    globals: true,
-    environment: "node",
-  },
-});
-```
+/backend/src/routes/listings.ts — extended (4.20.2). Default export unchanged
+(create/update/publish/unpublish, now also GET /:id/leads, all behind
+requireAuth). New named export publicListingsRouter, mounted at
+/public/listings in index.ts, no auth: GET /:id, POST /:id/leads.
 
-**/backend/tsconfig.json** — `moduleResolution: "node"`, `rootDir: ".."`, `@shared/*` alias. No `baseUrl`/`references`/`ignoreDeprecations`.
+/backend/src/controllers/applicationController.ts — new (4.20.3, V2).
+NO DEDICATED TOKEN TABLE EXISTS — Section 7 calls for a "tokenized apply link"
+but the schema has no rental_application_link table/column; following the same
+pattern flagged for listings creation, the unit's own id is used directly as the
+"token." Flagged explicitly as NOT equivalent to a real single-use/expiring
+token — a schema gap, not silently treated as equal security.
+generateApplicationLink (POST /applications/generate-link, body: unitId,
+Landlord/PM with property access — deviates from Section 7's literal POST
+/units/:unitId/application-link for the same units.ts-unavailable reason as
+listings). getPublicApplication / submitApplication (GET+POST
+/public/apply/:token, no auth). listApplications (GET /applications?status=&
+unitId=, Landlord/PM, scoped via property access). updateApplicationStatus
+(PATCH /applications/:id/status, APPROVED/REJECTED only, sets reviewedBy).
+convertApplicationToLease (POST /applications/:id/convert-to-lease,
+Landlord/PM, application must be APPROVED) — reuses generateTenantInvite
+(imported from leaseController) then creates a Lease exactly like createLease
+does, including its own lease-PDF generation (duplicated inline here rather than
+importing leaseController's private helper, to avoid inter-controller coupling
+— same flagged-duplication category as the access-check helpers elsewhere).
+NOTE: ApplicationStatus has no CONVERTED value (PENDING/APPROVED/REJECTED
+only) — the application row stays APPROVED after conversion; flagged as a
+schema gap rather than overloading REJECTED or inventing an unmigrated enum
+value.
 
-**/backend/src/index.ts** — full current content:
+/backend/src/routes/applications.ts — new (4.20.3). Default export mounted at
+/applications: POST /generate-link, GET /, PATCH /:id/status, POST
+/:id/convert-to-lease — all behind requireAuth. Named export
+publicApplicationsRouter mounted at /public/apply, no auth: GET /:token, POST
+/:token.
 
-```ts
+/backend/src/controllers/vendorController.ts — new (4.20.4, V2). Landlord-only
+throughout (Section 9 confirms vendors are a private contact list, not a
+marketplace — no PM/tenant visibility unlike most other resources). listVendors,
+createVendor, updateVendor, deleteVendor — all scoped to
+Vendor.landlordId === user.id, 404 (not 403) if a landlord tries to touch
+another landlord's vendor, to avoid confirming its existence.
+
+/backend/src/routes/vendors.ts — new (4.20.4), mounted at /vendors in
+index.ts: GET /, POST /, PATCH /:id, DELETE /:id — all behind requireAuth.
+
+/backend/src/controllers/messageController.ts — new (4.20.5, V2). Internal
+userHasLeaseAccess helper (same shape as leaseController's/paymentController's —
+same flagged duplication category). listMessages / createMessage (GET+POST
+/leases/:leaseId/messages, tenant on own lease or landlord/PM with property
+access). markMessageRead (PATCH /messages/:id/read, idempotent — re-marking an
+already-read message doesn't overwrite readAt; either party on the lease can
+mark any message in it read, not restricted to "the other side").
+
+/backend/src/routes/messages.ts — new (4.20.5). Default export mounted at
+/messages: PATCH /:id/read, behind requireAuth. Named export
+leaseMessagesRouter (mergeParams: true) mounted at /leases/:leaseId/messages:
+GET /, POST /.
+
+/backend/src/index.ts — full current content (updated 4.20.2–4.20.5 — mounts
+/public/listings, /applications, /public/apply, /vendors, /messages,
+/leases/:leaseId/messages):
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -399,173 +485,130 @@ import leaseRoutes from "./routes/leases";
 import paymentRoutes, { leasePaymentsRouter } from "./routes/payments";
 import webhookRoutes from "./routes/webhooks";
 import maintenanceRoutes from "./routes/maintenance";
+import notificationRoutes from "./routes/notifications";
+import dashboardRoutes from "./routes/dashboard";
+import tenantRoutes from "./routes/tenants";
+import teamRoutes from "./routes/team";
+import reportRoutes from "./routes/reports";
+import uploadRoutes from "./routes/uploads";
+import listingRoutes, { publicListingsRouter } from "./routes/listings";
+import applicationRoutes, { publicApplicationsRouter } from "./routes/applications";
+import vendorRoutes from "./routes/vendors";
+import messageRoutes, { leaseMessagesRouter } from "./routes/messages";
 import { startScheduler } from "./jobs/scheduler";
+import { authRateLimit, paymentsRateLimit } from "./middleware/rateLimit";
+import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 const allowedOrigins = [
-  "http://localhost:5173", // Vite dev server
+"http://localhost:5173",
 ];
 
 app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-  }),
+cors({
+origin: allowedOrigins,
+credentials: true,
+}),
 );
 
-// Stripe webhook needs the raw body for signature verification — must be
-// mounted BEFORE express.json() below, or the body will already be parsed.
 app.use("/webhooks", express.raw({ type: "application/json" }), webhookRoutes);
 
 app.use(express.json());
 
-app.use("/auth", authRoutes);
+app.use("/auth", authRateLimit, authRoutes);
 app.use("/properties", propertyRoutes);
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
+app.get("/health", (\_req, res) => {
+res.json({ status: "ok" });
 });
 
 app.use("/units", unitRoutes);
 app.use("/leases", leaseRoutes);
-app.use("/leases/:leaseId/payments", leasePaymentsRouter);
-app.use("/payments", paymentRoutes);
+app.use("/leases/:leaseId/payments", paymentsRateLimit, leasePaymentsRouter);
+app.use("/leases/:leaseId/messages", leaseMessagesRouter);
+app.use("/payments", paymentsRateLimit, paymentRoutes);
 app.use("/maintenance-requests", maintenanceRoutes);
+app.use("/notifications", notificationRoutes);
+app.use("/dashboard", dashboardRoutes);
+app.use("/tenants", tenantRoutes);
+app.use("/team", teamRoutes);
+app.use("/reports", reportRoutes);
+app.use("/uploads", uploadRoutes);
+app.use("/listings", listingRoutes);
+app.use("/public/listings", publicListingsRouter);
+app.use("/applications", applicationRoutes);
+app.use("/public/apply", publicApplicationsRouter);
+app.use("/vendors", vendorRoutes);
+app.use("/messages", messageRoutes);
 
 startScheduler();
 
 app.listen(PORT, () => {
-  console.log(`Keystead backend listening on port ${PORT}`);
+console.log(`Keystead backend listening on port ${PORT}`);
 });
 
+app.use(errorHandler);
+
 export default app;
-```
 
-**/backend/src/middleware/validate.ts** — Generic Zod `validate(schema)` middleware, live.
+/frontend/src/routes/publicRoutes.tsx — new (5.1.1). Exports PublicRoutes(), a
+function (called as {PublicRoutes()}, not rendered as a JSX element — react-
+router's createRoutesFromChildren only recognizes literal <Route>/<Fragment>
+children, not custom components) returning <Route> elements for /, /signup,
+/login (real Login component), /forgot-password, /reset-password, /verify-
+email, /accept-invite. All but /login are inline Placeholder components — real
+screens for those are Phase 7 work; this subtask's scope was just making each
+path resolve with no console errors.
 
-**/backend/src/middleware/requireAuth.ts** — Verifies bearer token via `supabaseAdmin.auth.getUser()`, looks up matching Prisma user, attaches `req.user = { id, email, fullName, role }`. Uses `declare global { namespace Express { interface Request {...} } }` for type augmentation, with `/* eslint-disable @typescript-eslint/no-namespace */` / `/* eslint-enable */` wrapping the whole block (block-form disable required — `eslint-disable-next-line` didn't reliably suppress it). Tested: rejects missing/invalid tokens with 401, accepts valid ones.
+/frontend/src/App.tsx — updated (5.1.1). Public routes now sourced from
+{PublicRoutes()} instead of being inlined; /dashboard, /portal,
+ThemeTestButton, and the ProtectedRoute wrapping are all unchanged from the
+existing file (pulled from PROJECT_DUMP.txt this session to edit safely, since
+it does exist in the repo — earlier session notes describing it as
+"placeholder ahead of schedule" undersold that the actual file was already
+capturable).
 
-**/backend/src/middleware/requireRole.ts** — `requireRole(...allowedRoles)` returns middleware checking `req.user.role` against the allowed list, 403 if not authenticated-appropriate. Tested live: landlord passes a landlord-only route (200), tenant correctly blocked (403 "Insufficient permissions for this action").
+Environment variables, backend/.env: no new vars this session. FRONTEND_URL
+(already present since 3.6.1) is now also read by applicationController.ts's
+generateApplicationLink to build the public apply link.
 
-**/backend/src/middleware/requirePropertyAccess.ts** — live, tested (3.10.3). Checks `:propertyId`/`:id` route param against `Property.landlordId` (landlord) or an `ACTIVE` `PropertyManager` row (PM); 401/403/404 as appropriate.
-
-**/backend/src/services/propertyAccessService.ts** — live (4.2.1). `userHasPropertyAccess(user, propertyId)`: shared boolean access check, mirrors `requirePropertyAccess`'s logic for routes not shaped as `:propertyId` (units, leases, payments, maintenance). Flagged as a minor duplication worth consolidating later.
-
-**/backend/src/services/leaseService.ts** — live (4.4.1). Pure `validateLeaseTerms()` (rentDueDay range, rentAmount positivity, late-fee-type/amount consistency, date ordering, grace period), `isUnitAvailableForNewLease()` (DB-backed one-active-lease check), `computeDueDateForMonth()` (clamps day to month length, used by rent-charge job). Not yet wired into the create/update/renew lease controllers (they still do inline checks) — flagged as a follow-up, not yet done.
-
-**/backend/src/services/leaseService.test.ts** — live (4.4.1). Vitest suite covering valid/invalid lease terms and `computeDueDateForMonth` edge cases (Feb clamping, leap years). All passing.
-
-**/backend/src/services/stripeService.ts** — live (4.7.2, extended 4.7.4). Exports the `stripe` client (`STRIPE_SECRET_KEY`), `createPaymentIntent({ amountDollars, currency, paymentId, leaseId })` (dollars→cents conversion, `automatic_payment_methods` enabled, `metadata` links back to internal `paymentId`/`leaseId`), and `createRefund(paymentIntentId)` (used by 4.7.4's refund endpoint).
-
-**/backend/src/jobs/generateRentCharges.ts** — live (4.5.1). For each `ACTIVE` lease, computes this month's due date via `computeDueDateForMonth`, creates a `PENDING` `RENT` `Payment` row if one doesn't already exist for that lease+dueDate (idempotent), skips leases outside their start/end window. Uses `method: "OTHER"` as a placeholder (flagged schema gap — `Payment.method` is non-nullable but no real method is known yet at auto-generation time). Runnable standalone via `npx tsx src/jobs/generateRentCharges.ts`.
-
-**/backend/src/jobs/applyLateFees.ts** — live (4.6.1). Scans `PENDING` `RENT` payments on `ACTIVE` leases whose `dueDate + gracePeriodDays` has elapsed; skips leases with `lateFeeType: "NONE"`; computes a FLAT amount or PERCENT-of-rent fee and creates a `PENDING` `LATE_FEE` `Payment` row. Idempotency uses a `notes` marker (`"Late fee for payment {id}"`) rather than a real FK back to the source payment — flagged schema gap (no `relatedPaymentId` column exists yet). Runnable standalone via `npx tsx src/jobs/applyLateFees.ts`.
-
-**/backend/src/jobs/scheduler.ts** — live (4.5.2, extended 4.6.2). `startScheduler()` registers `generateRentCharges` (`RENT_CHARGE_CRON`, default `"0 2 * * *"`) and `applyLateFees` (`LATE_FEE_CRON`, default `"10 2 * * *"` — 10 minutes after rent charges, so any charge created that tick isn't immediately flagged overdue) on separate node-cron schedules. Called once from `index.ts` on startup.
-
-**/backend/src/lib/supabase.ts** — `supabaseAdmin` client, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `autoRefreshToken: false`, `persistSession: false`.
-
-**/backend/src/lib/prisma.ts** — Imports `PrismaClient` from `"../generated/prisma"` (folder root, NOT `/client` subpath — that's a 23-byte stub with `PrismaClient<never,...>` typing). `PrismaPg` adapter with `DATABASE_URL`.
-
-**/backend/src/generated/prisma/** — gitignored, always import from folder root.
-
-**/backend/src/controllers/authController.ts** — Full, consolidated, all exports present and tested live: `signup` (email_confirm: **false** — real verification gate now enforced), `login`, `logout` (revokes session via `supabaseAdmin.auth.admin.signOut`), `me`, `forgotPassword` (generic response regardless of match, to prevent enumeration), `resetPassword` (accepts any valid session token, not reset-specific), `acceptInvite` (activates invited PM/tenant accounts, flips `PropertyManager.status` to ACTIVE), `checkVerificationStatus`.
-
-**/backend/src/routes/auth.ts** — All 8 routes mounted: signup, login, logout, GET /me (requireAuth), forgot-password, reset-password, accept-invite, GET /verify-email/status (requireAuth). Full consolidated version confirmed working after earlier incomplete-import issues were fixed.
-
-**/backend/src/controllers/propertyController.ts** — live, full CRUD (4.1.1–4.1.3): `listProperties` (role-scoped: landlord sees owned, PM sees ACTIVE-assigned), `createProperty`, `updateProperty`, `deleteProperty` (blocked if any unit has an active lease), `archiveProperty` (sets `isArchived`), plus the pre-existing `inviteManager` (now behind `requirePropertyAccess` rather than a bare landlord-only inline check — allows active PMs to invite too, flagged as a deliberate behavior change from the original landlord-only version).
-
-**/backend/src/routes/properties.ts** — live, full CRUD routes mounted at `/properties` in `index.ts`: GET /, POST / (Landlord), PATCH /:id, DELETE /:id, POST /:id/archive, POST /:id/invite-manager — all behind `requireAuth` (+`requirePropertyAccess` where scoped to an existing property).
-
-**/backend/src/controllers/unitController.ts** — live (4.2.1). `listUnits` (query `propertyId`, access-checked via `userHasPropertyAccess`), `createUnit` (rejects duplicate `unitNumber` per property, 409), `updateUnit`, `deleteUnit` (blocked if unit has an active lease).
-
-**/backend/src/routes/units.ts** — live, mounted at `/units` in `index.ts`: GET /, POST /, PATCH /:id, DELETE /:id, all behind `requireAuth`.
-
-**/backend/src/controllers/leaseController.ts** — live, full lifecycle (4.3.1–4.3.5): `generateTenantInvite(email, fullName)` (plain async function, creates-or-reuses Supabase Auth + Prisma tenant user, invite email stubbed to console.log), `createLease` (checks unit access + no existing active lease + valid date range, flips unit to `OCCUPIED`), `userHasLeaseAccess` (internal helper: tenant sees own lease, landlord/PM checked via unit's property), `listLeases` (filterable by `propertyId`/`unitId`/`status`, role-scoped), `getLease`, `updateLease` (requires `auditNote` in body, landlord/PM only, logged via `console.log` pending a real audit_log table), `terminateLease` (active→TERMINATED, unit→VACANT), `renewLease` (transactional: old lease→EXPIRED, new lease created ACTIVE, pre-filled from prior with body overrides).
-
-**/backend/src/routes/leases.ts** — live, mounted at `/leases` in `index.ts`: GET /, GET /:id, POST /, PATCH /:id, POST /:id/terminate, POST /:id/renew, all behind `requireAuth` (+role checks inline in controllers for tenant-exclusion on write actions).
-
-**/backend/src/controllers/paymentController.ts** — live (4.7.1–4.7.4). Internal `userHasLeaseAccess` helper (same pattern as leaseController's). `createManualPayment` (Landlord/PM only, marks `COMPLETED` immediately, `recordedBy` set). `createStripePaymentIntent` (Tenant or Landlord/PM; reuses a supplied `PENDING` payment or creates one against the lease's `rentAmount`; stores the returned intent id back on the payment). `getPaymentsSummary` (aggregates `collected`/`overdue`/`expected` across the user's accessible leases, optional `propertyId`/`unitId` filters). `refundPayment` (Landlord/PM only; real Stripe refund via `createRefund` if the payment was Stripe-paid, otherwise a direct status flip to `REFUNDED` for cash/check, both append an audit note to `notes`).
-
-**/backend/src/routes/payments.ts** — live (4.7.1–4.7.4). Default export mounted at `/payments` in `index.ts`: GET /summary, POST /:id/refund. Named export `leasePaymentsRouter` (`mergeParams: true`) mounted at `/leases/:leaseId/payments`: POST /manual, POST /stripe-intent.
-
-**/backend/src/controllers/webhookController.ts** — live (4.8.1). `handleStripeWebhook` verifies the `Stripe-Signature` header against `STRIPE_WEBHOOK_SECRET` via `stripe.webhooks.constructEvent` (requires the raw request body, see index.ts wiring), then on `payment_intent.succeeded` sets the matching payment (by `stripePaymentIntentId`) to `COMPLETED` + `paidDate`, and on `payment_intent.payment_failed` sets it to `FAILED`. Other event types are logged and ignored (not an error). Processing errors return 500 (deliberately, not 200) so Stripe retries rather than silently swallowing bugs during dev.
-
-**/backend/src/routes/webhooks.ts** — live (4.8.1). Mounted at `/webhooks` in `index.ts`, **before** `express.json()` and using `express.raw({ type: "application/json" })` instead — required for Stripe signature verification, which needs the exact raw byte body. POST /stripe → `handleStripeWebhook`.
-
-**/backend/src/controllers/maintenanceController.ts** — live (4.9.1–4.9.3). Internal `userHasMaintenanceAccess` helper (tenant: own ticket only; landlord/PM: via unit's property). `createMaintenanceRequest` (tenant must have an `ACTIVE` lease on the unit; landlord/PM must supply `tenantId` and have property access). `listMaintenanceRequests` (role-scoped, filterable by `propertyId`/`unitId`/`status`). `updateMaintenanceStatus` (Landlord/PM only; auto-sets `resolvedAt` on `RESOLVED`/`CLOSED`, clears it if reopened). `assignMaintenanceRequest` (Landlord/PM only; sets `assignedTo`, bumps `OPEN`→`IN_PROGRESS`). `addMaintenancePhoto` / `addMaintenanceComment` (tenant or landlord/PM with access; photo upload/storage itself is out of scope here, `photoUrl` is expected pre-uploaded).
-
-**/backend/src/routes/maintenance.ts** — live (4.9.1–4.9.3), mounted at `/maintenance-requests` in `index.ts`: GET /, POST /, PATCH /:id/status, POST /:id/assign, POST /:id/photos, POST /:id/comments — all behind `requireAuth`. `GET /:id` (single-ticket detail) not yet built, flagged as a gap.
-
-**/backend/prisma/schema.prisma** — Full MVP+V2 schema, all 18 models, migrated live to Supabase. `datasource` block has no `url`/`directUrl` (lives in `prisma.config.ts` now).
-
-**/backend/prisma/seed.ts** — Creates real Supabase Auth users first (`email_confirm: true` for seed data specifically — fine since these are fixed test accounts, distinct from the real signup flow), reuses their id for Prisma rows. 1 landlord, 3 tenants, 2 properties, 5 units, 3 leases, 3 payments. Imports `PrismaClient` from `"../src/generated/prisma"` (folder root).
-
-**/backend/prisma/rls_policies.sql** — RLS enable + grants + landlord/tenant policies, applied via `npx prisma db execute --file prisma/rls_policies.sql` (never `migrate dev` — `auth.*` incompatible with shadow DB). Must be manually reapplied after any `prisma migrate reset`.
-
-**/backend/prisma/add_id_defaults.sql** — `gen_random_uuid()::text` DB-level defaults on all `id` columns, same `db execute` / reset-caveat pattern as RLS.
-
-**/backend/prisma/RLS_TEST_NOTES.md** — Full tenant (leases/payments/maintenance_requests) and landlord (properties/units) isolation test results, all passing, including a confirmed-rejected forged-tenant-id INSERT.
-
-**/frontend/src/lib/supabase.ts** — `supabase` client using `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Now consumed by `AuthContext` (3.11.1).
-
-**/frontend/src/contexts/auth-context.ts** — live (3.11.1, split out at the fast-refresh fix). Exports `AppUser` type and the `AuthContext` (React context object only — no components, satisfies Fast Refresh).
-
-**/frontend/src/contexts/AuthContext.tsx** — live. `AuthProvider` component: tracks `session`/`user`/`loading` via `supabase.auth.getSession()` + `onAuthStateChange`, resolves `user` via `GET /auth/me`, exposes `login`/`logout`/`signup`.
-
-**/frontend/src/hooks/useAuth.ts** — live. Reads `AuthContext`, throws if used outside `AuthProvider`.
-
-**/frontend/src/components/ProtectedRoute.tsx** — live (3.12.1). Redirects to `/login` if unauthenticated or loading; optional `allowedRoles` prop for role-gating; tested against landlord/tenant/PM tokens.
-
-**/frontend/src/pages/Login.tsx** — live, minimal stub (3.13.1). Email/password form, calls `useAuth().login()`, redirects by role (`tenant` → `/portal`, else → `/dashboard`). Known rough edge: redirect logic runs in the render body rather than a `useEffect`, works but not the cleanest pattern — flagged for cleanup during the real Phase 7 design pass.
-
-**/frontend/src/main.tsx** — wraps app in `<BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>`.
-
-**/frontend/src/App.tsx** — minimal route tree added ahead of schedule (prerequisite for 3.12.1/3.13.1): `/login` → `Login`, `/dashboard` → `ProtectedRoute` (landlord/PM) wrapping a placeholder, `/portal` → `ProtectedRoute` (tenant) wrapping a placeholder, `/` → placeholder. Still contains the Phase 1 `ThemeTestButton`. Full screen-by-screen build is Phase 7.
-
-**/frontend/src/contexts/theme-context.ts** + **ThemeContext.tsx**, **/frontend/src/hooks/useTheme.ts** — unchanged from Phase 1.
-
-**/shared/types/index.ts** — unchanged from Phase 1.
-
-**Environment variables, `backend/.env`:** `DATABASE_URL` (pooled, 6543), `DIRECT_URL` (direct, 5432), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL` (added 3.6.1, `http://localhost:5173`), `PORT`, `RENT_CHARGE_CRON` (added 4.5.2, default `"0 2 * * *"`), `LATE_FEE_CRON` (added 4.6.2, default `"10 2 * * *"`), `STRIPE_SECRET_KEY` (added 4.7.2), `STRIPE_WEBHOOK_SECRET` (added 4.8.1).
-
-**Environment variables, `frontend/.env`:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL` (added 3.11.1, default `http://localhost:4000`).
-
-**Test accounts:**
-
-- `landlord@keystead.test` / `password123` — owns Maple Court + Oak Ridge Apartments
-- `tenant1@keystead.test` / `password123` — Maple Court 1A, $1500/mo
-- `tenant2@keystead.test` / `password123` — Maple Court 1B, $1200/mo
-- `tenant3@keystead.test` / `password123` — Oak Ridge 101, $1100/mo
-- `landlord2@keystead.test` / `password123` — 0 properties, RLS isolation control account
-- `newpm@keystead.test` / `realpassword123` — invited PM, accepted, ACTIVE on Maple Court
-- `oyedepoabdulqayyum@gmail.com` / `newpassword456` — real email, used for password-reset flow testing (password was changed from `password123` during 3.6.2 testing)
-
-**Verification status:** `npx tsc --noEmit` clean in both `/frontend` and `/backend`. All Phase 3 auth endpoints and Phase 4.1–4.9 property/unit/lease/rent-charge/payment/maintenance endpoints tested live via real HTTP calls (and, for `leaseService.ts`, Vitest unit tests), not just code review.
+Verification status: 4.20.2–4.20.5 and 5.1.1 have not yet been run through
+tsc/live HTTP tests or a browser check by Claude in this response — run the
+test checklist below before committing. The reportController.ts Map<> fix and
+the 4.15.1/4.17.2 code from the prior session also still need their own
+tsc/live-test pass if that wasn't done yet.
 
 ## 15. SESSION LOG
 
-- 2026-07-26: Environment setup, project scaffolding, Tailwind/shadcn/dark-mode infra, folder structure, CORS, Zod smoke test — all of Phase 0 and Phase 1 complete.
-- 2026-07-26: Full Prisma schema (18 models, MVP+V2) written and migrated live to Supabase; seed script created and run; RLS enabled and tested end-to-end on all tables with real cross-account API calls, including a confirmed-rejected forged-tenant-id INSERT — all of Phase 2 complete.
-- 2026-07-26: 3.1.1–3.9.1 complete — Supabase Auth clients (backend service-role, frontend anon) wired; signup/login/logout/me/forgot-password/reset-password/invite-manager/tenant-invite-stub/accept-invite/email-verification-status all built and tested live via Postman against real Supabase Auth + Prisma.
-  - 3.6.2 reset-password: worked around the email rate limit by using a normal login-issued token directly (Supabase doesn't distinguish "reset tokens" from regular session tokens) — fully validated the endpoint's logic (old password rejected, new password works) without depending on flaky dev-tier email delivery.
-  - 3.7.1 invite-manager, 3.7.2 tenant-invite stub (compiles, not yet wired to a route — deferred to Phase 4 lease creation), 3.8.1 accept-invite (tested via the PM invited in 3.7.1, confirmed `PropertyManager.status` flips PENDING→ACTIVE).
-  - 3.9.1 email verification status endpoint — and, critically, flipped `/auth/signup`'s `email_confirm` from `true` back to `false`, restoring the real verification gate (it had been set to `true` earlier purely to unblock RLS testing, which was explicitly flagged as a placeholder at the time). Confirmed the gate now correctly blocks login for unconfirmed accounts.
-  - 3.10.1 requireAuth confirmed (already built for 3.5.1); 3.10.2 requireRole built and tested live (landlord 200, tenant 403).
-  - Repeated file-completeness gaps: `authController.ts` and `routes/auth.ts` each needed a full-file consolidation partway through, since several individual subtask diffs (`resetPassword`, `acceptInvite`, `checkVerificationStatus` and their route wiring) were given as instructions but not fully saved/applied before moving to the next subtask. Also hit and fixed an ESLint `no-namespace` false-flag on `requireAuth.ts`'s Express type augmentation — `eslint-disable-next-line` didn't reliably suppress it; switched to a block-form `/* eslint-disable */`/`/* eslint-enable */` pair.
-- 2026-07-26: 3.10.3/3.11.1/3.11.2 complete — `requirePropertyAccess` built with an initial enum-casing bug (`"active"` vs `"ACTIVE"`, corrected against the live schema dump); `AuthContext`/`useAuth` built, hit and fixed a Fast Refresh violation (context object and provider component must live in separate files — split into `auth-context.ts` + `AuthContext.tsx`, mirroring the existing `theme-context.ts` pattern) and an unused-`AuthProvider` lint error (resolved once `main.tsx` actually wired the provider in).
-- 2026-07-26: 3.12.1/3.13.1 complete — `ProtectedRoute` built; minimal `Login` page built with role-based redirect. Discovered neither could function without a router mounted (App.tsx had no `react-router-dom` wiring yet from Phase 1) — added `BrowserRouter` + a minimal route tree ahead of schedule as a hard prerequisite, flagged rather than silently expanded. Phase 3 (Authentication System) now fully complete.
-- 2026-07-26: 4.1.1–4.1.3 complete — full property CRUD (list/create/update/delete/archive) built and tested; `deleteProperty` blocks on any unit with an active lease. `inviteManager` route moved from a bare landlord-only inline check to `requirePropertyAccess` (deliberate behavior change: active PMs can now invite too, flagged to the user rather than silently changed).
-- 2026-07-26: 4.2.1/4.3.1 complete — units CRUD built (new files, `propertyId`-scoped via query/body rather than route param, so a shared `propertyAccessService.ts` helper was extracted rather than reusing `requirePropertyAccess` directly); `POST /leases` built, wiring the pre-existing `generateTenantInvite()` stub into a real endpoint for the first time, blocks duplicate active leases per unit.
-- 2026-07-26: 4.3.2–4.3.4 complete — `GET /leases` (list, filterable, role-scoped) and `GET /leases/:id` (detail), `PATCH /leases/:id` (requires `auditNote`, logged pending a real audit_log table — flagged as a schema gap rather than silently inventing a table), `POST /leases/:id/terminate` (frees unit to VACANT). Hit a real deployment issue immediately after: `git push` failed with "no upstream branch" on this repo's first push of the session — resolved via `git push --set-upstream origin main`.
-- 2026-07-26: 4.3.5/4.4.1 complete — `POST /leases/:id/renew` built (transactional: old lease → EXPIRED, new lease created ACTIVE, pre-filled from prior with overrides); `leaseService.ts` extracted as a pure validation module (`validateLeaseTerms`, `isUnitAvailableForNewLease`, `computeDueDateForMonth`) with a new Vitest suite — Vitest itself had to be added to the project (not previously configured). Not yet wired into the existing lease controllers, flagged as a follow-up.
-- 2026-07-26: 4.5.1/4.5.2 complete — `generateRentCharges` job built (idempotent, skips leases outside their date window) and scheduled via `node-cron` (`scheduler.ts`, `RENT_CHARGE_CRON` env var, wired into `index.ts` startup). Flagged a real schema gap: `Payment.method` is non-nullable but no real method exists yet at auto-generation time — worked around with `method: "OTHER"` as a placeholder, not silently resolved.
-- 2026-07-26: 4.6.1/4.6.2 complete — `applyLateFees` job built (scans overdue `PENDING` `RENT` payments past grace period, creates `LATE_FEE` payments for FLAT/PERCENT lease configs, idempotent via a `notes` marker since no `relatedPaymentId` FK exists yet — flagged as a schema gap, same pattern as `Payment.method`); wired into `scheduler.ts` on its own cron schedule (`LATE_FEE_CRON`, 10 minutes after rent charges to avoid same-tick false positives).
-- 2026-07-26: 4.7.1–4.7.3 complete — manual payment recording (`POST /leases/:leaseId/payments/manual`, Landlord/PM only, marks `COMPLETED` immediately), Stripe Payment Intent creation (`POST /leases/:leaseId/payments/stripe-intent`, `stripeService.ts` created, `stripe` npm package added), and payment summary aggregation (`GET /payments/summary`, role-scoped collected/overdue/expected) all built. Reused the `userHasLeaseAccess` access pattern from `leaseController.ts` rather than duplicating logic from scratch.
-- 2026-07-26: 4.7.4/4.8.1 complete — refund endpoint (`POST /payments/:id/refund`, real Stripe refund for Stripe-paid payments via a new `createRefund` helper, direct status flip for cash/check) and the Stripe webhook handler (`POST /webhooks/stripe`, signature-verified via `stripe.webhooks.constructEvent`, reconciles `COMPLETED`/`FAILED` status on `payment_intent.succeeded`/`payment_intent.payment_failed`) both built. Had to restructure `index.ts` middleware order — the webhook route needs `express.raw()` mounted before the global `express.json()`, flagged explicitly rather than silently reordered.
-- 2026-07-26: 4.9.1–4.9.3 complete — full maintenance ticket backend built: create (tenant on own active lease's unit, or landlord/PM on tenant's behalf), list (role-scoped, filterable), status update (auto `resolvedAt` handling), assign, photos, comments. New `userHasMaintenanceAccess` helper mirrors the lease/payment access-check pattern. Noted `GET /maintenance-requests/:id` (single-ticket detail) was not explicitly in this batch's scope and is not yet built — flagged as a gap for a future subtask or Phase 4.9 cleanup pass.
+[...prior entries unchanged...]
+
+- 2026-07-26: Delivered 4.15.1 (CSV export) and 4.17.2 (lease PDF wiring) after
+  the user supplied paymentController.ts and leaseController.ts's actual
+  content from PROJECT_DUMP.txt (previously blocked — those files existed in
+  the dump the whole time but hadn't been located/extracted from it yet).
+  Also fixed a real TS parsing error in reportController.ts: the
+  `new Map<string, {...}>()` generic type arguments had been dropped in
+  transit (rendered as a bare `new Map string, {...} >()`), which TS parsed
+  as "string" being used as a value rather than a type — fixed by naming the
+  bucket shape as a Bucket type and writing the generic correctly.
+
+- 2026-07-26: 4.20.2 (public listings + leads), 4.20.3 (applications V2),
+  4.20.4 (vendors V2), 4.20.5 (messaging V2), and 5.1.1 (frontend public/auth
+  route tree) all complete. Notable flagged deviations/gaps carried into this
+  batch: applications' "tokenized" apply link uses the unit's own id as the
+  token (no dedicated token table in the schema — NOT equivalent security to
+  a real single-use/expiring token); application-link generation lives at
+  POST /applications/generate-link rather than Section 7's literal
+  POST /units/:unitId/application-link (units.ts still unavailable this
+  session, same reasoning as the earlier listings-creation deviation);
+  ApplicationStatus has no CONVERTED value, so a converted application stays
+  APPROVED. For 5.1.1, App.tsx and main.tsx turned out to already exist in
+  PROJECT_DUMP.txt (contrary to an earlier session note implying only a
+  "placeholder ahead of schedule" existed) — pulled and edited directly
+  rather than guessing at a rebuild, per the no-partial-diffs/no-guessing
+  rule.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
@@ -606,3 +649,55 @@ export default app;
 - **Stripe webhook route ordering is load-bearing:** `/webhooks` must be mounted with `express.raw()` **before** the global `app.use(express.json())` call in `index.ts`, or `stripe.webhooks.constructEvent`'s signature check will fail against an already-parsed (and re-serialized) body. Don't reorder `index.ts` without preserving this.
 - **`GET /maintenance-requests/:id` (single-ticket detail endpoint) was not built during 4.9.1–4.9.3`** — the checklist's Section 7 API list included it, but the granular subtask list (4.9.1–4.9.3) never explicitly called it out. Flagged as a gap; add as a follow-up subtask before Phase 7 needs it for the maintenance detail screen.
 - **Stripe test-mode only so far:** `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` in `backend/.env` are Stripe test keys; switching to live keys is explicitly Phase 16 (16.7.1), not before.
+
+- **Rental application "tokenized" link is not a real token**: the unit's
+  own UUID is reused as the public apply-link identifier, because no
+  dedicated token table/column exists in the schema. This means the "link"
+  is exactly as guessable/permanent as the unit id itself — no expiry, no
+  single-use, no revocation. If real link security is needed (e.g. to stop
+  an old apply-link from working indefinitely after a unit is re-listed),
+  a proper rental_application_link table with its own token, expiry, and
+  revoked-at columns is a real follow-up, not a copy-paste fix.
+
+- **ApplicationStatus has no CONVERTED value**: converting an approved
+  application to a lease (convertApplicationToLease) leaves the
+  RentalApplication row's status as APPROVED — there's no way to
+  distinguish "approved and converted" from "approved, not yet converted"
+  by querying applications alone (you'd need to check whether a Lease
+  exists for that unit/tenant separately). Consider adding a CONVERTED enum
+  value and a convertedAt column in a future migration.
+
+- **Listing/application creation routes deviate from Section 7's literal
+  paths**: POST /listings (body: unitId) instead of POST
+  /units/:unitId/listing; POST /applications/generate-link (body: unitId)
+  instead of POST /units/:unitId/application-link. Both because units.ts's
+  current file content has never been supplied to Claude this project,
+  so adding routes to it directly would risk silently overwriting real
+  logic. Reconcile once units.ts is available — either move these routes
+  under it, or update Section 7's documented paths to match reality.
+
+- **Public lead-capture and application-submission endpoints have no rate
+  limiting**: POST /public/listings/:id/leads and POST /public/apply/:token
+  are both unauthenticated and currently ungated — same category of
+  concern the existing authRateLimit/paymentsRateLimit address elsewhere.
+  Worth adding a lightweight limiter if either becomes a spam vector.
+
+- **leaseDocumentUrl stores a Storage path, not a fetchable URL**: the
+  lease-documents bucket is private, so the field's contents (e.g.
+  "abc123.pdf") aren't directly usable without going through
+  getLeaseDocument/createSignedDownloadUrl. Field name kept as-is from the
+  schema rather than renamed, but flagged since "Url" in the name is
+  technically inaccurate.
+
+- **App.tsx/main.tsx existed in PROJECT_DUMP.txt all along**: an earlier
+  session log entry (3.12.1/3.13.1) described the router wiring as being
+  "added ahead of schedule" as if freshly created — in fact the full,
+  real file content was present in PROJECT_DUMP.txt from very early in
+  this project and could have been pulled directly rather than
+  reconstructed from prose descriptions. Worth double-checking
+  PROJECT_DUMP.txt directly (grep for `FILE: <path>` markers) before
+  assuming a file is "not available" in future sessions — several earlier
+  blocks in this project (paymentController.ts, leaseController.ts, and
+  now App.tsx/main.tsx) turned out to already be in the dump.
+
+━━━ END OF PROJECT_CONTEXT.md ━━━

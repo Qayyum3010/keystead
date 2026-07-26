@@ -5,13 +5,24 @@ import {
   updateListing,
   publishListing,
   unpublishListing,
+  getPublicListing,
+  submitListingLead,
+  getListingLeads,
 } from "../controllers/listingController";
 
 const router = Router();
 
+// Mounted at "/listings" in index.ts — all behind requireAuth.
 router.post("/", requireAuth, createListing);
 router.patch("/:id", requireAuth, updateListing);
 router.post("/:id/publish", requireAuth, publishListing);
 router.post("/:id/unpublish", requireAuth, unpublishListing);
+router.get("/:id/leads", requireAuth, getListingLeads);
 
 export default router;
+
+// Sub-router mounted at "/public/listings" in index.ts — no auth.
+export const publicListingsRouter = Router();
+
+publicListingsRouter.get("/:id", getPublicListing);
+publicListingsRouter.post("/:id/leads", submitListingLead);

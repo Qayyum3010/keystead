@@ -33,7 +33,8 @@ export async function getReports(req: Request, res: Response) {
   }
 
   const monthsParam = Number(req.query.months);
-  const months = Number.isFinite(monthsParam) && monthsParam > 0 ? Math.min(monthsParam, 24) : 6;
+  const months =
+    Number.isFinite(monthsParam) && monthsParam > 0 ? Math.min(monthsParam, 24) : 6;
 
   const propertyIds = await getAccessiblePropertyIds(user.id, user.role);
 
@@ -62,10 +63,13 @@ export async function getReports(req: Request, res: Response) {
     },
   });
 
-  const buckets = new Map
-    string,
-    { propertyId: string; propertyName: string; month: string; income: number }
-  >();
+  type Bucket = {
+    propertyId: string;
+    propertyName: string;
+    month: string;
+    income: number;
+  };
+  const buckets = new Map<string, Bucket>();
 
   for (const p of payments) {
     if (p.status !== "COMPLETED") continue;
@@ -83,7 +87,9 @@ export async function getReports(req: Request, res: Response) {
   }
 
   const incomeByPropertyMonth = Array.from(buckets.values()).sort((a, b) =>
-    a.month === b.month ? a.propertyName.localeCompare(b.propertyName) : a.month.localeCompare(b.month),
+    a.month === b.month
+      ? a.propertyName.localeCompare(b.propertyName)
+      : a.month.localeCompare(b.month),
   );
 
   const pastDueRent = payments.filter((p) => p.type === "RENT" && p.dueDate <= now);
@@ -91,7 +97,9 @@ export async function getReports(req: Request, res: Response) {
     (p) => p.status === "PENDING" || p.status === "FAILED",
   ).length;
   const delinquencyRate =
-    pastDueRent.length > 0 ? Math.round((delinquentCount / pastDueRent.length) * 1000) / 10 : 0;
+    pastDueRent.length > 0
+      ? Math.round((delinquentCount / pastDueRent.length) * 1000) / 10
+      : 0;
 
   res.json({ incomeByPropertyMonth, delinquencyRate });
 }

@@ -7,15 +7,19 @@ import {
   createStripePaymentIntent,
   createStripeIntentSchema,
   getPaymentsSummary,
+  exportPaymentsCsv,
   refundPayment,
   refundPaymentSchema,
 } from "../controllers/paymentController";
+
+// ...
 
 const router = Router();
 
 // Mounted at "/payments" in index.ts.
 router.get("/summary", requireAuth, getPaymentsSummary);
 router.post("/:id/refund", requireAuth, validate(refundPaymentSchema), refundPayment);
+router.get("/export", requireAuth, exportPaymentsCsv);
 
 export default router;
 

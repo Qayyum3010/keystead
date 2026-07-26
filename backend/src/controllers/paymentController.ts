@@ -159,48 +159,62 @@ export const paymentsSummaryQuerySchema = z.object({
   unitId: z.string().optional(),
 });
 
-export async function getPaymentsSummary(req: Request, res: Response) {
-  const user = req.user!;
-  const query = paymentsSummaryQuerySchema.parse(req.query);
-
-  let leaseIds: string[];
-
+// Shared by getPaymentsSummary and exportPaymentsCsv — resolves the list of
+// lease ids the requesting user is allowed to see, optionally narrowed by
+// propertyId/unitId. Pulled out so both endpoints scope identically rather
+// than risking the CSV export accidentally leaking rows the summary hides.
+async function resolveAccessibleLeaseIds(
+  user: { id: string; role: string },
+  query: { propertyId?: string; unitId?: string },
+): Promise<{ leaseIds: string[]; error?: { status: number; message: string } }> {
   if (user.role === "TENANT") {
     const leases = await prisma.lease.findMany({
       where: { tenantId: user.id },
       select: { id: true },
     });
-    leaseIds = leases.map((l) => l.id);
-  } else {
-    const units = await prisma.unit.findMany({
-      where: query.propertyId ? { propertyId: query.propertyId } : {},
-      select: { id: true, propertyId: true },
-    });
+    return { leaseIds: leases.map((l) => l.id) };
+  }
 
-    const allowedUnitIds: string[] = [];
-    for (const unit of units) {
-      if (await userHasPropertyAccess(user, unit.propertyId)) {
-        allowedUnitIds.push(unit.id);
-      }
+  const units = await prisma.unit.findMany({
+    where: query.propertyId ? { propertyId: query.propertyId } : {},
+    select: { id: true, propertyId: true },
+  });
+
+  const allowedUnitIds: string[] = [];
+  for (const unit of units) {
+    if (await userHasPropertyAccess(user, unit.propertyId)) {
+      allowedUnitIds.push(unit.id);
     }
+  }
 
-    const leases = await prisma.lease.findMany({
-      where: {
-        unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
-      },
-      select: { id: true, unitId: true },
-    });
+  const leases = await prisma.lease.findMany({
+    where: {
+      unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
+    },
+    select: { id: true, unitId: true },
+  });
 
-    // If a specific unitId was requested, still enforce access on it.
-    if (query.unitId && !allowedUnitIds.includes(query.unitId)) {
-      const unit = await prisma.unit.findUnique({ where: { id: query.unitId } });
-      const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
-      if (!hasAccess) {
-        return res.status(403).json({ error: "You do not have access to this unit" });
-      }
+  if (query.unitId && !allowedUnitIds.includes(query.unitId)) {
+    const unit = await prisma.unit.findUnique({ where: { id: query.unitId } });
+    const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+    if (!hasAccess) {
+      return {
+        leaseIds: [],
+        error: { status: 403, message: "You do not have access to this unit" },
+      };
     }
+  }
 
-    leaseIds = leases.map((l) => l.id);
+  return { leaseIds: leases.map((l) => l.id) };
+}
+
+export async function getPaymentsSummary(req: Request, res: Response) {
+  const user = req.user!;
+  const query = paymentsSummaryQuerySchema.parse(req.query);
+
+  const { leaseIds, error } = await resolveAccessibleLeaseIds(user, query);
+  if (error) {
+    return res.status(error.status).json({ error: error.message });
   }
 
   const payments = await prisma.payment.findMany({
@@ -232,6 +246,101 @@ export async function getPaymentsSummary(req: Request, res: Response) {
     leaseCount: leaseIds.length,
     paymentCount: payments.length,
   });
+}
+
+// ── CSV export (4.15.1) — GET /payments/export?propertyId=&unitId= ──────
+// Portfolio-wide payments ledger as a downloadable CSV. Same access scoping
+// as getPaymentsSummary (tenant: own leases only; landlord/PM: owned/assigned
+// properties, optionally narrowed by propertyId/unitId). One row per
+// payment, newest first. Values that could contain a comma, quote, or
+// newline (tenant name, notes) are CSV-quoted/escaped.
+
+export const exportPaymentsCsvQuerySchema = z.object({
+  propertyId: z.string().optional(),
+  unitId: z.string().optional(),
+});
+
+function csvEscape(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return "";
+  const str = String(value);
+  if (/[",\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export async function exportPaymentsCsv(req: Request, res: Response) {
+  const user = req.user!;
+  const query = exportPaymentsCsvQuerySchema.parse(req.query);
+
+  const { leaseIds, error } = await resolveAccessibleLeaseIds(user, query);
+  if (error) {
+    return res.status(error.status).json({ error: error.message });
+  }
+
+  const payments = await prisma.payment.findMany({
+    where: { leaseId: { in: leaseIds } },
+    orderBy: { dueDate: "desc" },
+    include: {
+      lease: {
+        select: {
+          tenant: { select: { fullName: true, email: true } },
+          unit: {
+            select: {
+              unitNumber: true,
+              property: { select: { name: true } },
+            },
+          },
+        },
+      },
+      recordedByUser: { select: { fullName: true } },
+    },
+  });
+
+  const header = [
+    "Payment ID",
+    "Property",
+    "Unit",
+    "Tenant Name",
+    "Tenant Email",
+    "Type",
+    "Method",
+    "Status",
+    "Amount",
+    "Due Date",
+    "Paid Date",
+    "Recorded By",
+    "Notes",
+  ];
+
+  const rows = payments.map((p) =>
+    [
+      p.id,
+      p.lease.unit.property.name,
+      p.lease.unit.unitNumber,
+      p.lease.tenant.fullName,
+      p.lease.tenant.email,
+      p.type,
+      p.method,
+      p.status,
+      Number(p.amount).toFixed(2),
+      p.dueDate.toISOString().split("T")[0],
+      p.paidDate ? p.paidDate.toISOString().split("T")[0] : "",
+      p.recordedByUser?.fullName ?? "",
+      p.notes ?? "",
+    ]
+      .map(csvEscape)
+      .join(","),
+  );
+
+  const csv = [header.map(csvEscape).join(","), ...rows].join("\r\n");
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="payments-export-${new Date().toISOString().split("T")[0]}.csv"`,
+  );
+  res.status(200).send(csv);
 }
 
 // ── Refund (4.7.4) — POST /payments/:id/refund ──────────────────────────
