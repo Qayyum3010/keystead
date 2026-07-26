@@ -15,6 +15,7 @@ import {
   acceptInvite,
   acceptInviteSchema,
   checkVerificationStatus,
+  resendVerification,
 } from "../controllers/authController";
 
 const router = Router();
@@ -27,5 +28,6 @@ router.post("/forgot-password", validate(forgotPasswordSchema), forgotPassword);
 router.post("/reset-password", validate(resetPasswordSchema), resetPassword);
 router.post("/accept-invite", validate(acceptInviteSchema), acceptInvite);
 router.get("/verify-email/status", requireAuth, checkVerificationStatus);
+router.post("/verify-email/resend", requireAuth, resendVerification);
 
 export default router;

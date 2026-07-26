@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const validate_1 = require("../middleware/validate");
+const requireAuth_1 = require("../middleware/requireAuth");
+const leaseController_1 = require("../controllers/leaseController");
+const router = (0, express_1.Router)();
+router.get("/", requireAuth_1.requireAuth, leaseController_1.listLeases);
+router.get("/:id", requireAuth_1.requireAuth, leaseController_1.getLease);
+router.get("/:id/document", requireAuth_1.requireAuth, leaseController_1.getLeaseDocument);
+router.post("/", requireAuth_1.requireAuth, (0, validate_1.validate)(leaseController_1.createLeaseSchema), leaseController_1.createLease);
+router.patch("/:id", requireAuth_1.requireAuth, (0, validate_1.validate)(leaseController_1.updateLeaseSchema), leaseController_1.updateLease);
+router.post("/:id/terminate", requireAuth_1.requireAuth, leaseController_1.terminateLease);
+router.post("/:id/renew", requireAuth_1.requireAuth, (0, validate_1.validate)(leaseController_1.renewLeaseSchema), leaseController_1.renewLease);
+exports.default = router;

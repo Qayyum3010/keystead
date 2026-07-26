@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const requireAuth_1 = require("../middleware/requireAuth");
+const requireRole_1 = require("../middleware/requireRole");
+const dashboardController_1 = require("../controllers/dashboardController");
+const router = (0, express_1.Router)();
+router.get("/landlord", requireAuth_1.requireAuth, (0, requireRole_1.requireRole)("LANDLORD", "PROPERTY_MANAGER"), dashboardController_1.getLandlordDashboard);
+router.get("/tenant", requireAuth_1.requireAuth, (0, requireRole_1.requireRole)("TENANT"), dashboardController_1.getTenantDashboard);
+exports.default = router;

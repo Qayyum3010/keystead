@@ -234,3 +234,38 @@ export async function checkVerificationStatus(req: Request, res: Response) {
 
   return res.status(200).json({ emailVerified: isVerified });
 }
+
+
+export async function resendVerification(req: Request, res: Response) {
+  if (!req.user) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+
+  const { data, error } = await supabaseAdmin.auth.admin.getUserById(req.user.id);
+  if (error || !data.user) {
+    return res.status(500).json({ error: "Failed to look up user" });
+  }
+
+  if (data.user.email_confirmed_at) {
+    return res.status(200).json({ message: "Email is already verified", alreadyVerified: true });
+  }
+
+  if (!data.user.email) {
+    return res.status(400).json({ error: "No email on file for this account" });
+  }
+
+  const { error: resendError } = await supabaseAdmin.auth.resend({
+    type: "signup",
+    email: data.user.email,
+  });
+
+  if (resendError) {
+    // Supabase rate-limits resends (429) — surface as a friendly message rather than a raw error
+    console.error("Resend verification error:", resendError.message);
+    return res.status(429).json({
+      error: "Please wait a bit before requesting another verification email.",
+    });
+  }
+
+  return res.status(200).json({ message: "Verification email resent." });
+}

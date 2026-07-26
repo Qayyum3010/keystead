@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const validate_1 = require("../middleware/validate");
+const requireAuth_1 = require("../middleware/requireAuth");
+const maintenanceController_1 = require("../controllers/maintenanceController");
+const router = (0, express_1.Router)();
+router.get("/", requireAuth_1.requireAuth, maintenanceController_1.listMaintenanceRequests);
+router.post("/", requireAuth_1.requireAuth, (0, validate_1.validate)(maintenanceController_1.createMaintenanceRequestSchema), maintenanceController_1.createMaintenanceRequest);
+router.patch("/:id/status", requireAuth_1.requireAuth, (0, validate_1.validate)(maintenanceController_1.updateMaintenanceStatusSchema), maintenanceController_1.updateMaintenanceStatus);
+router.post("/:id/assign", requireAuth_1.requireAuth, (0, validate_1.validate)(maintenanceController_1.assignMaintenanceRequestSchema), maintenanceController_1.assignMaintenanceRequest);
+router.post("/:id/photos", requireAuth_1.requireAuth, (0, validate_1.validate)(maintenanceController_1.addMaintenancePhotoSchema), maintenanceController_1.addMaintenancePhoto);
+router.post("/:id/comments", requireAuth_1.requireAuth, (0, validate_1.validate)(maintenanceController_1.addMaintenanceCommentSchema), maintenanceController_1.addMaintenanceComment);
+exports.default = router;

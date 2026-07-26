@@ -1,0 +1,16 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const validate_1 = require("../middleware/validate");
+const requireAuth_1 = require("../middleware/requireAuth");
+const requireRole_1 = require("../middleware/requireRole");
+const requirePropertyAccess_1 = require("../middleware/requirePropertyAccess");
+const propertyController_1 = require("../controllers/propertyController");
+const router = (0, express_1.Router)();
+router.get("/", requireAuth_1.requireAuth, propertyController_1.listProperties);
+router.post("/", requireAuth_1.requireAuth, (0, requireRole_1.requireRole)("LANDLORD"), (0, validate_1.validate)(propertyController_1.createPropertySchema), propertyController_1.createProperty);
+router.patch("/:id", requireAuth_1.requireAuth, requirePropertyAccess_1.requirePropertyAccess, (0, validate_1.validate)(propertyController_1.updatePropertySchema), propertyController_1.updateProperty);
+router.delete("/:id", requireAuth_1.requireAuth, requirePropertyAccess_1.requirePropertyAccess, propertyController_1.deleteProperty);
+router.post("/:id/archive", requireAuth_1.requireAuth, requirePropertyAccess_1.requirePropertyAccess, propertyController_1.archiveProperty);
+router.post("/:id/invite-manager", requireAuth_1.requireAuth, requirePropertyAccess_1.requirePropertyAccess, (0, validate_1.validate)(propertyController_1.inviteManagerSchema), propertyController_1.inviteManager);
+exports.default = router;
