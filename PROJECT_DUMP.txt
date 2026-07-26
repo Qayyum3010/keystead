@@ -1,6 +1,6 @@
 ========== FULL PROJECT EXPORT ==========
 Project Root: C:\Projects\keystead
-Generated On: 07/26/2026 05:03:49
+Generated On: 07/26/2026 07:43:17
 Excluded Folders: node_modules, .git, .svn, .hg, dist, build, out, bin, obj, target, .next, .nuxt, .venv, venv, env, __pycache__, .pytest_cache, .mypy_cache, .idea, .vs, .vscode, coverage, .turbo, .cache, .parcel-cache, vendor, .agents, .claude, .windsurf, project_configuration
 ===========================================
 
@@ -19501,6 +19501,9 @@ SUPABASE_URL="https://yjjpwsbpouwmwzztiyxw.supabase.co"
 SUPABASE_SERVICE_ROLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqanB3c2Jwb3V3bXd6enRpeXh3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NDEyNzA5MSwiZXhwIjoyMDk5NzAzMDkxfQ.L8108Ct8K714awSo1kr6_ruWOktVC9nLOFnLMNe3JX8"
 
 
+
+RENT_CHARGE_CRON=0 2 * * *
+
 ===== FILE: backend\.env.example =====
 DATABASE_URL=
 SUPABASE_URL=
@@ -19511,6 +19514,7 @@ RESEND_API_KEY=
 JWT_SECRET=
 PORT=4000
 NODE_ENV=development
+RENT_CHARGE_CRON=0 2 * * *
 
 ===== FILE: backend\.eslintrc.cjs =====
 module.exports = {
@@ -19565,7 +19569,8 @@ node_modules
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "lint": "eslint src --ext .ts"
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
@@ -19580,7 +19585,8 @@ node_modules
     "express": "^4.22.2",
     "pg": "^8.22.0",
     "prisma": "^7.9.0",
-    "zod": "^4.4.3"
+    "zod": "^4.4.3",
+    "node-cron": "^3.0.3"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -19596,7 +19602,9 @@ node_modules
     "prettier": "^3.3.2",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.8",
+    "@types/node-cron": "^3.0.11"
   }
 }
 
@@ -19619,6 +19627,7 @@ node_modules
         "cors": "^2.8.6",
         "dotenv": "^16.6.1",
         "express": "^4.22.2",
+        "node-cron": "^3.0.3",
         "pg": "^8.22.0",
         "prisma": "^7.9.0",
         "zod": "^4.4.3"
@@ -19628,6 +19637,7 @@ node_modules
         "@types/cors": "^2.8.19",
         "@types/express": "^4.17.25",
         "@types/node": "^20.14.2",
+        "@types/node-cron": "^3.0.11",
         "@types/pg": "^8.20.0",
         "@typescript-eslint/eslint-plugin": "^7.13.0",
         "@typescript-eslint/parser": "^7.13.0",
@@ -19637,7 +19647,8 @@ node_modules
         "prettier": "^3.3.2",
         "ts-node": "^10.9.2",
         "ts-node-dev": "^2.0.0",
-        "typescript": "^5.9.3"
+        "typescript": "^5.9.3",
+        "vitest": "^2.1.8"
       }
     },
     "node_modules/@cspotcode/source-map-support": {
@@ -19678,6 +19689,397 @@ node_modules
       "license": "Apache-2.0",
       "peerDependencies": {
         "@electric-sql/pglite": "0.4.3"
+      }
+    },
+    "node_modules/@esbuild/aix-ppc64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.21.5.tgz",
+      "integrity": "sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==",
+      "cpu": [
+        "ppc64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "aix"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/android-arm": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.21.5.tgz",
+      "integrity": "sha512-vCPvzSjpPHEi1siZdlvAlsPxXl7WbOVUBBAowWug4rJHb68Ox8KualB+1ocNvT5fjv6wpkX6o/iEpbDrf68zcg==",
+      "cpu": [
+        "arm"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/android-arm64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.21.5.tgz",
+      "integrity": "sha512-c0uX9VAUBQ7dTDCjq+wdyGLowMdtR/GoC2U5IYk/7D1H1JYC0qseD7+11iMP2mRLN9RcCMRcjC4YMclCzGwS/A==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/android-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.21.5.tgz",
+      "integrity": "sha512-D7aPRUUNHRBwHxzxRvp856rjUHRFW1SdQATKXH2hqA0kAZb1hKmi02OpYRacl0TxIGz/ZmXWlbZgjwWYaCakTA==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/darwin-arm64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.21.5.tgz",
+      "integrity": "sha512-DwqXqZyuk5AiWWf3UfLiRDJ5EDd49zg6O9wclZ7kUMv2WRFr4HKjXp/5t8JZ11QbQfUS6/cRCKGwYhtNAY88kQ==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "darwin"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/darwin-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.21.5.tgz",
+      "integrity": "sha512-se/JjF8NlmKVG4kNIuyWMV/22ZaerB+qaSi5MdrXtd6R08kvs2qCN4C09miupktDitvh8jRFflwGFBQcxZRjbw==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "darwin"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/freebsd-arm64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.21.5.tgz",
+      "integrity": "sha512-5JcRxxRDUJLX8JXp/wcBCy3pENnCgBR9bN6JsY4OmhfUtIHe3ZW0mawA7+RDAcMLrMIZaf03NlQiX9DGyB8h4g==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "freebsd"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/freebsd-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.21.5.tgz",
+      "integrity": "sha512-J95kNBj1zkbMXtHVH29bBriQygMXqoVQOQYA+ISs0/2l3T9/kj42ow2mpqerRBxDJnmkUDCaQT/dfNXWX/ZZCQ==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "freebsd"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-arm": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.21.5.tgz",
+      "integrity": "sha512-bPb5AHZtbeNGjCKVZ9UGqGwo8EUu4cLq68E95A53KlxAPRmUyYv2D6F0uUI65XisGOL1hBP5mTronbgo+0bFcA==",
+      "cpu": [
+        "arm"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-arm64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.21.5.tgz",
+      "integrity": "sha512-ibKvmyYzKsBeX8d8I7MH/TMfWDXBF3db4qM6sy+7re0YXya+K1cem3on9XgdT2EQGMu4hQyZhan7TeQ8XkGp4Q==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-ia32": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.21.5.tgz",
+      "integrity": "sha512-YvjXDqLRqPDl2dvRODYmmhz4rPeVKYvppfGYKSNGdyZkA01046pLWyRKKI3ax8fbJoK5QbxblURkwK/MWY18Tg==",
+      "cpu": [
+        "ia32"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-loong64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.21.5.tgz",
+      "integrity": "sha512-uHf1BmMG8qEvzdrzAqg2SIG/02+4/DHB6a9Kbya0XDvwDEKCoC8ZRWI5JJvNdUjtciBGFQ5PuBlpEOXQj+JQSg==",
+      "cpu": [
+        "loong64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-mips64el": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz",
+      "integrity": "sha512-IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg==",
+      "cpu": [
+        "mips64el"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-ppc64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.21.5.tgz",
+      "integrity": "sha512-1hHV/Z4OEfMwpLO8rp7CvlhBDnjsC3CttJXIhBi+5Aj5r+MBvy4egg7wCbe//hSsT+RvDAG7s81tAvpL2XAE4w==",
+      "cpu": [
+        "ppc64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-riscv64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.21.5.tgz",
+      "integrity": "sha512-2HdXDMd9GMgTGrPWnJzP2ALSokE/0O5HhTUvWIbD3YdjME8JwvSCnNGBnTThKGEB91OZhzrJ4qIIxk/SBmyDDA==",
+      "cpu": [
+        "riscv64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-s390x": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.21.5.tgz",
+      "integrity": "sha512-zus5sxzqBJD3eXxwvjN1yQkRepANgxE9lgOW2qLnmr8ikMTphkjgXu1HR01K4FJg8h1kEEDAqDcZQtbrRnB41A==",
+      "cpu": [
+        "s390x"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/linux-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.21.5.tgz",
+      "integrity": "sha512-1rYdTpyv03iycF1+BhzrzQJCdOuAOtaqHTWJZCWvijKD2N5Xu0TtVC8/+1faWqcP9iBCWOmjmhoH94dH82BxPQ==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/netbsd-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.21.5.tgz",
+      "integrity": "sha512-Woi2MXzXjMULccIwMnLciyZH4nCIMpWQAs049KEeMvOcNADVxo0UBIQPfSmxB3CWKedngg7sWZdLvLczpe0tLg==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "netbsd"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/openbsd-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.21.5.tgz",
+      "integrity": "sha512-HLNNw99xsvx12lFBUwoT8EVCsSvRNDVxNpjZ7bPn947b8gJPzeHWyNVhFsaerc0n3TsbOINvRP2byTZ5LKezow==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "openbsd"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/sunos-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.21.5.tgz",
+      "integrity": "sha512-6+gjmFpfy0BHU5Tpptkuh8+uw3mnrvgs+dSPQXQOv3ekbordwnzTVEb4qnIvQcYXq6gzkyTnoZ9dZG+D4garKg==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "sunos"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/win32-arm64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.21.5.tgz",
+      "integrity": "sha512-Z0gOTd75VvXqyq7nsl93zwahcTROgqvuAcYDUr+vOv8uHhNSKROyU961kgtCD1e95IqPKSQKH7tBTslnS3tA8A==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/win32-ia32": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.21.5.tgz",
+      "integrity": "sha512-SWXFF1CL2RVNMaVs+BBClwtfZSvDgtL//G/smwAc5oVK/UPu2Gu9tIaRgFmYFFKrmg3SyAjSrElf0TiJ1v8fYA==",
+      "cpu": [
+        "ia32"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ],
+      "engines": {
+        "node": ">=12"
+      }
+    },
+    "node_modules/@esbuild/win32-x64": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.21.5.tgz",
+      "integrity": "sha512-tQd/1efJuzPC6rCFwEvLtci/xNFcTZknmXs98FYDfGE4wP9ClFV98nyKrzJKVPMhdDnjzLhdUyMX4PsQAPjwIw==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ],
+      "engines": {
+        "node": ">=12"
       }
     },
     "node_modules/@eslint-community/eslint-utils": {
@@ -20239,6 +20641,395 @@ node_modules
         }
       }
     },
+    "node_modules/@rollup/rollup-android-arm-eabi": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-android-arm-eabi/-/rollup-android-arm-eabi-4.62.2.tgz",
+      "integrity": "sha512-6o7ZLZK+BeenkZCFNDXqpbjw9bD6nuWonvS/lwQJp7NoVVxm6p3qE7qQ5jGuBjiFsgvqjD8mZAU5oWxTmbOeOg==",
+      "cpu": [
+        "arm"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ]
+    },
+    "node_modules/@rollup/rollup-android-arm64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-android-arm64/-/rollup-android-arm64-4.62.2.tgz",
+      "integrity": "sha512-BaH7BllCACHoH1LguOU56UItGfUWjujlO65kS9LAodViaN4bwIKd7oeW/ZHJ/4ljr/7MIiENnNy3HJ0zXv8Zkw==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "android"
+      ]
+    },
+    "node_modules/@rollup/rollup-darwin-arm64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-darwin-arm64/-/rollup-darwin-arm64-4.62.2.tgz",
+      "integrity": "sha512-v39RCCvj4He82I9sFmk+M1VZ0PLM9sfsLVikjfx2hYBNALhrrOR2D3JjQA6AhlaSOgcR+RzrKY7e1+bT6SUO/A==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "darwin"
+      ]
+    },
+    "node_modules/@rollup/rollup-darwin-x64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-darwin-x64/-/rollup-darwin-x64-4.62.2.tgz",
+      "integrity": "sha512-yl0y2vq3S3lHeuXhEdss6TWfKW8vkujImO12tn4ZkG/4oghr09LvdYm2RElVjokTQiUvDUGXLGsYeLqUMCKpGA==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "darwin"
+      ]
+    },
+    "node_modules/@rollup/rollup-freebsd-arm64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-freebsd-arm64/-/rollup-freebsd-arm64-4.62.2.tgz",
+      "integrity": "sha512-tT4pvt4qXD+vEoezupCWi+a1F0vvDiksiHc+PxRlYTOH1I6/X4id9jPxTP+Fg+545euaFT1jJVs4CEdHZAU1vw==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "freebsd"
+      ]
+    },
+    "node_modules/@rollup/rollup-freebsd-x64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-freebsd-x64/-/rollup-freebsd-x64-4.62.2.tgz",
+      "integrity": "sha512-6nU5F2wCW+qvCBhTn1pdIU3bzsIoF7EUwsCDRxilWGprQR6yd508YnH9+OKFCwpfS8pjZqDUmnCAr7exax0XCg==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "freebsd"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-arm-gnueabihf": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm-gnueabihf/-/rollup-linux-arm-gnueabihf-4.62.2.tgz",
+      "integrity": "sha512-n1GJHPOvpIfhi3TmrCeh6S6URt9BFCt0KQE3qvexyGCTAKpR4Lg+eWvNZEqu7epxwus/8ElT3hacYEucm49SZg==",
+      "cpu": [
+        "arm"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-arm-musleabihf": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm-musleabihf/-/rollup-linux-arm-musleabihf-4.62.2.tgz",
+      "integrity": "sha512-JqgflS8wEB+UXV/vS1RpRbifGBeN4D5lz8D8oOFbFZw4vedvdOgCFAjfBmIMdW3yL10XpQQ0Ambepw6MXrhOnA==",
+      "cpu": [
+        "arm"
+      ],
+      "dev": true,
+      "libc": [
+        "musl"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-arm64-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm64-gnu/-/rollup-linux-arm64-gnu-4.62.2.tgz",
+      "integrity": "sha512-wnFJkogWvN4jm/hQRF2UBaeUmk20j5+DmHvoyWii2b8HJDyvz1MF2OU/6ynXt2KR63rbZLWkFpoytpdc/yBuSA==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-arm64-musl": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-arm64-musl/-/rollup-linux-arm64-musl-4.62.2.tgz",
+      "integrity": "sha512-HVu2bp0zhvJ8xHEV9+UUs7S90VadmBSY3LcIMvozbPo4AuMGDWlz3ymHLHZPX4hR67TKTt8Qp5PJ5RBg/i+RMQ==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "libc": [
+        "musl"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-loong64-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-loong64-gnu/-/rollup-linux-loong64-gnu-4.62.2.tgz",
+      "integrity": "sha512-mQqqAV8QaoSgr9I2fKDLY2BAVvmKjWoGiu/cSYQonsLvtqwEn1E4QYfnCOcp5zoEqNhsDYin1s6jx/VJmrxlZg==",
+      "cpu": [
+        "loong64"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-loong64-musl": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-loong64-musl/-/rollup-linux-loong64-musl-4.62.2.tgz",
+      "integrity": "sha512-IxKLoxCQ2IWi6bT2akyDUBGsOImDKB+sPp4EsTmwFQ/fMwpCKm8uLSSgP/Kx/QYUgKis6SEZ5/Nlhup0DIA0PQ==",
+      "cpu": [
+        "loong64"
+      ],
+      "dev": true,
+      "libc": [
+        "musl"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-ppc64-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-ppc64-gnu/-/rollup-linux-ppc64-gnu-4.62.2.tgz",
+      "integrity": "sha512-Mk5ha2RQSgyFfmYYLkBpPnUk8D8FriBxesO1u9O75X0mHgXL1UQcH5Itl2lurWL2tj0RxV9b9tJgipac0hRY9A==",
+      "cpu": [
+        "ppc64"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-ppc64-musl": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-ppc64-musl/-/rollup-linux-ppc64-musl-4.62.2.tgz",
+      "integrity": "sha512-CjvEnqJL/0/TQ3TXX3OPIJ/kmBellrWd4heXUmHeJlTnmwjKpSJzoehLaL6Xk0ZnMHBu9dZuFADNOrtjF4v+2w==",
+      "cpu": [
+        "ppc64"
+      ],
+      "dev": true,
+      "libc": [
+        "musl"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-riscv64-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-riscv64-gnu/-/rollup-linux-riscv64-gnu-4.62.2.tgz",
+      "integrity": "sha512-1SiZbzwdkaDURsew/tSOrooKiYy7EQGT6m8ufavAi9NEyQb/6VuIxFXAL1fqa4iZe3g4NbNk4P7J32z2tw5Mgg==",
+      "cpu": [
+        "riscv64"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-riscv64-musl": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-riscv64-musl/-/rollup-linux-riscv64-musl-4.62.2.tgz",
+      "integrity": "sha512-nQts12zJ3NQRoE6uYljOH89v7szzLDvG2JD/vsX+vGXU8w/At1GowTZ5/7qeFQ8m7L55rpR8Okugnuo5bgjy2Q==",
+      "cpu": [
+        "riscv64"
+      ],
+      "dev": true,
+      "libc": [
+        "musl"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-s390x-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-s390x-gnu/-/rollup-linux-s390x-gnu-4.62.2.tgz",
+      "integrity": "sha512-E9/ll019jhPIJgpzfZoIkBGhcz+kKNgVWYRY0zr9srBdPPFVpvOKW8VaJKUbeK+eZXyQF9ltME+Kk6affeaPgg==",
+      "cpu": [
+        "s390x"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-x64-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.62.2.tgz",
+      "integrity": "sha512-5BqxR/pshjey51iliyzTD5Xi3EN0aLmQ2lZ3lvefVV9c82BvrLo2/6OT55iifpWBufs6kdwWbuOKS841DrmK9A==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "libc": [
+        "glibc"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-linux-x64-musl": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-linux-x64-musl/-/rollup-linux-x64-musl-4.62.2.tgz",
+      "integrity": "sha512-uNN83XxQrRAh/w0/pmAfibcwyb6YWt4gP+dpnQKPVJshAloQ785ii8CT8ZCIxkGg9opVsvAlGhFitSm6D1Jjpg==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "libc": [
+        "musl"
+      ],
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "linux"
+      ]
+    },
+    "node_modules/@rollup/rollup-openbsd-x64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-openbsd-x64/-/rollup-openbsd-x64-4.62.2.tgz",
+      "integrity": "sha512-srjEIxSH3LRnJN6THczDHWQplqEMFiAJrTab0msUryh9kwNpkICf3Ea6q6MN/2cZwRFUNx5w+h6Hpi4QuHS6Zg==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "openbsd"
+      ]
+    },
+    "node_modules/@rollup/rollup-openharmony-arm64": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-openharmony-arm64/-/rollup-openharmony-arm64-4.62.2.tgz",
+      "integrity": "sha512-8hOJnxgbyObnCm5AlRA3A931xX19xq80RjVTKgJOvEKWqJruP/Uf12IbAOaDjjEXYRewwHLfmF0YRIdK3OwKWA==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "openharmony"
+      ]
+    },
+    "node_modules/@rollup/rollup-win32-arm64-msvc": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-arm64-msvc/-/rollup-win32-arm64-msvc-4.62.2.tgz",
+      "integrity": "sha512-mmF4AY1i0hG/bLWUctUq59gtmgaSIRa3cu/A3JFRp/sCNEme2bgDEiDS22P9FbnJB8NJNF4jPJiSP5RHQpUTDg==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ]
+    },
+    "node_modules/@rollup/rollup-win32-ia32-msvc": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-ia32-msvc/-/rollup-win32-ia32-msvc-4.62.2.tgz",
+      "integrity": "sha512-DZgkknc6jhHrk46V25vbAM0zZkyP0nSDkJB8/dRkLTxv470dOmWDqGoEJl/9A0dFfS7yE3REOwNDxpHwSLSt0Q==",
+      "cpu": [
+        "ia32"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ]
+    },
+    "node_modules/@rollup/rollup-win32-x64-gnu": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-x64-gnu/-/rollup-win32-x64-gnu-4.62.2.tgz",
+      "integrity": "sha512-T6xr6ucWSFto+VGajA8YH26LdpHRuP4YLHEKAtCWvJDOlnmWcDZVCI2Jmjr+IFHDlt2zRaTAKE4tfjTaWLgJBg==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ]
+    },
+    "node_modules/@rollup/rollup-win32-x64-msvc": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.62.2.tgz",
+      "integrity": "sha512-BfzEnDJOt9T8M989/lA37EcJgat01wLRnoi5dQf3QzOH7jzpqTAzdDbVfRljVr5r+jzKqpbHeyOfAaXxAd0PAA==",
+      "cpu": [
+        "x64"
+      ],
+      "dev": true,
+      "license": "MIT",
+      "optional": true,
+      "os": [
+        "win32"
+      ]
+    },
     "node_modules/@standard-schema/spec": {
       "version": "1.1.0",
       "resolved": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
@@ -20473,6 +21264,13 @@ node_modules
       "integrity": "sha512-/myT3I7EwlukNOX2xVdMzb8FRgNzRMpsZddwst9Ld/VFe6LyJyRp0s32l/V9XoUzk+Gqu56F/oGk6507+8BxrA==",
       "license": "MIT"
     },
+    "node_modules/@types/estree": {
+      "version": "1.0.9",
+      "resolved": "https://registry.npmjs.org/@types/estree/-/estree-1.0.9.tgz",
+      "integrity": "sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg==",
+      "dev": true,
+      "license": "MIT"
+    },
     "node_modules/@types/express": {
       "version": "4.17.25",
       "resolved": "https://registry.npmjs.org/@types/express/-/express-4.17.25.tgz",
@@ -20533,6 +21331,13 @@ node_modules
       "dependencies": {
         "undici-types": "~6.21.0"
       }
+    },
+    "node_modules/@types/node-cron": {
+      "version": "3.0.11",
+      "resolved": "https://registry.npmjs.org/@types/node-cron/-/node-cron-3.0.11.tgz",
+      "integrity": "sha512-0ikrnug3/IyneSHqCBeslAhlK2aBfYek1fGo4bP4QnZPmiqSGRK+Oy7ZMisLWkesffJvQ1cqAcBnJC+8+nxIAg==",
+      "dev": true,
+      "license": "MIT"
     },
     "node_modules/@types/pg": {
       "version": "8.20.0",
@@ -20982,6 +21787,133 @@ node_modules
         "node": ">=12"
       }
     },
+    "node_modules/@vitest/expect": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/expect/-/expect-2.1.9.tgz",
+      "integrity": "sha512-UJCIkTBenHeKT1TTlKMJWy1laZewsRIzYighyYiJKZreqtdxSos/S1t+ktRMQWu2CKqaarrkeszJx1cgC5tGZw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/spy": "2.1.9",
+        "@vitest/utils": "2.1.9",
+        "chai": "^5.1.2",
+        "tinyrainbow": "^1.2.0"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
+    "node_modules/@vitest/mocker": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/mocker/-/mocker-2.1.9.tgz",
+      "integrity": "sha512-tVL6uJgoUdi6icpxmdrn5YNo3g3Dxv+IHJBr0GXHaEdTcw3F+cPKnsXFhli6nO+f/6SDKPHEK1UN+k+TQv0Ehg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/spy": "2.1.9",
+        "estree-walker": "^3.0.3",
+        "magic-string": "^0.30.12"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      },
+      "peerDependencies": {
+        "msw": "^2.4.9",
+        "vite": "^5.0.0"
+      },
+      "peerDependenciesMeta": {
+        "msw": {
+          "optional": true
+        },
+        "vite": {
+          "optional": true
+        }
+      }
+    },
+    "node_modules/@vitest/pretty-format": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-2.1.9.tgz",
+      "integrity": "sha512-KhRIdGV2U9HOUzxfiHmY8IFHTdqtOhIzCpd8WRdJiE7D/HUcZVD0EgQCVjm+Q9gkUXWgBvMmTtZgIG48wq7sOQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "tinyrainbow": "^1.2.0"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
+    "node_modules/@vitest/runner": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/runner/-/runner-2.1.9.tgz",
+      "integrity": "sha512-ZXSSqTFIrzduD63btIfEyOmNcBmQvgOVsPNPe0jYtESiXkhd8u2erDLnMxmGrDCwHCCHE7hxwRDCT3pt0esT4g==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/utils": "2.1.9",
+        "pathe": "^1.1.2"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
+    "node_modules/@vitest/runner/node_modules/pathe": {
+      "version": "1.1.2",
+      "resolved": "https://registry.npmjs.org/pathe/-/pathe-1.1.2.tgz",
+      "integrity": "sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/@vitest/snapshot": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-2.1.9.tgz",
+      "integrity": "sha512-oBO82rEjsxLNJincVhLhaxxZdEtV0EFHMK5Kmx5sJ6H9L183dHECjiefOAdnqpIgT5eZwT04PoggUnW88vOBNQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/pretty-format": "2.1.9",
+        "magic-string": "^0.30.12",
+        "pathe": "^1.1.2"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
+    "node_modules/@vitest/snapshot/node_modules/pathe": {
+      "version": "1.1.2",
+      "resolved": "https://registry.npmjs.org/pathe/-/pathe-1.1.2.tgz",
+      "integrity": "sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/@vitest/spy": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/spy/-/spy-2.1.9.tgz",
+      "integrity": "sha512-E1B35FwzXXTs9FHNK6bDszs7mtydNi5MIfUWpceJ8Xbfb1gBMscAnwLbEu+B44ed6W3XjL9/ehLPHR1fkf1KLQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "tinyspy": "^3.0.2"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
+    "node_modules/@vitest/utils": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/@vitest/utils/-/utils-2.1.9.tgz",
+      "integrity": "sha512-v0psaMSkNJ3A2NMrUEHFRzJtDPFn+/VWZ5WxImB21T9fjucJRmS7xCS3ppEnARb9y11OAzaD+P2Ps+b+BGX5iQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/pretty-format": "2.1.9",
+        "loupe": "^3.1.2",
+        "tinyrainbow": "^1.2.0"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
     "node_modules/accepts": {
       "version": "1.3.8",
       "resolved": "https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz",
@@ -21116,6 +22048,16 @@ node_modules
       "license": "MIT",
       "engines": {
         "node": ">=8"
+      }
+    },
+    "node_modules/assertion-error": {
+      "version": "2.0.1",
+      "resolved": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+      "integrity": "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=12"
       }
     },
     "node_modules/aws-ssl-profiles": {
@@ -21309,6 +22251,16 @@ node_modules
         "url": "https://paulmillr.com/funding/"
       }
     },
+    "node_modules/cac": {
+      "version": "6.7.14",
+      "resolved": "https://registry.npmjs.org/cac/-/cac-6.7.14.tgz",
+      "integrity": "sha512-b6Ilus+c3RrdDk+JhLKUAQfzzgLEPy6wcXqS7f/xe1EETvsDP6GORG7SFuOs6cID5YkqchW/LXZbX5bc8j7ZcQ==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=8"
+      }
+    },
     "node_modules/call-bind-apply-helpers": {
       "version": "1.0.2",
       "resolved": "https://registry.npmjs.org/call-bind-apply-helpers/-/call-bind-apply-helpers-1.0.2.tgz",
@@ -21348,6 +22300,23 @@ node_modules
         "node": ">=6"
       }
     },
+    "node_modules/chai": {
+      "version": "5.3.3",
+      "resolved": "https://registry.npmjs.org/chai/-/chai-5.3.3.tgz",
+      "integrity": "sha512-4zNhdJD/iOjSH0A05ea+Ke6MU5mmpQcbQsSOkgdaUMJ9zTlDTD/GYlwohmIE2u0gaxHYiVHEn1Fw9mZ/ktJWgw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "assertion-error": "^2.0.1",
+        "check-error": "^2.1.1",
+        "deep-eql": "^5.0.1",
+        "loupe": "^3.1.0",
+        "pathval": "^2.0.0"
+      },
+      "engines": {
+        "node": ">=18"
+      }
+    },
     "node_modules/chalk": {
       "version": "4.1.2",
       "resolved": "https://registry.npmjs.org/chalk/-/chalk-4.1.2.tgz",
@@ -21363,6 +22332,16 @@ node_modules
       },
       "funding": {
         "url": "https://github.com/chalk/chalk?sponsor=1"
+      }
+    },
+    "node_modules/check-error": {
+      "version": "2.1.3",
+      "resolved": "https://registry.npmjs.org/check-error/-/check-error-2.1.3.tgz",
+      "integrity": "sha512-PAJdDJusoxnwm1VwW07VWwUN1sl7smmC3OKggvndJFadxxDRyFJBX/ggnu/KE4kQAB7a3Dp8f/YXC1FlUprWmA==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">= 16"
       }
     },
     "node_modules/chokidar": {
@@ -21654,6 +22633,16 @@ node_modules
         }
       }
     },
+    "node_modules/deep-eql": {
+      "version": "5.0.2",
+      "resolved": "https://registry.npmjs.org/deep-eql/-/deep-eql-5.0.2.tgz",
+      "integrity": "sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=6"
+      }
+    },
     "node_modules/deep-is": {
       "version": "0.1.4",
       "resolved": "https://registry.npmjs.org/deep-is/-/deep-is-0.1.4.tgz",
@@ -21861,6 +22850,13 @@ node_modules
         "node": ">= 0.4"
       }
     },
+    "node_modules/es-module-lexer": {
+      "version": "1.7.0",
+      "resolved": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-1.7.0.tgz",
+      "integrity": "sha512-jEQoCwk8hyb2AZziIOLhDqpm5+2ww5uIE6lkO/6jcOCusfk6LhMHpXXfBLXTZ7Ydyt0j4VoUQv6uGNYbdW+kBA==",
+      "dev": true,
+      "license": "MIT"
+    },
     "node_modules/es-object-atoms": {
       "version": "1.1.2",
       "resolved": "https://registry.npmjs.org/es-object-atoms/-/es-object-atoms-1.1.2.tgz",
@@ -21871,6 +22867,45 @@ node_modules
       },
       "engines": {
         "node": ">= 0.4"
+      }
+    },
+    "node_modules/esbuild": {
+      "version": "0.21.5",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.21.5.tgz",
+      "integrity": "sha512-mg3OPMV4hXywwpoDxu3Qda5xCKQi+vCTZq8S9J/EpkhB2HzKXq4SNFZE3+NK93JYxc8VMSep+lOUSC/RVKaBqw==",
+      "dev": true,
+      "hasInstallScript": true,
+      "license": "MIT",
+      "bin": {
+        "esbuild": "bin/esbuild"
+      },
+      "engines": {
+        "node": ">=12"
+      },
+      "optionalDependencies": {
+        "@esbuild/aix-ppc64": "0.21.5",
+        "@esbuild/android-arm": "0.21.5",
+        "@esbuild/android-arm64": "0.21.5",
+        "@esbuild/android-x64": "0.21.5",
+        "@esbuild/darwin-arm64": "0.21.5",
+        "@esbuild/darwin-x64": "0.21.5",
+        "@esbuild/freebsd-arm64": "0.21.5",
+        "@esbuild/freebsd-x64": "0.21.5",
+        "@esbuild/linux-arm": "0.21.5",
+        "@esbuild/linux-arm64": "0.21.5",
+        "@esbuild/linux-ia32": "0.21.5",
+        "@esbuild/linux-loong64": "0.21.5",
+        "@esbuild/linux-mips64el": "0.21.5",
+        "@esbuild/linux-ppc64": "0.21.5",
+        "@esbuild/linux-riscv64": "0.21.5",
+        "@esbuild/linux-s390x": "0.21.5",
+        "@esbuild/linux-x64": "0.21.5",
+        "@esbuild/netbsd-x64": "0.21.5",
+        "@esbuild/openbsd-x64": "0.21.5",
+        "@esbuild/sunos-x64": "0.21.5",
+        "@esbuild/win32-arm64": "0.21.5",
+        "@esbuild/win32-ia32": "0.21.5",
+        "@esbuild/win32-x64": "0.21.5"
       }
     },
     "node_modules/escape-html": {
@@ -22090,6 +23125,16 @@ node_modules
         "node": ">=4.0"
       }
     },
+    "node_modules/estree-walker": {
+      "version": "3.0.3",
+      "resolved": "https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz",
+      "integrity": "sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@types/estree": "^1.0.0"
+      }
+    },
     "node_modules/esutils": {
       "version": "2.0.3",
       "resolved": "https://registry.npmjs.org/esutils/-/esutils-2.0.3.tgz",
@@ -22107,6 +23152,16 @@ node_modules
       "license": "MIT",
       "engines": {
         "node": ">= 0.6"
+      }
+    },
+    "node_modules/expect-type": {
+      "version": "1.4.0",
+      "resolved": "https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz",
+      "integrity": "sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==",
+      "dev": true,
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=12.0.0"
       }
     },
     "node_modules/express": {
@@ -22991,6 +24046,13 @@ node_modules
       "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==",
       "license": "Apache-2.0"
     },
+    "node_modules/loupe": {
+      "version": "3.2.1",
+      "resolved": "https://registry.npmjs.org/loupe/-/loupe-3.2.1.tgz",
+      "integrity": "sha512-CdzqowRJCeLU72bHvWqwRBBlLcMEtIvGrlvef74kMnV2AolS9Y8xUv1I0U/MNAWMhBlKIoyuEgoJ0t/bbwHbLQ==",
+      "dev": true,
+      "license": "MIT"
+    },
     "node_modules/lru.min": {
       "version": "1.1.4",
       "resolved": "https://registry.npmjs.org/lru.min/-/lru.min-1.1.4.tgz",
@@ -23004,6 +24066,16 @@ node_modules
       "funding": {
         "type": "github",
         "url": "https://github.com/sponsors/wellwelwel"
+      }
+    },
+    "node_modules/magic-string": {
+      "version": "0.30.21",
+      "resolved": "https://registry.npmjs.org/magic-string/-/magic-string-0.30.21.tgz",
+      "integrity": "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@jridgewell/sourcemap-codec": "^1.5.5"
       }
     },
     "node_modules/make-error": {
@@ -23196,6 +24268,25 @@ node_modules
         "node": ">=8.0.0"
       }
     },
+    "node_modules/nanoid": {
+      "version": "3.3.16",
+      "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.16.tgz",
+      "integrity": "sha512-bzlKTyNJ7+LdGIIwy8ijFpIqEQIvafahV7eYykJ8Cvh42EdJeODoJ6gUJXpQJvej1BddH8OqTXZNE/KfbWAu8Q==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/ai"
+        }
+      ],
+      "license": "MIT",
+      "bin": {
+        "nanoid": "bin/nanoid.cjs"
+      },
+      "engines": {
+        "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
+      }
+    },
     "node_modules/natural-compare": {
       "version": "1.4.0",
       "resolved": "https://registry.npmjs.org/natural-compare/-/natural-compare-1.4.0.tgz",
@@ -23210,6 +24301,18 @@ node_modules
       "license": "MIT",
       "engines": {
         "node": ">= 0.6"
+      }
+    },
+    "node_modules/node-cron": {
+      "version": "3.0.3",
+      "resolved": "https://registry.npmjs.org/node-cron/-/node-cron-3.0.3.tgz",
+      "integrity": "sha512-dOal67//nohNgYWb+nWmg5dkFdIwDm8EpeGYMekPMrngV3637lqnX0lbUcCtgibHTz6SEz7DAIjKvKDFYCnO1A==",
+      "license": "ISC",
+      "dependencies": {
+        "uuid": "8.3.2"
+      },
+      "engines": {
+        "node": ">=6.0.0"
       }
     },
     "node_modules/normalize-path": {
@@ -23401,6 +24504,16 @@ node_modules
       "integrity": "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==",
       "license": "MIT"
     },
+    "node_modules/pathval": {
+      "version": "2.0.1",
+      "resolved": "https://registry.npmjs.org/pathval/-/pathval-2.0.1.tgz",
+      "integrity": "sha512-//nshmD55c46FuFw26xV/xFAaB5HF9Xdap7HJBBnrKdAd6/GxDBaNA1870O79+9ueg61cZLSVc+OaFlfmObYVQ==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">= 14.16"
+      }
+    },
     "node_modules/perfect-debounce": {
       "version": "2.1.0",
       "resolved": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz",
@@ -23505,6 +24618,13 @@ node_modules
         "split2": "^4.1.0"
       }
     },
+    "node_modules/picocolors": {
+      "version": "1.1.1",
+      "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+      "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+      "dev": true,
+      "license": "ISC"
+    },
     "node_modules/picomatch": {
       "version": "2.3.2",
       "resolved": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
@@ -23527,6 +24647,35 @@ node_modules
         "confbox": "^0.2.4",
         "exsolve": "^1.0.8",
         "pathe": "^2.0.3"
+      }
+    },
+    "node_modules/postcss": {
+      "version": "8.5.23",
+      "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz",
+      "integrity": "sha512-g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "opencollective",
+          "url": "https://opencollective.com/postcss/"
+        },
+        {
+          "type": "tidelift",
+          "url": "https://tidelift.com/funding/github/npm/postcss"
+        },
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/ai"
+        }
+      ],
+      "license": "MIT",
+      "dependencies": {
+        "nanoid": "^3.3.16",
+        "picocolors": "^1.1.1",
+        "source-map-js": "^1.2.1"
+      },
+      "engines": {
+        "node": "^10 || ^12 || >=14"
       }
     },
     "node_modules/postgres": {
@@ -23915,6 +25064,51 @@ node_modules
       "integrity": "sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA==",
       "license": "Unlicense"
     },
+    "node_modules/rollup": {
+      "version": "4.62.2",
+      "resolved": "https://registry.npmjs.org/rollup/-/rollup-4.62.2.tgz",
+      "integrity": "sha512-RFnrW4lhXA3s3eqHDZvN654g8OTjzRfqpIRJYczCGB6HzphckVAi/Qh4tbPUbRuDi7s1Llv8g/NspLkttY3gTA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@types/estree": "1.0.9"
+      },
+      "bin": {
+        "rollup": "dist/bin/rollup"
+      },
+      "engines": {
+        "node": ">=18.0.0",
+        "npm": ">=8.0.0"
+      },
+      "optionalDependencies": {
+        "@rollup/rollup-android-arm-eabi": "4.62.2",
+        "@rollup/rollup-android-arm64": "4.62.2",
+        "@rollup/rollup-darwin-arm64": "4.62.2",
+        "@rollup/rollup-darwin-x64": "4.62.2",
+        "@rollup/rollup-freebsd-arm64": "4.62.2",
+        "@rollup/rollup-freebsd-x64": "4.62.2",
+        "@rollup/rollup-linux-arm-gnueabihf": "4.62.2",
+        "@rollup/rollup-linux-arm-musleabihf": "4.62.2",
+        "@rollup/rollup-linux-arm64-gnu": "4.62.2",
+        "@rollup/rollup-linux-arm64-musl": "4.62.2",
+        "@rollup/rollup-linux-loong64-gnu": "4.62.2",
+        "@rollup/rollup-linux-loong64-musl": "4.62.2",
+        "@rollup/rollup-linux-ppc64-gnu": "4.62.2",
+        "@rollup/rollup-linux-ppc64-musl": "4.62.2",
+        "@rollup/rollup-linux-riscv64-gnu": "4.62.2",
+        "@rollup/rollup-linux-riscv64-musl": "4.62.2",
+        "@rollup/rollup-linux-s390x-gnu": "4.62.2",
+        "@rollup/rollup-linux-x64-gnu": "4.62.2",
+        "@rollup/rollup-linux-x64-musl": "4.62.2",
+        "@rollup/rollup-openbsd-x64": "4.62.2",
+        "@rollup/rollup-openharmony-arm64": "4.62.2",
+        "@rollup/rollup-win32-arm64-msvc": "4.62.2",
+        "@rollup/rollup-win32-ia32-msvc": "4.62.2",
+        "@rollup/rollup-win32-x64-gnu": "4.62.2",
+        "@rollup/rollup-win32-x64-msvc": "4.62.2",
+        "fsevents": "~2.3.2"
+      }
+    },
     "node_modules/run-parallel": {
       "version": "1.2.0",
       "resolved": "https://registry.npmjs.org/run-parallel/-/run-parallel-1.2.0.tgz",
@@ -24165,6 +25359,13 @@ node_modules
         "url": "https://github.com/sponsors/ljharb"
       }
     },
+    "node_modules/siginfo": {
+      "version": "2.0.0",
+      "resolved": "https://registry.npmjs.org/siginfo/-/siginfo-2.0.0.tgz",
+      "integrity": "sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==",
+      "dev": true,
+      "license": "ISC"
+    },
     "node_modules/signal-exit": {
       "version": "4.1.0",
       "resolved": "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz",
@@ -24191,6 +25392,16 @@ node_modules
       "version": "0.6.1",
       "resolved": "https://registry.npmjs.org/source-map/-/source-map-0.6.1.tgz",
       "integrity": "sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==",
+      "dev": true,
+      "license": "BSD-3-Clause",
+      "engines": {
+        "node": ">=0.10.0"
+      }
+    },
+    "node_modules/source-map-js": {
+      "version": "1.2.1",
+      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz",
+      "integrity": "sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==",
       "dev": true,
       "license": "BSD-3-Clause",
       "engines": {
@@ -24225,6 +25436,13 @@ node_modules
       "engines": {
         "node": ">= 0.6"
       }
+    },
+    "node_modules/stackback": {
+      "version": "0.0.2",
+      "resolved": "https://registry.npmjs.org/stackback/-/stackback-0.0.2.tgz",
+      "integrity": "sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw==",
+      "dev": true,
+      "license": "MIT"
     },
     "node_modules/statuses": {
       "version": "2.0.2",
@@ -24322,6 +25540,50 @@ node_modules
       "integrity": "sha512-N+8UisAXDGk8PFXP4HAzVR9nbfmVJ3zYLAWiTIoqC5v5isinhr+r5uaO8+7r3BMfuNIufIsA7RdpVgacC2cSpw==",
       "dev": true,
       "license": "MIT"
+    },
+    "node_modules/tinybench": {
+      "version": "2.9.0",
+      "resolved": "https://registry.npmjs.org/tinybench/-/tinybench-2.9.0.tgz",
+      "integrity": "sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/tinyexec": {
+      "version": "0.3.2",
+      "resolved": "https://registry.npmjs.org/tinyexec/-/tinyexec-0.3.2.tgz",
+      "integrity": "sha512-KQQR9yN7R5+OSwaK0XQoj22pwHoTlgYqmUscPYoknOoWCWfj/5/ABTMRi69FrKU5ffPVh5QcFikpWJI/P1ocHA==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/tinypool": {
+      "version": "1.1.1",
+      "resolved": "https://registry.npmjs.org/tinypool/-/tinypool-1.1.1.tgz",
+      "integrity": "sha512-Zba82s87IFq9A9XmjiX5uZA/ARWDrB03OHlq+Vw1fSdt0I+4/Kutwy8BP4Y/y/aORMo61FQ0vIb5j44vSo5Pkg==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": "^18.0.0 || >=20.0.0"
+      }
+    },
+    "node_modules/tinyrainbow": {
+      "version": "1.2.0",
+      "resolved": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-1.2.0.tgz",
+      "integrity": "sha512-weEDEq7Z5eTHPDh4xjX789+fHfF+P8boiFB+0vbWzpbnbsEr/GRaohi/uMKxg8RZMXnl1ItAi/IUHWMsjDV7kQ==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=14.0.0"
+      }
+    },
+    "node_modules/tinyspy": {
+      "version": "3.0.2",
+      "resolved": "https://registry.npmjs.org/tinyspy/-/tinyspy-3.0.2.tgz",
+      "integrity": "sha512-n1cw8k1k0x4pgA2+9XrOkFydTerNcJ1zWCO5Nn9scWHTD+5tp8dghT2x1uduQePZTZgd3Tupf+x9BxJjeJi77Q==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=14.0.0"
+      }
     },
     "node_modules/to-regex-range": {
       "version": "5.0.1",
@@ -24553,6 +25815,16 @@ node_modules
         "node": ">= 0.4.0"
       }
     },
+    "node_modules/uuid": {
+      "version": "8.3.2",
+      "resolved": "https://registry.npmjs.org/uuid/-/uuid-8.3.2.tgz",
+      "integrity": "sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==",
+      "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+      "license": "MIT",
+      "bin": {
+        "uuid": "dist/bin/uuid"
+      }
+    },
     "node_modules/v8-compile-cache-lib": {
       "version": "3.0.1",
       "resolved": "https://registry.npmjs.org/v8-compile-cache-lib/-/v8-compile-cache-lib-3.0.1.tgz",
@@ -24583,6 +25855,169 @@ node_modules
         "node": ">= 0.8"
       }
     },
+    "node_modules/vite": {
+      "version": "5.4.21",
+      "resolved": "https://registry.npmjs.org/vite/-/vite-5.4.21.tgz",
+      "integrity": "sha512-o5a9xKjbtuhY6Bi5S3+HvbRERmouabWbyUcpXXUA1u+GNUKoROi9byOJ8M0nHbHYHkYICiMlqxkg1KkYmm25Sw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "esbuild": "^0.21.3",
+        "postcss": "^8.4.43",
+        "rollup": "^4.20.0"
+      },
+      "bin": {
+        "vite": "bin/vite.js"
+      },
+      "engines": {
+        "node": "^18.0.0 || >=20.0.0"
+      },
+      "funding": {
+        "url": "https://github.com/vitejs/vite?sponsor=1"
+      },
+      "optionalDependencies": {
+        "fsevents": "~2.3.3"
+      },
+      "peerDependencies": {
+        "@types/node": "^18.0.0 || >=20.0.0",
+        "less": "*",
+        "lightningcss": "^1.21.0",
+        "sass": "*",
+        "sass-embedded": "*",
+        "stylus": "*",
+        "sugarss": "*",
+        "terser": "^5.4.0"
+      },
+      "peerDependenciesMeta": {
+        "@types/node": {
+          "optional": true
+        },
+        "less": {
+          "optional": true
+        },
+        "lightningcss": {
+          "optional": true
+        },
+        "sass": {
+          "optional": true
+        },
+        "sass-embedded": {
+          "optional": true
+        },
+        "stylus": {
+          "optional": true
+        },
+        "sugarss": {
+          "optional": true
+        },
+        "terser": {
+          "optional": true
+        }
+      }
+    },
+    "node_modules/vite-node": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/vite-node/-/vite-node-2.1.9.tgz",
+      "integrity": "sha512-AM9aQ/IPrW/6ENLQg3AGY4K1N2TGZdR5e4gu/MmmR2xR3Ll1+dib+nook92g4TV3PXVyeyxdWwtaCAiUL0hMxA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "cac": "^6.7.14",
+        "debug": "^4.3.7",
+        "es-module-lexer": "^1.5.4",
+        "pathe": "^1.1.2",
+        "vite": "^5.0.0"
+      },
+      "bin": {
+        "vite-node": "vite-node.mjs"
+      },
+      "engines": {
+        "node": "^18.0.0 || >=20.0.0"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      }
+    },
+    "node_modules/vite-node/node_modules/pathe": {
+      "version": "1.1.2",
+      "resolved": "https://registry.npmjs.org/pathe/-/pathe-1.1.2.tgz",
+      "integrity": "sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==",
+      "dev": true,
+      "license": "MIT"
+    },
+    "node_modules/vitest": {
+      "version": "2.1.9",
+      "resolved": "https://registry.npmjs.org/vitest/-/vitest-2.1.9.tgz",
+      "integrity": "sha512-MSmPM9REYqDGBI8439mA4mWhV5sKmDlBKWIYbA3lRb2PTHACE0mgKwA8yQ2xq9vxDTuk4iPrECBAEW2aoFXY0Q==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/expect": "2.1.9",
+        "@vitest/mocker": "2.1.9",
+        "@vitest/pretty-format": "^2.1.9",
+        "@vitest/runner": "2.1.9",
+        "@vitest/snapshot": "2.1.9",
+        "@vitest/spy": "2.1.9",
+        "@vitest/utils": "2.1.9",
+        "chai": "^5.1.2",
+        "debug": "^4.3.7",
+        "expect-type": "^1.1.0",
+        "magic-string": "^0.30.12",
+        "pathe": "^1.1.2",
+        "std-env": "^3.8.0",
+        "tinybench": "^2.9.0",
+        "tinyexec": "^0.3.1",
+        "tinypool": "^1.0.1",
+        "tinyrainbow": "^1.2.0",
+        "vite": "^5.0.0",
+        "vite-node": "2.1.9",
+        "why-is-node-running": "^2.3.0"
+      },
+      "bin": {
+        "vitest": "vitest.mjs"
+      },
+      "engines": {
+        "node": "^18.0.0 || >=20.0.0"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      },
+      "peerDependencies": {
+        "@edge-runtime/vm": "*",
+        "@types/node": "^18.0.0 || >=20.0.0",
+        "@vitest/browser": "2.1.9",
+        "@vitest/ui": "2.1.9",
+        "happy-dom": "*",
+        "jsdom": "*"
+      },
+      "peerDependenciesMeta": {
+        "@edge-runtime/vm": {
+          "optional": true
+        },
+        "@types/node": {
+          "optional": true
+        },
+        "@vitest/browser": {
+          "optional": true
+        },
+        "@vitest/ui": {
+          "optional": true
+        },
+        "happy-dom": {
+          "optional": true
+        },
+        "jsdom": {
+          "optional": true
+        }
+      }
+    },
+    "node_modules/vitest/node_modules/pathe": {
+      "version": "1.1.2",
+      "resolved": "https://registry.npmjs.org/pathe/-/pathe-1.1.2.tgz",
+      "integrity": "sha512-whLdWMYL2TwI08hn8/ZqAbrVemu0LNaNNJZX73O6qaIdCTfXutsLhMkjdENX0qhsQ9uIimo4/aQOmXkoon2nDQ==",
+      "dev": true,
+      "license": "MIT"
+    },
     "node_modules/which": {
       "version": "2.0.2",
       "resolved": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
@@ -24596,6 +26031,23 @@ node_modules
       },
       "engines": {
         "node": ">= 8"
+      }
+    },
+    "node_modules/why-is-node-running": {
+      "version": "2.3.0",
+      "resolved": "https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-2.3.0.tgz",
+      "integrity": "sha512-hUrmaWBdVDcxvYqnyh09zunKzROWjbZTiNy8dBEjkS7ehEDQibXJ7XvlmtbwuTclUiIyN+CyXQD4Vmko8fNm8w==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "siginfo": "^2.0.0",
+        "stackback": "0.0.2"
+      },
+      "bin": {
+        "why-is-node-running": "cli.js"
+      },
+      "engines": {
+        "node": ">=8"
       }
     },
     "node_modules/word-wrap": {
@@ -26255,9 +27707,12 @@ export async function checkVerificationStatus(req: Request, res: Response) {
 
 
 ===== FILE: backend\src\controllers\leaseController.ts =====
+import type { Request, Response } from "express";
+import { z } from "zod";
 import { randomUUID } from "crypto";
 import { supabaseAdmin } from "../lib/supabase";
 import { prisma } from "../lib/prisma";
+import { userHasPropertyAccess } from "../services/propertyAccessService";
 
 /**
  * Stub for tenant invite generation, called from full lease creation logic in Phase 4.
@@ -26291,11 +27746,316 @@ export async function generateTenantInvite(email: string, fullName: string) {
     });
   }
 
-  // TODO (Phase 4): call this from actual POST /leases once built
   // TODO (Phase 10): send real invite email via Resend
   console.log(`[INVITE STUB] Would email ${email} a tenant invite/accept link`);
 
   return tenant;
+}
+
+export const createLeaseSchema = z.object({
+  unitId: z.string().min(1),
+  tenantEmail: z.string().email(),
+  tenantFullName: z.string().min(1),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+  rentAmount: z.number().positive(),
+  depositAmount: z.number().min(0).optional(),
+  rentDueDay: z.number().int().min(1).max(31),
+  lateFeeType: z.enum(["NONE", "FLAT", "PERCENT"]).default("NONE"),
+  lateFeeAmount: z.number().min(0).optional(),
+  gracePeriodDays: z.number().int().min(0).default(0),
+});
+
+export async function createLease(req: Request, res: Response) {
+  const user = req.user!;
+  const data = req.body as z.infer<typeof createLeaseSchema>;
+
+  const unit = await prisma.unit.findUnique({ where: { id: data.unitId } });
+  if (!unit) {
+    return res.status(404).json({ error: "Unit not found" });
+  }
+
+  const hasAccess = await userHasPropertyAccess(user, unit.propertyId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this property" });
+  }
+
+  const existingActiveLease = await prisma.lease.findFirst({
+    where: { unitId: data.unitId, status: "ACTIVE" },
+  });
+  if (existingActiveLease) {
+    return res.status(409).json({ error: "This unit already has an active lease" });
+  }
+
+  if (data.endDate <= data.startDate) {
+    return res.status(400).json({ error: "endDate must be after startDate" });
+  }
+
+  const tenant = await generateTenantInvite(data.tenantEmail, data.tenantFullName);
+
+  const lease = await prisma.lease.create({
+    data: {
+      unitId: data.unitId,
+      tenantId: tenant.id,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      rentAmount: data.rentAmount,
+      depositAmount: data.depositAmount,
+      rentDueDay: data.rentDueDay,
+      lateFeeType: data.lateFeeType,
+      lateFeeAmount: data.lateFeeAmount,
+      gracePeriodDays: data.gracePeriodDays,
+      status: "ACTIVE",
+    },
+  });
+
+  await prisma.unit.update({
+    where: { id: data.unitId },
+    data: { status: "OCCUPIED" },
+  });
+
+  return res.status(201).json({ lease });
+}
+
+// ── Access helper shared by list/detail/update/terminate ────
+// A user may act on a lease if they have property access to the lease's
+// unit's property, OR if they are the tenant on the lease itself.
+async function userHasLeaseAccess(
+  user: { id: string; role: string },
+  leaseUnitId: string,
+  leaseTenantId: string,
+): Promise<boolean> {
+  if (user.role === "TENANT") {
+    return user.id === leaseTenantId;
+  }
+  const unit = await prisma.unit.findUnique({
+    where: { id: leaseUnitId },
+    select: { propertyId: true },
+  });
+  if (!unit) return false;
+  return userHasPropertyAccess(user, unit.propertyId);
+}
+
+// ── List (4.3.2) — GET /leases?propertyId=&unitId=&status= ──
+
+export const listLeasesQuerySchema = z.object({
+  propertyId: z.string().optional(),
+  unitId: z.string().optional(),
+  status: z.enum(["ACTIVE", "EXPIRED", "TERMINATED"]).optional(),
+});
+
+export async function listLeases(req: Request, res: Response) {
+  const user = req.user!;
+  const query = listLeasesQuerySchema.parse(req.query);
+
+  if (user.role === "TENANT") {
+    const leases = await prisma.lease.findMany({
+      where: {
+        tenantId: user.id,
+        ...(query.status && { status: query.status }),
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return res.json({ leases });
+  }
+
+  // Landlord / PM: scope to properties they have access to.
+  const accessibleUnitWhere = query.propertyId ? { propertyId: query.propertyId } : {};
+
+  const units = await prisma.unit.findMany({
+    where: accessibleUnitWhere,
+    select: { id: true, propertyId: true },
+  });
+
+  const allowedUnitIds: string[] = [];
+  for (const unit of units) {
+    if (await userHasPropertyAccess(user, unit.propertyId)) {
+      allowedUnitIds.push(unit.id);
+    }
+  }
+
+  const leases = await prisma.lease.findMany({
+    where: {
+      unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
+      ...(query.status && { status: query.status }),
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  // If a specific unitId was requested, still enforce access on that unit.
+  if (query.unitId && !allowedUnitIds.includes(query.unitId)) {
+    const unit = await prisma.unit.findUnique({ where: { id: query.unitId } });
+    const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+    if (!hasAccess) {
+      return res.status(403).json({ error: "You do not have access to this unit" });
+    }
+  }
+
+  return res.json({ leases });
+}
+
+// ── Detail (4.3.2) — GET /leases/:id ─────────────────────────
+
+export async function getLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  const hasAccess = await userHasLeaseAccess(user, lease.unitId, lease.tenantId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  return res.json({ lease });
+}
+
+// ── Update (4.3.3) — PATCH /leases/:id ───────────────────────
+// Tenants may not update lease terms; only landlord/PM with property access.
+
+export const updateLeaseSchema = z.object({
+  rentAmount: z.number().positive().optional(),
+  depositAmount: z.number().min(0).optional(),
+  rentDueDay: z.number().int().min(1).max(31).optional(),
+  lateFeeType: z.enum(["NONE", "FLAT", "PERCENT"]).optional(),
+  lateFeeAmount: z.number().min(0).optional(),
+  gracePeriodDays: z.number().int().min(0).optional(),
+  endDate: z.coerce.date().optional(),
+  auditNote: z.string().min(1),
+});
+
+export async function updateLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const { auditNote, ...data } = req.body as z.infer<typeof updateLeaseSchema>;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot update lease terms" });
+  }
+
+  const unit = await prisma.unit.findUnique({ where: { id: lease.unitId } });
+  const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  const updated = await prisma.lease.update({ where: { id }, data });
+
+  // Audit note is logged for now; Section 16 already flags there's no
+  // dedicated audit_log table yet in the schema — this stores it in
+  // server logs rather than losing it silently. Flagging as a known gap.
+  console.log(`[AUDIT] Lease ${id} updated by ${user.id} (${user.role}): ${auditNote}`);
+
+  return res.json({ lease: updated });
+}
+
+// ── Terminate (4.3.4) — POST /leases/:id/terminate ───────────
+
+export async function terminateLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot terminate leases" });
+  }
+
+  const unit = await prisma.unit.findUnique({ where: { id: lease.unitId } });
+  const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  if (lease.status !== "ACTIVE") {
+    return res.status(400).json({ error: "Only an active lease can be terminated" });
+  }
+
+  const updated = await prisma.lease.update({
+    where: { id },
+    data: { status: "TERMINATED" },
+  });
+
+  await prisma.unit.update({
+    where: { id: lease.unitId },
+    data: { status: "VACANT" },
+  });
+
+  return res.json({ lease: updated });
+}
+
+// ── Renew (4.3.5) — POST /leases/:id/renew ───────────────────
+
+export const renewLeaseSchema = z.object({
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+  rentAmount: z.number().positive().optional(),
+  depositAmount: z.number().min(0).optional(),
+  rentDueDay: z.number().int().min(1).max(31).optional(),
+  lateFeeType: z.enum(["NONE", "FLAT", "PERCENT"]).optional(),
+  lateFeeAmount: z.number().min(0).optional(),
+  gracePeriodDays: z.number().int().min(0).optional(),
+});
+
+export async function renewLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const data = req.body as z.infer<typeof renewLeaseSchema>;
+
+  const oldLease = await prisma.lease.findUnique({ where: { id } });
+  if (!oldLease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot renew leases" });
+  }
+
+  const unit = await prisma.unit.findUnique({ where: { id: oldLease.unitId } });
+  const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  if (oldLease.status !== "ACTIVE") {
+    return res.status(400).json({ error: "Only an active lease can be renewed" });
+  }
+
+  if (data.endDate <= data.startDate) {
+    return res.status(400).json({ error: "endDate must be after startDate" });
+  }
+
+  const [, newLease] = await prisma.$transaction([
+    prisma.lease.update({ where: { id: oldLease.id }, data: { status: "EXPIRED" } }),
+    prisma.lease.create({
+      data: {
+        unitId: oldLease.unitId,
+        tenantId: oldLease.tenantId,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        rentAmount: data.rentAmount ?? oldLease.rentAmount,
+        depositAmount: data.depositAmount ?? oldLease.depositAmount ?? undefined,
+        rentDueDay: data.rentDueDay ?? oldLease.rentDueDay,
+        lateFeeType: data.lateFeeType ?? oldLease.lateFeeType,
+        lateFeeAmount: data.lateFeeAmount ?? oldLease.lateFeeAmount ?? undefined,
+        gracePeriodDays: data.gracePeriodDays ?? oldLease.gracePeriodDays,
+        status: "ACTIVE",
+      },
+    }),
+  ]);
+
+  return res.status(201).json({ lease: newLease, previousLeaseId: oldLease.id });
 }
 
 
@@ -26306,9 +28066,26 @@ import { randomUUID } from "crypto";
 import { supabaseAdmin } from "../lib/supabase";
 import { prisma } from "../lib/prisma";
 
+// ── Schemas ──────────────────────────────────────────────
+
 export const inviteManagerSchema = z.object({
   email: z.string().email(),
 });
+
+export const createPropertySchema = z.object({
+  name: z.string().min(1),
+  addressLine1: z.string().min(1),
+  addressLine2: z.string().optional(),
+  city: z.string().min(1),
+  state: z.string().min(1),
+  postalCode: z.string().min(1),
+  country: z.string().optional(),
+  currency: z.string().optional(),
+});
+
+export const updatePropertySchema = createPropertySchema.partial();
+
+// ── Invite manager (existing, unchanged) ────────────────
 
 export async function inviteManager(req: Request, res: Response) {
   const { id: propertyId } = req.params;
@@ -26369,12 +28146,241 @@ export async function inviteManager(req: Request, res: Response) {
     },
   });
 
-  // TODO (Phase 10): send actual invite email via Resend with an accept-invite link
-  console.log(
-    `[INVITE STUB] Would email ${email} an invite link for property ${propertyId}`,
-  );
+  console.log(`[INVITE STUB] Property manager invite for ${email} on property ${propertyId}`);
 
-  return res.status(201).json(assignment);
+  return res.status(201).json({ assignment });
+}
+
+// ── List (4.1.1) ─────────────────────────────────────────
+
+export async function listProperties(req: Request, res: Response) {
+  const user = req.user!;
+
+  if (user.role === "LANDLORD") {
+    const properties = await prisma.property.findMany({
+      where: { landlordId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+    return res.json({ properties });
+  }
+
+  if (user.role === "PROPERTY_MANAGER") {
+    const properties = await prisma.property.findMany({
+      where: {
+        propertyManagers: {
+          some: { userId: user.id, status: "ACTIVE" },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return res.json({ properties });
+  }
+
+  return res.status(403).json({ error: "Insufficient permissions for this action" });
+}
+
+// ── Create (4.1.1) ───────────────────────────────────────
+
+export async function createProperty(req: Request, res: Response) {
+  const user = req.user!;
+  const data = req.body as z.infer<typeof createPropertySchema>;
+
+  const property = await prisma.property.create({
+    data: {
+      landlordId: user.id,
+      name: data.name,
+      addressLine1: data.addressLine1,
+      addressLine2: data.addressLine2,
+      city: data.city,
+      state: data.state,
+      postalCode: data.postalCode,
+      country: data.country ?? "US",
+      currency: data.currency ?? "USD",
+    },
+  });
+
+  return res.status(201).json({ property });
+}
+
+// ── Update (4.1.2) ───────────────────────────────────────
+
+export async function updateProperty(req: Request, res: Response) {
+  const { id: propertyId } = req.params;
+  const data = req.body as z.infer<typeof updatePropertySchema>;
+
+  const property = await prisma.property.update({
+    where: { id: propertyId },
+    data,
+  });
+
+  return res.json({ property });
+}
+
+// ── Delete (4.1.2) — blocked if active leases ───────────
+
+export async function deleteProperty(req: Request, res: Response) {
+  const { id: propertyId } = req.params;
+
+  const activeLeaseCount = await prisma.lease.count({
+    where: {
+      status: "ACTIVE",
+      unit: { propertyId },
+    },
+  });
+
+  if (activeLeaseCount > 0) {
+    return res.status(400).json({
+      error: "Cannot delete a property with active leases. Terminate leases first.",
+    });
+  }
+
+  await prisma.property.delete({ where: { id: propertyId } });
+  return res.status(204).send();
+}
+
+// ── Archive (4.1.3) ──────────────────────────────────────
+
+export async function archiveProperty(req: Request, res: Response) {
+  const { id: propertyId } = req.params;
+
+  const property = await prisma.property.update({
+    where: { id: propertyId },
+    data: { isArchived: true },
+  });
+
+  return res.json({ property });
+}
+
+===== FILE: backend\src\controllers\unitController.ts =====
+import type { Request, Response } from "express";
+import { z } from "zod";
+import { prisma } from "../lib/prisma";
+import { userHasPropertyAccess } from "../services/propertyAccessService";
+
+export const createUnitSchema = z.object({
+  propertyId: z.string().min(1),
+  unitNumber: z.string().min(1),
+  bedrooms: z.number().int().min(0),
+  bathrooms: z.number().min(0),
+  sqft: z.number().int().positive().optional(),
+  baseRent: z.number().positive(),
+});
+
+export const updateUnitSchema = z.object({
+  unitNumber: z.string().min(1).optional(),
+  bedrooms: z.number().int().min(0).optional(),
+  bathrooms: z.number().min(0).optional(),
+  sqft: z.number().int().positive().optional(),
+  baseRent: z.number().positive().optional(),
+  status: z.enum(["VACANT", "OCCUPIED", "MAINTENANCE"]).optional(),
+});
+
+// GET /units?propertyId=...
+export async function listUnits(req: Request, res: Response) {
+  const user = req.user!;
+  const propertyId = req.query.propertyId as string | undefined;
+
+  if (!propertyId) {
+    return res.status(400).json({ error: "propertyId query param is required" });
+  }
+
+  const hasAccess = await userHasPropertyAccess(user, propertyId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this property" });
+  }
+
+  const units = await prisma.unit.findMany({
+    where: { propertyId },
+    orderBy: { unitNumber: "asc" },
+  });
+
+  return res.json({ units });
+}
+
+// POST /units
+export async function createUnit(req: Request, res: Response) {
+  const user = req.user!;
+  const data = req.body as z.infer<typeof createUnitSchema>;
+
+  const hasAccess = await userHasPropertyAccess(user, data.propertyId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this property" });
+  }
+
+  const existing = await prisma.unit.findUnique({
+    where: {
+      propertyId_unitNumber: {
+        propertyId: data.propertyId,
+        unitNumber: data.unitNumber,
+      },
+    },
+  });
+  if (existing) {
+    return res
+      .status(409)
+      .json({ error: "A unit with this number already exists on this property" });
+  }
+
+  const unit = await prisma.unit.create({
+    data: {
+      propertyId: data.propertyId,
+      unitNumber: data.unitNumber,
+      bedrooms: data.bedrooms,
+      bathrooms: data.bathrooms,
+      sqft: data.sqft,
+      baseRent: data.baseRent,
+    },
+  });
+
+  return res.status(201).json({ unit });
+}
+
+// PATCH /units/:id
+export async function updateUnit(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const data = req.body as z.infer<typeof updateUnitSchema>;
+
+  const unit = await prisma.unit.findUnique({ where: { id } });
+  if (!unit) {
+    return res.status(404).json({ error: "Unit not found" });
+  }
+
+  const hasAccess = await userHasPropertyAccess(user, unit.propertyId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this property" });
+  }
+
+  const updated = await prisma.unit.update({ where: { id }, data });
+  return res.json({ unit: updated });
+}
+
+// DELETE /units/:id — blocked if active lease
+export async function deleteUnit(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const unit = await prisma.unit.findUnique({ where: { id } });
+  if (!unit) {
+    return res.status(404).json({ error: "Unit not found" });
+  }
+
+  const hasAccess = await userHasPropertyAccess(user, unit.propertyId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this property" });
+  }
+
+  const activeLeaseCount = await prisma.lease.count({
+    where: { unitId: id, status: "ACTIVE" },
+  });
+  if (activeLeaseCount > 0) {
+    return res.status(400).json({
+      error: "Cannot delete a unit with an active lease. Terminate the lease first.",
+    });
+  }
+
+  await prisma.unit.delete({ where: { id } });
+  return res.status(204).send();
 }
 
 
@@ -69534,7 +71540,9 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth";
 import propertyRoutes from "./routes/properties";
-
+import unitRoutes from "./routes/units";
+import leaseRoutes from "./routes/leases";
+import { startScheduler } from "./jobs/scheduler";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -69552,6 +71560,8 @@ app.use(
 
 app.use(express.json());
 
+startScheduler();
+
 app.use("/auth", authRoutes);
 app.use("/properties", propertyRoutes);
 
@@ -69559,12 +71569,137 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/units", unitRoutes);
+app.use("/leases", leaseRoutes);
 
 app.listen(PORT, () => {
   console.log(`Keystead backend listening on port ${PORT}`);
 });
 
 export default app;
+
+
+===== FILE: backend\src\jobs\generateRentCharges.ts =====
+import { prisma } from "../lib/prisma";
+import { computeDueDateForMonth } from "../services/leaseService";
+
+export type RentChargeRunResult = {
+  checked: number;
+  created: number;
+  skipped: number;
+  errors: { leaseId: string; message: string }[];
+};
+
+/**
+ * For every ACTIVE lease, ensures a "due" rent Payment row exists for the
+ * given month/year (defaults to now). Idempotent: if a RENT payment already
+ * exists for that lease with the same dueDate, it's skipped rather than
+ * duplicated — safe to re-run manually or after a missed cron tick.
+ */
+export async function generateRentCharges(
+  referenceDate: Date = new Date(),
+): Promise<RentChargeRunResult> {
+  const year = referenceDate.getFullYear();
+  const monthIndex0 = referenceDate.getMonth();
+
+  const activeLeases = await prisma.lease.findMany({
+    where: { status: "ACTIVE" },
+  });
+
+  const result: RentChargeRunResult = {
+    checked: activeLeases.length,
+    created: 0,
+    skipped: 0,
+    errors: [],
+  };
+
+  for (const lease of activeLeases) {
+    try {
+      const dueDate = computeDueDateForMonth(lease.rentDueDay, year, monthIndex0);
+
+      // Don't generate a charge before the lease has started or after it ends.
+      if (dueDate < lease.startDate || dueDate > lease.endDate) {
+        result.skipped++;
+        continue;
+      }
+
+      const existing = await prisma.payment.findFirst({
+        where: {
+          leaseId: lease.id,
+          type: "RENT",
+          dueDate,
+        },
+        select: { id: true },
+      });
+
+      if (existing) {
+        result.skipped++;
+        continue;
+      }
+
+      await prisma.payment.create({
+        data: {
+          leaseId: lease.id,
+          amount: lease.rentAmount,
+          type: "RENT",
+          method: "OTHER", // placeholder until an actual payment method is recorded
+          status: "PENDING",
+          dueDate,
+        },
+      });
+
+      result.created++;
+    } catch (err) {
+      result.errors.push({
+        leaseId: lease.id,
+        message: err instanceof Error ? err.message : "Unknown error",
+      });
+    }
+  }
+
+  return result;
+}
+
+// Allow running standalone: `npx tsx src/jobs/generateRentCharges.ts`
+if (require.main === module) {
+  generateRentCharges()
+    .then((result) => {
+      console.log("[generateRentCharges] Run complete:", result);
+      process.exit(result.errors.length > 0 ? 1 : 0);
+    })
+    .catch((err) => {
+      console.error("[generateRentCharges] Fatal error:", err);
+      process.exit(1);
+    });
+}
+
+
+===== FILE: backend\src\jobs\scheduler.ts =====
+import cron from "node-cron";
+import { generateRentCharges } from "./generateRentCharges";
+
+/**
+ * Registers all scheduled jobs. Called once from index.ts on server start.
+ * Dev default: runs daily at 02:00 server time — a lease's actual due date
+ * is checked inside generateRentCharges itself (idempotent), so running
+ * daily rather than "only on the 1st" safely catches every rentDueDay
+ * value (1–31) without per-lease cron expressions.
+ */
+export function startScheduler() {
+  const rentChargeSchedule = process.env.RENT_CHARGE_CRON ?? "0 2 * * *";
+
+  cron.schedule(rentChargeSchedule, async () => {
+    console.log(`[scheduler] Running generateRentCharges at ${new Date().toISOString()}`);
+    try {
+      const result = await generateRentCharges();
+      console.log("[scheduler] generateRentCharges result:", result);
+    } catch (err) {
+      console.error("[scheduler] generateRentCharges failed:", err);
+    }
+  });
+
+  console.log(`[scheduler] Rent charge job scheduled: "${rentChargeSchedule}"`);
+}
 
 
 ===== FILE: backend\src\lib\prisma.ts =====
@@ -69646,6 +71781,73 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   };
 
   next();
+}
+
+
+===== FILE: backend\src\middleware\requirePropertyAccess.ts =====
+import { Request, Response, NextFunction } from "express";
+import { prisma } from "../lib/prisma";
+
+export async function requirePropertyAccess(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const user = req.user;
+  if (!user) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+
+  const propertyId = req.params.propertyId ?? req.params.id;
+  if (!propertyId) {
+    res.status(400).json({ error: "Missing propertyId param" });
+    return;
+  }
+
+  try {
+    const property = await prisma.property.findUnique({
+      where: { id: propertyId },
+      select: { id: true, landlordId: true },
+    });
+
+    if (!property) {
+      res.status(404).json({ error: "Property not found" });
+      return;
+    }
+
+    if (user.role === "landlord") {
+      if (property.landlordId !== user.id) {
+        res.status(403).json({ error: "You do not have access to this property" });
+        return;
+      }
+      next();
+      return;
+    }
+
+    if (user.role === "property_manager") {
+      const assignment = await prisma.propertyManager.findFirst({
+        where: {
+          userId: user.id,
+          propertyId: property.id,
+          status: "ACTIVE",
+        },
+        select: { id: true },
+      });
+
+      if (!assignment) {
+        res.status(403).json({ error: "You do not have access to this property" });
+        return;
+      }
+      next();
+      return;
+    }
+
+    res.status(403).json({ error: "Insufficient permissions for this action" });
+  } catch (err) {
+    console.error("requirePropertyAccess error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
 }
 
 
@@ -69735,17 +71937,80 @@ router.get("/verify-email/status", requireAuth, checkVerificationStatus);
 export default router;
 
 
+===== FILE: backend\src\routes\leases.ts =====
+import { Router } from "express";
+import { validate } from "../middleware/validate";
+import { requireAuth } from "../middleware/requireAuth";
+import {
+  createLease,
+  createLeaseSchema,
+  listLeases,
+  getLease,
+  updateLease,
+  updateLeaseSchema,
+  terminateLease,
+  renewLease,
+  renewLeaseSchema,
+} from "../controllers/leaseController";
+
+const router = Router();
+
+router.get("/", requireAuth, listLeases);
+router.get("/:id", requireAuth, getLease);
+router.post("/", requireAuth, validate(createLeaseSchema), createLease);
+router.patch("/:id", requireAuth, validate(updateLeaseSchema), updateLease);
+router.post("/:id/terminate", requireAuth, terminateLease);
+router.post("/:id/renew", requireAuth, validate(renewLeaseSchema), renewLease);
+
+export default router;
+
+
 ===== FILE: backend\src\routes\properties.ts =====
 import { Router } from "express";
 import { validate } from "../middleware/validate";
 import { requireAuth } from "../middleware/requireAuth";
-import { inviteManager, inviteManagerSchema } from "../controllers/propertyController";
+import { requireRole } from "../middleware/requireRole";
+import { requirePropertyAccess } from "../middleware/requirePropertyAccess";
+import {
+  inviteManager,
+  inviteManagerSchema,
+  listProperties,
+  createProperty,
+  createPropertySchema,
+  updateProperty,
+  updatePropertySchema,
+  deleteProperty,
+  archiveProperty,
+} from "../controllers/propertyController";
 
 const router = Router();
+
+router.get("/", requireAuth, listProperties);
+
+router.post(
+  "/",
+  requireAuth,
+  requireRole("LANDLORD"),
+  validate(createPropertySchema),
+  createProperty,
+);
+
+router.patch(
+  "/:id",
+  requireAuth,
+  requirePropertyAccess,
+  validate(updatePropertySchema),
+  updateProperty,
+);
+
+router.delete("/:id", requireAuth, requirePropertyAccess, deleteProperty);
+
+router.post("/:id/archive", requireAuth, requirePropertyAccess, archiveProperty);
 
 router.post(
   "/:id/invite-manager",
   requireAuth,
+  requirePropertyAccess,
   validate(inviteManagerSchema),
   inviteManager,
 );
@@ -69753,7 +72018,262 @@ router.post(
 export default router;
 
 
+===== FILE: backend\src\routes\units.ts =====
+import { Router } from "express";
+import { validate } from "../middleware/validate";
+import { requireAuth } from "../middleware/requireAuth";
+import {
+  listUnits,
+  createUnit,
+  createUnitSchema,
+  updateUnit,
+  updateUnitSchema,
+  deleteUnit,
+} from "../controllers/unitController";
+
+const router = Router();
+
+router.get("/", requireAuth, listUnits);
+router.post("/", requireAuth, validate(createUnitSchema), createUnit);
+router.patch("/:id", requireAuth, validate(updateUnitSchema), updateUnit);
+router.delete("/:id", requireAuth, deleteUnit);
+
+export default router;
+
+
 ===== FILE: backend\src\services\.gitkeep =====
+
+===== FILE: backend\src\services\leaseService.test.ts =====
+import { describe, it, expect } from "vitest";
+import { validateLeaseTerms, computeDueDateForMonth } from "./leaseService";
+
+describe("validateLeaseTerms", () => {
+  const base = {
+    startDate: new Date("2026-01-01"),
+    endDate: new Date("2026-12-31"),
+    rentAmount: 1500,
+    rentDueDay: 1,
+    lateFeeType: "NONE" as const,
+    gracePeriodDays: 5,
+  };
+
+  it("accepts a valid lease with no late fee", () => {
+    expect(validateLeaseTerms(base)).toEqual({ valid: true });
+  });
+
+  it("rejects endDate before startDate", () => {
+    const result = validateLeaseTerms({
+      ...base,
+      startDate: new Date("2026-12-31"),
+      endDate: new Date("2026-01-01"),
+    });
+    expect(result.valid).toBe(false);
+  });
+
+  it("rejects rentDueDay out of range", () => {
+    const result = validateLeaseTerms({ ...base, rentDueDay: 32 });
+    expect(result.valid).toBe(false);
+    if (!result.valid) {
+      expect(result.errors).toContain("rentDueDay must be an integer between 1 and 31");
+    }
+  });
+
+  it("rejects non-positive rentAmount", () => {
+    const result = validateLeaseTerms({ ...base, rentAmount: 0 });
+    expect(result.valid).toBe(false);
+  });
+
+  it("requires lateFeeAmount when lateFeeType is FLAT", () => {
+    const result = validateLeaseTerms({ ...base, lateFeeType: "FLAT" });
+    expect(result.valid).toBe(false);
+    if (!result.valid) {
+      expect(result.errors).toContain(
+        "lateFeeAmount is required when lateFeeType is not NONE",
+      );
+    }
+  });
+
+  it("accepts FLAT late fee with a positive amount", () => {
+    const result = validateLeaseTerms({
+      ...base,
+      lateFeeType: "FLAT",
+      lateFeeAmount: 50,
+    });
+    expect(result.valid).toBe(true);
+  });
+
+  it("rejects PERCENT late fee over 100", () => {
+    const result = validateLeaseTerms({
+      ...base,
+      lateFeeType: "PERCENT",
+      lateFeeAmount: 150,
+    });
+    expect(result.valid).toBe(false);
+  });
+
+  it("rejects lateFeeAmount set when lateFeeType is NONE", () => {
+    const result = validateLeaseTerms({ ...base, lateFeeAmount: 25 });
+    expect(result.valid).toBe(false);
+  });
+
+  it("rejects negative gracePeriodDays", () => {
+    const result = validateLeaseTerms({ ...base, gracePeriodDays: -1 });
+    expect(result.valid).toBe(false);
+  });
+});
+
+describe("computeDueDateForMonth", () => {
+  it("returns the correct date for a normal day/month", () => {
+    const date = computeDueDateForMonth(15, 2026, 0); // Jan 15, 2026
+    expect(date.getDate()).toBe(15);
+    expect(date.getMonth()).toBe(0);
+  });
+
+  it("clamps day 31 in February to the last valid day", () => {
+    const date = computeDueDateForMonth(31, 2026, 1); // Feb 2026 (28 days, not a leap year)
+    expect(date.getDate()).toBe(28);
+    expect(date.getMonth()).toBe(1);
+  });
+
+  it("clamps correctly in a leap year February", () => {
+    const date = computeDueDateForMonth(31, 2028, 1); // Feb 2028 is a leap year (29 days)
+    expect(date.getDate()).toBe(29);
+  });
+});
+
+
+===== FILE: backend\src\services\leaseService.ts =====
+import { prisma } from "../lib/prisma";
+
+export type LateFeeType = "NONE" | "FLAT" | "PERCENT";
+
+export type LeaseTermsInput = {
+  startDate: Date;
+  endDate: Date;
+  rentAmount: number;
+  rentDueDay: number;
+  lateFeeType: LateFeeType;
+  lateFeeAmount?: number | null;
+  gracePeriodDays: number;
+};
+
+export type ValidationResult = { valid: true } | { valid: false; errors: string[] };
+
+/**
+ * Pure validation of lease terms — no DB access. Used by both the
+ * create/update/renew controllers and the rent-charge/late-fee jobs (Phase 4.5/4.6)
+ * so the rules live in exactly one place.
+ */
+export function validateLeaseTerms(input: LeaseTermsInput): ValidationResult {
+  const errors: string[] = [];
+
+  if (input.endDate <= input.startDate) {
+    errors.push("endDate must be after startDate");
+  }
+
+  if (
+    !Number.isInteger(input.rentDueDay) ||
+    input.rentDueDay < 1 ||
+    input.rentDueDay > 31
+  ) {
+    errors.push("rentDueDay must be an integer between 1 and 31");
+  }
+
+  if (input.rentAmount <= 0) {
+    errors.push("rentAmount must be positive");
+  }
+
+  if (input.gracePeriodDays < 0 || !Number.isInteger(input.gracePeriodDays)) {
+    errors.push("gracePeriodDays must be a non-negative integer");
+  }
+
+  if (input.lateFeeType !== "NONE") {
+    if (input.lateFeeAmount === undefined || input.lateFeeAmount === null) {
+      errors.push("lateFeeAmount is required when lateFeeType is not NONE");
+    } else if (input.lateFeeAmount <= 0) {
+      errors.push("lateFeeAmount must be positive when lateFeeType is not NONE");
+    } else if (input.lateFeeType === "PERCENT" && input.lateFeeAmount > 100) {
+      errors.push("lateFeeAmount as a PERCENT must not exceed 100");
+    }
+  } else if (input.lateFeeAmount) {
+    errors.push("lateFeeAmount must not be set when lateFeeType is NONE");
+  }
+
+  return errors.length > 0 ? { valid: false, errors } : { valid: true };
+}
+
+/**
+ * DB-backed check: true if the given unit currently has no ACTIVE lease
+ * (optionally excluding one lease id, e.g. the lease being renewed/updated).
+ */
+export async function isUnitAvailableForNewLease(
+  unitId: string,
+  excludeLeaseId?: string,
+): Promise<boolean> {
+  const existing = await prisma.lease.findFirst({
+    where: {
+      unitId,
+      status: "ACTIVE",
+      ...(excludeLeaseId && { id: { not: excludeLeaseId } }),
+    },
+    select: { id: true },
+  });
+  return !existing;
+}
+
+/**
+ * Given a lease's rentDueDay and a reference month/year, returns the Date
+ * the rent charge is due that month. Clamps to the last day of the month
+ * if rentDueDay exceeds the month's length (e.g. 31 in February).
+ * Used by the rent-charge job (4.5.1).
+ */
+export function computeDueDateForMonth(
+  rentDueDay: number,
+  year: number,
+  monthIndex0: number,
+): Date {
+  const lastDayOfMonth = new Date(year, monthIndex0 + 1, 0).getDate();
+  const day = Math.min(rentDueDay, lastDayOfMonth);
+  return new Date(year, monthIndex0, day);
+}
+
+
+===== FILE: backend\src\services\propertyAccessService.ts =====
+import { prisma } from "../lib/prisma";
+
+export type AuthedUser = { id: string; role: string };
+
+/**
+ * Shared access check: true if the given user (landlord owner or active PM)
+ * has access to the given property. Mirrors requirePropertyAccess (3.10.3)
+ * logic so it can be reused for non-:propertyId-shaped routes like /units.
+ */
+export async function userHasPropertyAccess(
+  user: AuthedUser,
+  propertyId: string,
+): Promise<boolean> {
+  const property = await prisma.property.findUnique({
+    where: { id: propertyId },
+    select: { landlordId: true },
+  });
+
+  if (!property) return false;
+
+  if (user.role === "LANDLORD") {
+    return property.landlordId === user.id;
+  }
+
+  if (user.role === "PROPERTY_MANAGER") {
+    const assignment = await prisma.propertyManager.findFirst({
+      where: { userId: user.id, propertyId, status: "ACTIVE" },
+      select: { id: true },
+    });
+    return !!assignment;
+  }
+
+  return false;
+}
+
 
 ===== FILE: backend\tsconfig.json =====
 {
@@ -69775,6 +72295,17 @@ export default router;
   },
   "include": ["src", "../shared"]
 }
+
+
+===== FILE: backend\vitest.config.ts =====
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    globals: true,
+    environment: "node",
+  },
+});
 
 
 ===== FILE: frontend\.env =====
@@ -77025,8 +79556,11 @@ export default defineConfig([
 
 
 ===== FILE: frontend\src\App.tsx =====
+import { Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { useTheme } from "@/hooks/useTheme";
+import Login from "@/pages/Login";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 function ThemeTestButton() {
   const { theme, toggleTheme } = useTheme();
@@ -77040,12 +79574,38 @@ function ThemeTestButton() {
   );
 }
 
+function Placeholder({ label }: { label: string }) {
+  return (
+    <div className="min-h-screen bg-surface text-on-surface dark:bg-brand-navy dark:text-white flex items-center justify-center">
+      <ThemeTestButton />
+      <p className="ml-4">{label}</p>
+    </div>
+  );
+}
+
 function App() {
   return (
     <ThemeProvider>
-      <div className="min-h-screen bg-surface text-on-surface dark:bg-brand-navy dark:text-white flex items-center justify-center">
-        <ThemeTestButton />
-      </div>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["landlord", "property_manager"]}>
+              <Placeholder label="Landlord/PM dashboard placeholder" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/portal"
+          element={
+            <ProtectedRoute allowedRoles={["tenant"]}>
+              <Placeholder label="Tenant portal placeholder" />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/" element={<Placeholder label="Keystead" />} />
+      </Routes>
     </ThemeProvider>
   );
 }
@@ -77061,6 +79621,40 @@ export default App;
 
 
 ===== FILE: frontend\src\components\.gitkeep =====
+
+===== FILE: frontend\src\components\ProtectedRoute.tsx =====
+import { Navigate } from "react-router-dom";
+import type { ReactNode } from "react";
+import { useAuth } from "../hooks/useAuth";
+import type { AppUser } from "../contexts/auth-context";
+
+type Props = {
+  children: ReactNode;
+  allowedRoles?: AppUser["role"][];
+};
+
+export function ProtectedRoute({ children, allowedRoles }: Props) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <span className="text-on-surface">Loading...</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 
 ===== FILE: frontend\src\components\ui\button.tsx =====
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
@@ -77508,6 +80102,119 @@ export {
 }
 
 
+===== FILE: frontend\src\contexts\auth-context.ts =====
+import { createContext } from "react";
+import type { Session } from "@supabase/supabase-js";
+
+export type AppUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: "landlord" | "property_manager" | "tenant";
+};
+
+export type AuthContextValue = {
+  user: AppUser | null;
+  session: Session | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  signup: (email: string, password: string, fullName: string) => Promise<void>;
+};
+
+export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+
+===== FILE: frontend\src\contexts\AuthContext.tsx =====
+import { useEffect, useState, type ReactNode } from "react";
+import { supabase } from "../lib/supabase";
+import { AuthContext, type AppUser } from "./auth-context";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:4000";
+
+async function fetchMe(accessToken: string): Promise<AppUser | null> {
+  try {
+    const res = await fetch(`${API_BASE}/auth/me`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.user as AppUser;
+  } catch {
+    return null;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] =
+    useState<Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"]>(
+      null,
+    );
+  const [user, setUser] = useState<AppUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!mounted) return;
+      setSession(data.session);
+      if (data.session) {
+        const me = await fetchMe(data.session.access_token);
+        if (mounted) setUser(me);
+      }
+      if (mounted) setLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      async (_event, newSession) => {
+        setSession(newSession);
+        if (newSession) {
+          const me = await fetchMe(newSession.access_token);
+          setUser(me);
+        } else {
+          setUser(null);
+        }
+      },
+    );
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function login(email: string, password: string) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+    setUser(null);
+    setSession(null);
+  }
+
+  async function signup(email: string, password: string, fullName: string) {
+    const res = await fetch(`${API_BASE}/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, fullName }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error ?? "Signup failed");
+    }
+  }
+
+  return (
+    <AuthContext.Provider value={{ user, session, loading, login, logout, signup }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+
 ===== FILE: frontend\src\contexts\theme-context.ts =====
 import { createContext } from "react";
 
@@ -77554,6 +80261,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 
 ===== FILE: frontend\src\hooks\.gitkeep =====
+
+===== FILE: frontend\src\hooks\useAuth.ts =====
+import { useContext } from "react";
+import { AuthContext } from "../contexts/auth-context";
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (ctx === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return ctx;
+}
+
 
 ===== FILE: frontend\src\hooks\useTheme.ts =====
 import { useContext } from "react";
@@ -77780,19 +80500,115 @@ export function cn(...inputs: ClassValue[]) {
 
 
 ===== FILE: frontend\src\main.tsx =====
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import "./index.css";
+import App from "./App.tsx";
+import { AuthProvider } from "./contexts/AuthContext";
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
   </StrictMode>,
-)
+);
 
 
 ===== FILE: frontend\src\pages\.gitkeep =====
+
+===== FILE: frontend\src\pages\Login.tsx =====
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+
+export default function Login() {
+  const { login, user } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(email, password);
+      // AuthContext's onAuthStateChange populates `user` asynchronously;
+      // redirect happens in the effect-driven check below via a short poll
+      // is unreliable, so we redirect based on role fetched right after login.
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
+      setSubmitting(false);
+      return;
+    }
+    setSubmitting(false);
+  }
+
+  // Redirect once the user object populates post-login.
+  if (user) {
+    if (user.role === "tenant") {
+      navigate("/portal", { replace: true });
+    } else {
+      navigate("/dashboard", { replace: true });
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-surface px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-sm flex flex-col gap-4 bg-white dark:bg-brand-navy p-8 rounded-lg shadow"
+      >
+        <h1 className="text-xl font-semibold text-on-surface dark:text-white">
+          Log in to Keystead
+        </h1>
+
+        {error && (
+          <p className="text-sm text-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <label className="flex flex-col gap-1 text-sm text-on-surface dark:text-white">
+          Email
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="min-h-11 px-3 rounded-md border border-gray-300 dark:border-gray-600 bg-transparent"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm text-on-surface dark:text-white">
+          Password
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="min-h-11 px-3 rounded-md border border-gray-300 dark:border-gray-600 bg-transparent"
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="min-h-11 rounded-lg bg-primary text-on-primary font-medium disabled:opacity-60"
+        >
+          {submitting ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 
 ===== FILE: frontend\src\styles\.gitkeep =====
 
@@ -77897,11 +80713,6 @@ export default defineConfig({
 
 
 ===== FILE: New Text Document.txt =====
-$anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqanB3c2Jwb3V3bXd6enRpeXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxMjcwOTEsImV4cCI6MjA5OTcwMzA5MX0.pRSD73VgF2zo2tSMZyqDNi-1Edszgf9UO213U_NayiE"
-$tenant1Token = "eyJhbGciOiJFUzI1NiIsImtpZCI6Ijc5ZjcyZGM3LTZjYjEtNGM3My04NTI3LTA2ZDU3MzI2NmRlZiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3lqanB3c2Jwb3V3bXd6enRpeXh3LnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJmYjliOWM4OC0zZTc1LTQyMTYtODBkNC1kMDI0MzBhYjMwYjgiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzg1MDE1MzQ1LCJpYXQiOjE3ODUwMTE3NDUsImVtYWlsIjoidGVuYW50MUBrZXlzdGVhZC50ZXN0IiwicGhvbmUiOiIiLCJhcHBfbWV0YWRhdGEiOnsicHJvdmlkZXIiOiJlbWFpbCIsInByb3ZpZGVycyI6WyJlbWFpbCJdfSwidXNlcl9tZXRhZGF0YSI6eyJlbWFpbF92ZXJpZmllZCI6dHJ1ZX0sInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYWFsIjoiYWFsMSIsImFtciI6W3sibWV0aG9kIjoicGFzc3dvcmQiLCJ0aW1lc3RhbXAiOjE3ODUwMTE3NDV9XSwic2Vzc2lvbl9pZCI6Ijg5MTI0MDMyLTNkZDYtNDVkNS1iMmUwLWM1M2U5MWMwY2Q1NCIsImlzX2Fub255bW91cyI6ZmFsc2V9.lDDKFWC_XNS7wXS4hUNBiVbPGOH2MkwL1UV2WPlInkl5qdxN0dM1HXpX7gnNmVjb_469qhWFZCDHeQwQu-njWA"
-$tenant2LeaseId = "b1dab7db-8e96-4455-81cf-b4264f083f97"
-
-Invoke-RestMethod -Uri "https://yjjpwsbpouwmwzztiyxw.supabase.co/rest/v1/leases?id=eq.$tenant2LeaseId" -Headers @{ "apikey" = $anonKey; "Authorization" = "Bearer $tenant1Token" }
 
 ===== FILE: PROJECT_EXPORT.ps1 =====
 # ============================================

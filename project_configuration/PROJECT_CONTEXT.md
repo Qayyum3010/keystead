@@ -103,14 +103,15 @@ Skipped — no AI features in scope per project spec.
 │ │ │ ├── layout/ # SideNavBar, TopNavBar, TenantBottomTabBar, TenantTopNav, PageTransition, NotificationsPanel
 │ │ │ ├── modals/ # RecordPaymentModal, InviteManagerModal, AddVendorModal
 │ │ │ └── onboarding/ # StepProperty, StepUnit, StepInvite
-│ │ ├── pages/ # One file per screen (Landing, Login, Signup, LandlordDashboard, PropertyDetail, LeaseDetail, TenantDashboard, MakePayment, etc.)
+│ │ ├── pages/ # One file per screen (Landing, Login (live, stub), Signup, LandlordDashboard, PropertyDetail, LeaseDetail, TenantDashboard, MakePayment, etc.)
 │ │ ├── layouts/ # LandlordLayout, TenantLayout
 │ │ ├── routes/ # publicRoutes, landlordRoutes, tenantRoutes
 │ │ ├── hooks/
 │ │ │ ├── queries/ # useProperties, useUnits, useLeases, usePayments, useMaintenanceRequests
-│ │ │ ├── useAuth.ts (not yet built), useTheme.ts, useMediaQuery.ts
+│ │ │ ├── useAuth.ts (live), useTheme.ts, useMediaQuery.ts
 │ │ │ └── useRealtimeNotifications.ts, useRealtimeComments.ts (V2)
-│ │ ├── contexts/ # AuthContext.tsx (not yet built), theme-context.ts + ThemeContext.tsx, ToastContext
+│ │ ├── contexts/ # auth-context.ts + AuthContext.tsx (live), theme-context.ts + ThemeContext.tsx, ToastContext
+│ │ ├── components/ProtectedRoute.tsx (live)
 │ │ ├── lib/
 │ │ │ ├── api/ # properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, auth.ts, reports.ts, uploads.ts
 │ │ │ ├── validation/ # authSchemas.ts, propertySchemas.ts, leaseSchemas.ts (Zod, mirrors backend)
@@ -120,15 +121,15 @@ Skipped — no AI features in scope per project spec.
 │ └── .env.example
 ├── /backend # Node + Express + TS REST API
 │ ├── /src
-│ │ ├── routes/ # auth.ts (live, full), properties.ts (live, invite-manager only so far), units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
-│ │ ├── controllers/ # authController.ts (live, full), propertyController.ts (live, invite-manager only), leaseController.ts (live, tenant-invite stub only), one per remaining route file above
-│ │ ├── services/ # leaseService.ts, stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
-│ │ ├── middleware/ # validate.ts (live), requireAuth.ts (live), requireRole.ts (live), requirePropertyAccess.ts (not yet built), rateLimit.ts, errorHandler.ts
-│ │ ├── jobs/ # generateRentCharges.ts, applyLateFees.ts, scheduler.ts
+│ │ ├── routes/ # auth.ts (live, full), properties.ts (live, full CRUD + invite), units.ts (live), leases.ts (live, full lifecycle), payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
+│ │ ├── controllers/ # authController.ts (live, full), propertyController.ts (live, full CRUD), unitController.ts (live), leaseController.ts (live, full lifecycle: create/list/detail/update/terminate/renew), one per remaining route file above
+│ │ ├── services/ # propertyAccessService.ts (live), leaseService.ts (live, pure validation + Vitest tests), stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
+│ │ ├── middleware/ # validate.ts (live), requireAuth.ts (live), requireRole.ts (live), requirePropertyAccess.ts (live), rateLimit.ts, errorHandler.ts
+│ │ ├── jobs/ # generateRentCharges.ts (live), scheduler.ts (live, node-cron), applyLateFees.ts
 │ │ ├── emails/templates/ # tenantInvite, paymentReceipt, paymentReceivedLandlord, rentDueReminder, rentOverdueAlert, lateFeeApplied, newMaintenanceRequest, maintenanceStatusUpdate, leaseExpiringSoon
 │ │ ├── lib/ # supabase.ts (live), prisma.ts (live, PrismaClient + @prisma/adapter-pg)
 │ │ ├── generated/prisma/ # Prisma 7 generated client output (gitignored) — import from folder root, NOT `/client` subpath (see Known Issues)
-│ │ └── index.ts
+│ │ └── index.ts (live)
 │ ├── prisma/
 │ │ ├── schema.prisma
 │ │ ├── seed.ts
@@ -137,6 +138,7 @@ Skipped — no AI features in scope per project spec.
 │ │ ├── RLS_TEST_NOTES.md # completed isolation test log
 │ │ └── migrations/
 │ ├── prisma.config.ts # Prisma 7 connection config — datasource.url + migrations.seed live here, NOT in schema.prisma
+│ ├── vitest.config.ts # live, added 4.4.1
 │ └── .env.example
 ├── /shared # Shared TS types (User, Property, Unit, Lease, Payment, MaintenanceRequest, Notification, etc.)
 └── /docs # QA logs, roadmap, smoke test notes
@@ -189,15 +191,15 @@ All routes require `Authorization: Bearer <token>` unless marked Public.
 
 **Auth (all live and tested):** POST /auth/signup (Public) · POST /auth/login (Public) · POST /auth/logout · GET /auth/me · POST /auth/forgot-password (Public) · POST /auth/reset-password (Public) · POST /auth/accept-invite (Public) · GET /auth/verify-email/status
 
-**Properties:** POST /properties/:id/invite-manager (Landlord, live/tested) · GET /properties · POST /properties (Landlord) · GET /properties/:id · PATCH /properties/:id (Landlord) · DELETE /properties/:id (Landlord) · POST /properties/:id/archive (Landlord)
+**Properties (all live and tested):** GET /properties · POST /properties (Landlord) · PATCH /properties/:id (Landlord/PM) · DELETE /properties/:id (Landlord/PM, blocked if active leases) · POST /properties/:id/archive (Landlord/PM) · POST /properties/:id/invite-manager (Landlord/PM)
 
-**Units:** GET /properties/:propertyId/units · POST /properties/:propertyId/units (Landlord/PM) · GET /units/:id · PATCH /units/:id (Landlord/PM) · DELETE /units/:id (Landlord)
+**Units (all live and tested):** GET /units?propertyId= · POST /units (Landlord/PM) · PATCH /units/:id (Landlord/PM) · DELETE /units/:id (Landlord/PM, blocked if active lease)
 
 **Listings (V2):** POST /units/:unitId/listing (Landlord) · PATCH /listings/:id (Landlord) · POST /listings/:id/publish · POST /listings/:id/unpublish · GET /public/listings/:id (Public) · POST /public/listings/:id/leads (Public) · GET /listings/:id/leads (Landlord)
 
 **Applications (V2):** POST /units/:unitId/application-link (Landlord) · GET /public/apply/:token (Public) · POST /public/apply/:token (Public) · GET /applications (Landlord) · PATCH /applications/:id/status (Landlord) · POST /applications/:id/convert-to-lease (Landlord)
 
-**Leases:** GET /leases · POST /leases (Landlord/PM, will call `generateTenantInvite()` stub from 3.7.2) · GET /leases/:id · PATCH /leases/:id (Landlord/PM) · POST /leases/:id/terminate (Landlord/PM) · POST /leases/:id/renew (Landlord/PM) · GET /leases/:id/document · POST /leases/:id/sign
+**Leases (full lifecycle live and tested):** GET /leases?propertyId=&unitId=&status= · POST /leases (Landlord/PM, calls `generateTenantInvite()`) · GET /leases/:id · PATCH /leases/:id (Landlord/PM, requires `auditNote`) · POST /leases/:id/terminate (Landlord/PM) · POST /leases/:id/renew (Landlord/PM) · GET /leases/:id/document · POST /leases/:id/sign
 
 **Payments:** GET /leases/:leaseId/payments · POST /leases/:leaseId/payments/manual (Landlord/PM) · POST /leases/:leaseId/payments/stripe-intent (Tenant) · POST /webhooks/stripe (Stripe signature) · GET /payments/summary (Landlord/PM) · POST /payments/:id/refund (Landlord)
 
@@ -213,17 +215,19 @@ All routes require `Authorization: Bearer <token>` unless marked Public.
 
 **Dashboard:** GET /dashboard/landlord · GET /dashboard/tenant
 
+**Background jobs (not routes, but relevant to API behavior):** `generateRentCharges` — creates a `PENDING` RENT `Payment` row per ACTIVE lease each month on `rent_due_day`, run via node-cron daily at 02:00 (configurable, `RENT_CHARGE_CRON`), idempotent. `applyLateFees` — not yet built (4.6.1).
+
 ## 8. ALL SCREENS
 
 **Public:** `/` Landing — marketing entry, drives to signup/login. Responsive: nav collapses to hamburger on mobile. · `*` 404 — catch-all, "Go to Dashboard/Home" CTA. · 500 error boundary page — "Try Again" / "Go to Dashboard".
 
-**Auth:** `/signup` Sign Up (landlord). `/login` Log In, role-based redirect. `/forgot-password` request reset link. `/reset-password?token=` set new password. `/verify-email` prompt to confirm email, resend with 60s cooldown. `/accept-invite?token=` tenant/PM activates account.
+**Auth:** `/signup` Sign Up (landlord). `/login` Log In (live, minimal stub — role-based redirect working, full design pass pending Phase 7). `/forgot-password` request reset link. `/reset-password?token=` set new password. `/verify-email` prompt to confirm email, resend with 60s cooldown. `/accept-invite?token=` tenant/PM activates account.
 
 **Onboarding:** `/onboarding` 3-step wizard (Add Property → Add Unit → Invite Tenant), skippable.
 
-**Landlord/PM app** (shared shell: sidebar desktop / drawer or bottom nav mobile): `/dashboard` portfolio overview (occupancy, income, tickets, expiring leases). `/properties` list, `/properties/new` & `/properties/:id/edit` form, `/properties/:id` detail (Units/Financials/Leads tabs). `/units/:id` detail (current lease, specs, history tabs). `/leases` list, `/leases/new` create, `/leases/:id` detail (terms, document, ledger) + Record Payment modal. `/payments` portfolio-wide ledger + CSV export. `/maintenance` queue, `/maintenance/:id` detail (status, comments, photos). `/tenants` directory, `/tenants/:id` detail. `/team` PM management (Landlord only). `/reports` financial summary (Landlord only). `/settings/account`, `/settings/notifications`. Notifications bell dropdown (`/notifications` full-page fallback on mobile).
+**Landlord/PM app** (shared shell: sidebar desktop / drawer or bottom nav mobile): `/dashboard` portfolio overview (occupancy, income, tickets, expiring leases) — currently a placeholder behind ProtectedRoute. `/properties` list, `/properties/new` & `/properties/:id/edit` form, `/properties/:id` detail (Units/Financials/Leads tabs). `/units/:id` detail (current lease, specs, history tabs). `/leases` list, `/leases/new` create, `/leases/:id` detail (terms, document, ledger) + Record Payment modal. `/payments` portfolio-wide ledger + CSV export. `/maintenance` queue, `/maintenance/:id` detail (status, comments, photos). `/tenants` directory, `/tenants/:id` detail. `/team` PM management (Landlord only). `/reports` financial summary (Landlord only). `/settings/account`, `/settings/notifications`. Notifications bell dropdown (`/notifications` full-page fallback on mobile).
 
-**Tenant Portal** (mobile-first, bottom tab bar): `/portal` dashboard (balance, lease summary, open tickets). `/portal/lease` lease view + PDF download. `/portal/lease/sign` (V2) signature capture. `/portal/payments` history + receipts. `/portal/payments/pay` Stripe checkout. `/portal/maintenance` list, `/portal/maintenance/new` submit, `/portal/maintenance/:id` detail. `/portal/settings` profile + emergency contact.
+**Tenant Portal** (mobile-first, bottom tab bar): `/portal` dashboard (balance, lease summary, open tickets) — currently a placeholder behind ProtectedRoute. `/portal/lease` lease view + PDF download. `/portal/lease/sign` (V2) signature capture. `/portal/payments` history + receipts. `/portal/payments/pay` Stripe checkout. `/portal/maintenance` list, `/portal/maintenance/new` submit, `/portal/maintenance/:id` detail. `/portal/settings` profile + emergency contact.
 
 **Messaging (V2):** `/messages`, `/portal/messages` inbox · `/messages/:leaseId` thread.
 
@@ -233,21 +237,21 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 
 ## 9. COMPLETE FEATURE LIST SUMMARY
 
-- **Auth & Account:** email/password signup+verification, login/logout, invite-based accounts (tenant/PM) with resend/revoke, forgot/reset password, profile + notification-preference settings, account deactivation. Signup, login, logout, /me, forgot/reset password, accept-invite, and email-verification-status endpoints all built and tested working end-to-end against Supabase Auth. Real email-confirmation gate is now correctly enforced (`email_confirm: false` on signup) — actual email delivery is currently unreliable pending Resend integration (Phase 10), see Known Issues. (OAuth, 2FA, session mgmt, avatar upload, account deletion, email change deferred to V2.)
-- **Properties/Units:** invite-manager endpoint live and tested (creates PENDING PropertyManager row, activated via accept-invite). Full CRUD, status tracking, delete-blocked-if-active-lease still pending (Phase 4). Public listings + lead capture deferred to V2.
-- **Leases:** tenant-invite generation stub built and compiling (`generateTenantInvite()`), not yet wired to a real route — will be called from Phase 4's lease creation endpoint. Auto-generated lease PDF, expiration alerts, one-active-lease-per-unit enforcement (DB-level partial unique index, already in place), e-signature deferred to V2.
-- **Rent & Payments:** schema and RLS isolation in place and tested; actual payment endpoints (manual recording, Stripe intent, rent-charge generation, late fees) are Phase 4 work, not yet built.
+- **Auth & Account:** email/password signup+verification, login/logout, invite-based accounts (tenant/PM) with resend/revoke, forgot/reset password, profile + notification-preference settings, account deactivation. Signup, login, logout, /me, forgot/reset password, accept-invite, and email-verification-status endpoints all built and tested working end-to-end against Supabase Auth. Real email-confirmation gate is now correctly enforced (`email_confirm: false` on signup) — actual email delivery is currently unreliable pending Resend integration (Phase 10), see Known Issues. Frontend `AuthContext`/`useAuth`/`ProtectedRoute`/role-based login redirect all live and tested. (OAuth, 2FA, session mgmt, avatar upload, account deletion, email change deferred to V2.)
+- **Properties/Units:** Full CRUD live and tested — list/create/update/delete (blocked if active leases)/archive, invite-manager. `requirePropertyAccess` middleware enforces landlord-owner-or-active-PM scoping server-side. Public listings + lead capture deferred to V2.
+- **Leases:** Full lifecycle live and tested — create (wires `generateTenantInvite()`), list (filterable by property/unit/status, scoped by role), detail, update (requires audit note, logged server-side pending a real audit_log table), terminate (frees unit to VACANT), renew (old lease → EXPIRED, new ACTIVE lease created, one-active-per-unit preserved). Lease validation logic extracted into `leaseService.ts` (pure functions, Vitest-tested) for reuse by rent/late-fee jobs. Auto-generated lease PDF, expiration alerts, e-signature deferred to V2.
+- **Rent & Payments:** Monthly rent-charge generation live — `generateRentCharges` job creates a `PENDING` RENT payment per ACTIVE lease on its `rent_due_day` each month, idempotent, scheduled via node-cron (daily 02:00, configurable). Uses `method: "OTHER"` as a placeholder until a real payment method is recorded against the charge (`Payment.method` is non-nullable in schema — flagged as a design gap, not yet resolved). Manual recording, Stripe intent, late-fee job (4.6.1) not yet built.
 - **Maintenance:** schema and RLS isolation (SELECT + INSERT) in place and tested with real cross-account API calls, including a confirmed-rejected forged-tenant-id insert attempt. Actual CRUD endpoints are Phase 4 work.
-- **Access control:** `requireAuth` (JWT validation + user attach) and `requireRole` (role gate) middleware both built and tested with real accounts (landlord passes a landlord-only test route, tenant correctly gets 403). `requirePropertyAccess` (PM scoped-access enforcement) not yet built.
+- **Access control:** `requireAuth`, `requireRole`, and `requirePropertyAccess` (landlord-owner-or-active-PM, scoped to `:propertyId`/`:id`) all built and tested. A shared `userHasPropertyAccess`/`userHasLeaseAccess` helper (`propertyAccessService.ts`) is reused across units/leases controllers for non-`:propertyId`-shaped routes — noted as a minor duplication with `requirePropertyAccess`'s inline logic, worth consolidating later.
 - **Vendor directory (V2):** lightweight private contact list, not a marketplace — not yet built.
 - **Tenant screening (V2):** self-declared application form, not yet built.
-- **UX:** dark mode infra built (ThemeProvider/useTheme). Frontend AuthContext/useAuth/ProtectedRoute not yet built. Rest of UX polish (empty states, skeletons, toasts, etc.) is Phase 5+ work.
+- **UX:** dark mode infra built (ThemeProvider/useTheme). Frontend `AuthContext`/`useAuth`/`ProtectedRoute` live; minimal `Login` page live (role-based redirect working, full design pass deferred to Phase 7 — currently `navigate()` is called in render body, not `useEffect`, a known rough edge). Basic React Router wired (`BrowserRouter` + `/login`, `/dashboard`, `/portal`, `/` routes) ahead of schedule, as a hard prerequisite for 3.12.1/3.13.1. Rest of UX polish (empty states, skeletons, toasts, etc.) is Phase 5+ work.
 - **Notifications:** schema in place; invite emails currently only logged to console as stubs (`[INVITE STUB]`), not actually sent — real sending is Phase 10 (Resend integration).
-- **Collaboration:** PM invite/scoped-access/revoke partially built (invite + accept-invite done, scoped access enforcement via `requirePropertyAccess` pending).
+- **Collaboration:** PM invite/scoped-access/revoke fully built (invite, accept-invite, and `requirePropertyAccess` enforcement all live and tested).
 - **Admin/Reporting:** not yet built (Phase 4+).
 - **AI:** none, explicitly out of scope.
-- **Performance/Technical:** DB indexing confirmed via migration SQL audit. CORS done. Rate limiting not yet built.
-- **Security:** Row-Level Security enabled and tested on all 18 tables — landlord isolation (properties, units) and tenant isolation (leases, payments, maintenance_requests) verified via real cross-account API tests. Backend `requireAuth`/`requireRole` middleware verified working as the primary REST API authorization layer (RLS serves as defense-in-depth for any direct Supabase access).
+- **Performance/Technical:** DB indexing confirmed via migration SQL audit. CORS done. Rate limiting not yet built. Vitest added to backend (4.4.1) for unit testing `leaseService.ts`.
+- **Security:** Row-Level Security enabled and tested on all 18 tables — landlord isolation (properties, units) and tenant isolation (leases, payments, maintenance_requests) verified via real cross-account API tests. Backend `requireAuth`/`requireRole`/`requirePropertyAccess` middleware verified working as the primary REST API authorization layer (RLS serves as defense-in-depth for any direct Supabase access).
 
 ## 10. DESIGN SYSTEM SUMMARY
 
@@ -330,24 +334,25 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 
 Last updated: 2026-07-26
 
-Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1, 3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2
+Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1, 3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2, 3.10.3, 3.11.1, 3.11.2, 3.12.1, 3.13.1, 4.1.1, 4.1.2, 4.1.3, 4.2.1, 4.3.1, 4.3.2, 4.3.3, 4.3.4, 4.3.5, 4.4.1, 4.5.1, 4.5.2
 
 Current subtask:
-ID: 3.10.3
-Title: Build requirePropertyAccess middleware
-Goal: Middleware checks PM/landlord has access to :propertyId in params — rejects PM tokens without an active assignment to that property with 403
-Files involved: /backend/src/middleware/requirePropertyAccess.ts
-Dependency: 3.10.2 (done), 2.2.2 (done)
+ID: 4.6.1
+Title: Build late fee calculation job
+Goal: Scheduled function flags overdue payments past grace period, appends late fee charge
+Files involved: /backend/src/jobs/applyLateFees.ts
+Dependency: 4.5.1 (done)
 
 Next subtask:
-ID: 3.11.1
-Title: Build AuthContext
-Goal: React context storing user, session, loading state, login/logout/signup functions
-Files involved: /frontend/src/contexts/AuthContext.tsx
+ID: 4.6.2
+Title: Schedule late fee job
+Goal: Add to scheduler alongside rent charge job
+Files involved: /backend/src/jobs/scheduler.ts
+Dependency: 4.6.1, 4.5.2 (done)
 
 ## 14. ACTIVE CODEBASE
 
-**/backend/package.json** — deps: express, cors, dotenv, zod, prisma + @prisma/adapter-pg + pg (+@types/pg), bcryptjs (+@types/bcryptjs), @supabase/supabase-js, ts-node, ts-node-dev, typescript.
+**/backend/package.json** — deps: express, cors, dotenv, zod, prisma + @prisma/adapter-pg + pg (+@types/pg), bcryptjs (+@types/bcryptjs), @supabase/supabase-js, node-cron (+@types/node-cron, added 4.5.2), ts-node, ts-node-dev, typescript. devDeps also add vitest (added 4.4.1).
 
 **/backend/prisma.config.ts** — Prisma 7 connection config (replaces `datasource.url` in schema.prisma):
 
@@ -366,15 +371,85 @@ export default defineConfig({
 });
 ```
 
+**/backend/vitest.config.ts** — live, added 4.4.1:
+
+```ts
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    globals: true,
+    environment: "node",
+  },
+});
+```
+
 **/backend/tsconfig.json** — `moduleResolution: "node"`, `rootDir: ".."`, `@shared/*` alias. No `baseUrl`/`references`/`ignoreDeprecations`.
 
-**/backend/src/index.ts** — `import "dotenv/config"` first line, CORS, `express.json()` before routes, mounts `app.use("/auth", authRoutes)` and `app.use("/properties", propertyRoutes)`, `/health` route, `app.listen()` last. Temporary `/_test-landlord-only` scaffolding route (added for 3.10.2 testing) removed after confirming `requireRole` worked.
+**/backend/src/index.ts** — full current content:
+
+```ts
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import authRoutes from "./routes/auth";
+import propertyRoutes from "./routes/properties";
+import unitRoutes from "./routes/units";
+import leaseRoutes from "./routes/leases";
+import { startScheduler } from "./jobs/scheduler";
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+
+const allowedOrigins = [
+  "http://localhost:5173", // Vite dev server
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  }),
+);
+
+app.use(express.json());
+
+app.use("/auth", authRoutes);
+app.use("/properties", propertyRoutes);
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/units", unitRoutes);
+app.use("/leases", leaseRoutes);
+
+startScheduler();
+
+app.listen(PORT, () => {
+  console.log(`Keystead backend listening on port ${PORT}`);
+});
+
+export default app;
+```
 
 **/backend/src/middleware/validate.ts** — Generic Zod `validate(schema)` middleware, live.
 
 **/backend/src/middleware/requireAuth.ts** — Verifies bearer token via `supabaseAdmin.auth.getUser()`, looks up matching Prisma user, attaches `req.user = { id, email, fullName, role }`. Uses `declare global { namespace Express { interface Request {...} } }` for type augmentation, with `/* eslint-disable @typescript-eslint/no-namespace */` / `/* eslint-enable */` wrapping the whole block (block-form disable required — `eslint-disable-next-line` didn't reliably suppress it). Tested: rejects missing/invalid tokens with 401, accepts valid ones.
 
 **/backend/src/middleware/requireRole.ts** — `requireRole(...allowedRoles)` returns middleware checking `req.user.role` against the allowed list, 403 if not authenticated-appropriate. Tested live: landlord passes a landlord-only route (200), tenant correctly blocked (403 "Insufficient permissions for this action").
+
+**/backend/src/middleware/requirePropertyAccess.ts** — live, tested (3.10.3). Checks `:propertyId`/`:id` route param against `Property.landlordId` (landlord) or an `ACTIVE` `PropertyManager` row (PM); 401/403/404 as appropriate.
+
+**/backend/src/services/propertyAccessService.ts** — live (4.2.1). `userHasPropertyAccess(user, propertyId)`: shared boolean access check, mirrors `requirePropertyAccess`'s logic for routes not shaped as `:propertyId` (units, leases). Flagged as a minor duplication worth consolidating later.
+
+**/backend/src/services/leaseService.ts** — live (4.4.1). Pure `validateLeaseTerms()` (rentDueDay range, rentAmount positivity, late-fee-type/amount consistency, date ordering, grace period), `isUnitAvailableForNewLease()` (DB-backed one-active-lease check), `computeDueDateForMonth()` (clamps day to month length, used by rent-charge job). Not yet wired into the create/update/renew lease controllers (they still do inline checks) — flagged as a follow-up, not yet done.
+
+**/backend/src/services/leaseService.test.ts** — live (4.4.1). Vitest suite covering valid/invalid lease terms and `computeDueDateForMonth` edge cases (Feb clamping, leap years). All passing.
+
+**/backend/src/jobs/generateRentCharges.ts** — live (4.5.1). For each `ACTIVE` lease, computes this month's due date via `computeDueDateForMonth`, creates a `PENDING` `RENT` `Payment` row if one doesn't already exist for that lease+dueDate (idempotent), skips leases outside their start/end window. Uses `method: "OTHER"` as a placeholder (flagged schema gap — `Payment.method` is non-nullable but no real method is known yet at auto-generation time). Runnable standalone via `npx tsx src/jobs/generateRentCharges.ts`.
+
+**/backend/src/jobs/scheduler.ts** — live (4.5.2). `startScheduler()` registers `generateRentCharges` on a node-cron schedule (`RENT_CHARGE_CRON` env var, default `"0 2 * * *"` — daily 02:00). Called once from `index.ts` on startup.
 
 **/backend/src/lib/supabase.ts** — `supabaseAdmin` client, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `autoRefreshToken: false`, `persistSession: false`.
 
@@ -386,11 +461,17 @@ export default defineConfig({
 
 **/backend/src/routes/auth.ts** — All 8 routes mounted: signup, login, logout, GET /me (requireAuth), forgot-password, reset-password, accept-invite, GET /verify-email/status (requireAuth). Full consolidated version confirmed working after earlier incomplete-import issues were fixed.
 
-**/backend/src/controllers/propertyController.ts** — `inviteManager`: verifies caller owns the property, creates-or-reuses an invited user (Supabase Auth `email_confirm: false` — correct/intentional here, distinct from the earlier signup placeholder bug), creates a `PENDING` PropertyManager row. Invite email currently just console-logged as a stub. Tested live.
+**/backend/src/controllers/propertyController.ts** — live, full CRUD (4.1.1–4.1.3): `listProperties` (role-scoped: landlord sees owned, PM sees ACTIVE-assigned), `createProperty`, `updateProperty`, `deleteProperty` (blocked if any unit has an active lease), `archiveProperty` (sets `isArchived`), plus the pre-existing `inviteManager` (now behind `requirePropertyAccess` rather than a bare landlord-only inline check — allows active PMs to invite too, flagged as a deliberate behavior change from the original landlord-only version).
 
-**/backend/src/routes/properties.ts** — `POST /:id/invite-manager` (requireAuth + validate), mounted at `/properties` in `index.ts`.
+**/backend/src/routes/properties.ts** — live, full CRUD routes mounted at `/properties` in `index.ts`: GET /, POST / (Landlord), PATCH /:id, DELETE /:id, POST /:id/archive, POST /:id/invite-manager — all behind `requireAuth` (+`requirePropertyAccess` where scoped to an existing property).
 
-**/backend/src/controllers/leaseController.ts** — `generateTenantInvite(email, fullName)`: plain async function (not a route handler), creates-or-reuses a Supabase Auth + Prisma tenant user unconfirmed until accept-invite. Compiles clean; will be called from Phase 4's real `POST /leases` once built. Invite email stubbed to console.log.
+**/backend/src/controllers/unitController.ts** — live (4.2.1). `listUnits` (query `propertyId`, access-checked via `userHasPropertyAccess`), `createUnit` (rejects duplicate `unitNumber` per property, 409), `updateUnit`, `deleteUnit` (blocked if unit has an active lease).
+
+**/backend/src/routes/units.ts** — live, mounted at `/units` in `index.ts`: GET /, POST /, PATCH /:id, DELETE /:id, all behind `requireAuth`.
+
+**/backend/src/controllers/leaseController.ts** — live, full lifecycle (4.3.1–4.3.5): `generateTenantInvite(email, fullName)` (plain async function, creates-or-reuses Supabase Auth + Prisma tenant user, invite email stubbed to console.log), `createLease` (checks unit access + no existing active lease + valid date range, flips unit to `OCCUPIED`), `userHasLeaseAccess` (internal helper: tenant sees own lease, landlord/PM checked via unit's property), `listLeases` (filterable by `propertyId`/`unitId`/`status`, role-scoped), `getLease`, `updateLease` (requires `auditNote` in body, landlord/PM only, logged via `console.log` pending a real audit_log table), `terminateLease` (active→TERMINATED, unit→VACANT), `renewLease` (transactional: old lease→EXPIRED, new lease created ACTIVE, pre-filled from prior with body overrides).
+
+**/backend/src/routes/leases.ts** — live, mounted at `/leases` in `index.ts`: GET /, GET /:id, POST /, PATCH /:id, POST /:id/terminate, POST /:id/renew, all behind `requireAuth` (+role checks inline in controllers for tenant-exclusion on write actions).
 
 **/backend/prisma/schema.prisma** — Full MVP+V2 schema, all 18 models, migrated live to Supabase. `datasource` block has no `url`/`directUrl` (lives in `prisma.config.ts` now).
 
@@ -402,15 +483,29 @@ export default defineConfig({
 
 **/backend/prisma/RLS_TEST_NOTES.md** — Full tenant (leases/payments/maintenance_requests) and landlord (properties/units) isolation test results, all passing, including a confirmed-rejected forged-tenant-id INSERT.
 
-**/frontend/src/lib/supabase.ts** — `supabase` client using `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Not yet consumed by any real component — `AuthContext` (3.11.1) is the next thing to wire it into.
+**/frontend/src/lib/supabase.ts** — `supabase` client using `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Now consumed by `AuthContext` (3.11.1).
 
-**/frontend/src/contexts/theme-context.ts** + **ThemeContext.tsx**, **/frontend/src/hooks/useTheme.ts**, **/frontend/src/App.tsx** — unchanged from Phase 1, still placeholder test button.
+**/frontend/src/contexts/auth-context.ts** — live (3.11.1, split out at the fast-refresh fix). Exports `AppUser` type and the `AuthContext` (React context object only — no components, satisfies Fast Refresh).
+
+**/frontend/src/contexts/AuthContext.tsx** — live. `AuthProvider` component: tracks `session`/`user`/`loading` via `supabase.auth.getSession()` + `onAuthStateChange`, resolves `user` via `GET /auth/me`, exposes `login`/`logout`/`signup`.
+
+**/frontend/src/hooks/useAuth.ts** — live. Reads `AuthContext`, throws if used outside `AuthProvider`.
+
+**/frontend/src/components/ProtectedRoute.tsx** — live (3.12.1). Redirects to `/login` if unauthenticated or loading; optional `allowedRoles` prop for role-gating; tested against landlord/tenant/PM tokens.
+
+**/frontend/src/pages/Login.tsx** — live, minimal stub (3.13.1). Email/password form, calls `useAuth().login()`, redirects by role (`tenant` → `/portal`, else → `/dashboard`). Known rough edge: redirect logic runs in the render body rather than a `useEffect`, works but not the cleanest pattern — flagged for cleanup during the real Phase 7 design pass.
+
+**/frontend/src/main.tsx** — wraps app in `<BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>`.
+
+**/frontend/src/App.tsx** — minimal route tree added ahead of schedule (prerequisite for 3.12.1/3.13.1): `/login` → `Login`, `/dashboard` → `ProtectedRoute` (landlord/PM) wrapping a placeholder, `/portal` → `ProtectedRoute` (tenant) wrapping a placeholder, `/` → placeholder. Still contains the Phase 1 `ThemeTestButton`. Full screen-by-screen build is Phase 7.
+
+**/frontend/src/contexts/theme-context.ts** + **ThemeContext.tsx**, **/frontend/src/hooks/useTheme.ts** — unchanged from Phase 1.
 
 **/shared/types/index.ts** — unchanged from Phase 1.
 
-**Environment variables, `backend/.env`:** `DATABASE_URL` (pooled, 6543), `DIRECT_URL` (direct, 5432), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL` (added 3.6.1, `http://localhost:5173`), `PORT`.
+**Environment variables, `backend/.env`:** `DATABASE_URL` (pooled, 6543), `DIRECT_URL` (direct, 5432), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL` (added 3.6.1, `http://localhost:5173`), `PORT`, `RENT_CHARGE_CRON` (added 4.5.2, default `"0 2 * * *"`).
 
-**Environment variables, `frontend/.env`:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+**Environment variables, `frontend/.env`:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL` (added 3.11.1, default `http://localhost:4000`).
 
 **Test accounts:**
 
@@ -422,7 +517,7 @@ export default defineConfig({
 - `newpm@keystead.test` / `realpassword123` — invited PM, accepted, ACTIVE on Maple Court
 - `oyedepoabdulqayyum@gmail.com` / `newpassword456` — real email, used for password-reset flow testing (password was changed from `password123` during 3.6.2 testing)
 
-**Verification status:** `npx tsc --noEmit` clean in both `/frontend` and `/backend`. All Phase 3 auth endpoints built so far (signup through requireRole) tested live via real HTTP calls, not just code review.
+**Verification status:** `npx tsc --noEmit` clean in both `/frontend` and `/backend`. All Phase 3 auth endpoints and Phase 4.1–4.5 property/unit/lease/rent-charge endpoints tested live via real HTTP calls (and, for `leaseService.ts`, Vitest unit tests), not just code review.
 
 ## 15. SESSION LOG
 
@@ -450,6 +545,13 @@ export default defineConfig({
   - 3.9.1 email verification status endpoint — and, critically, flipped `/auth/signup`'s `email_confirm` from `true` back to `false`, restoring the real verification gate (it had been set to `true` earlier purely to unblock RLS testing, which was explicitly flagged as a placeholder at the time). Confirmed the gate now correctly blocks login for unconfirmed accounts.
   - 3.10.1 requireAuth confirmed (already built for 3.5.1); 3.10.2 requireRole built and tested live (landlord 200, tenant 403).
   - Repeated file-completeness gaps: `authController.ts` and `routes/auth.ts` each needed a full-file consolidation partway through, since several individual subtask diffs (`resetPassword`, `acceptInvite`, `checkVerificationStatus` and their route wiring) were given as instructions but not fully saved/applied before moving to the next subtask. Also hit and fixed an ESLint `no-namespace` false-flag on `requireAuth.ts`'s Express type augmentation — `eslint-disable-next-line` didn't reliably suppress it; switched to a block-form `/* eslint-disable */`/`/* eslint-enable */` pair.
+- 2026-07-26: 3.10.3/3.11.1/3.11.2 complete — `requirePropertyAccess` built with an initial enum-casing bug (`"active"` vs `"ACTIVE"`, corrected against the live schema dump); `AuthContext`/`useAuth` built, hit and fixed a Fast Refresh violation (context object and provider component must live in separate files — split into `auth-context.ts` + `AuthContext.tsx`, mirroring the existing `theme-context.ts` pattern) and an unused-`AuthProvider` lint error (resolved once `main.tsx` actually wired the provider in).
+- 2026-07-26: 3.12.1/3.13.1 complete — `ProtectedRoute` built; minimal `Login` page built with role-based redirect. Discovered neither could function without a router mounted (App.tsx had no `react-router-dom` wiring yet from Phase 1) — added `BrowserRouter` + a minimal route tree ahead of schedule as a hard prerequisite, flagged rather than silently expanded. Phase 3 (Authentication System) now fully complete.
+- 2026-07-26: 4.1.1–4.1.3 complete — full property CRUD (list/create/update/delete/archive) built and tested; `deleteProperty` blocks on any unit with an active lease. `inviteManager` route moved from a bare landlord-only inline check to `requirePropertyAccess` (deliberate behavior change: active PMs can now invite too, flagged to the user rather than silently changed).
+- 2026-07-26: 4.2.1/4.3.1 complete — units CRUD built (new files, `propertyId`-scoped via query/body rather than route param, so a shared `propertyAccessService.ts` helper was extracted rather than reusing `requirePropertyAccess` directly); `POST /leases` built, wiring the pre-existing `generateTenantInvite()` stub into a real endpoint for the first time, blocks duplicate active leases per unit.
+- 2026-07-26: 4.3.2–4.3.4 complete — `GET /leases` (list, filterable, role-scoped) and `GET /leases/:id` (detail), `PATCH /leases/:id` (requires `auditNote`, logged pending a real audit_log table — flagged as a schema gap rather than silently inventing a table), `POST /leases/:id/terminate` (frees unit to VACANT). Hit a real deployment issue immediately after: `git push` failed with "no upstream branch" on this repo's first push of the session — resolved via `git push --set-upstream origin main`.
+- 2026-07-26: 4.3.5/4.4.1 complete — `POST /leases/:id/renew` built (transactional: old lease → EXPIRED, new lease created ACTIVE, pre-filled from prior with overrides); `leaseService.ts` extracted as a pure validation module (`validateLeaseTerms`, `isUnitAvailableForNewLease`, `computeDueDateForMonth`) with a new Vitest suite — Vitest itself had to be added to the project (not previously configured). Not yet wired into the existing lease controllers, flagged as a follow-up.
+- 2026-07-26: 4.5.1/4.5.2 complete — `generateRentCharges` job built (idempotent, skips leases outside their date window) and scheduled via `node-cron` (`scheduler.ts`, `RENT_CHARGE_CRON` env var, wired into `index.ts` startup). Flagged a real schema gap: `Payment.method` is non-nullable but no real method exists yet at auto-generation time — worked around with `method: "OTHER"` as a placeholder, not silently resolved.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
@@ -477,6 +579,12 @@ export default defineConfig({
 - **`code path/to/file` does NOT create the file on disk** unless content is pasted and saved — caused multiple "Cannot find module" detours this session. Verify with `dir`/`type` when in doubt; prefer direct file-write methods over edit-and-manually-save for reliability.
 - **Access tokens expire in ~1 hour:** always mint a fresh token immediately before manual testing — stale tokens produce misleading empty-result/401 behavior.
 - **ESLint `no-namespace` on Express type augmentation:** `declare global { namespace Express {...} }` is the correct, necessary pattern for extending `Request` — not a code smell. `eslint-disable-next-line` doesn't reliably suppress the rule here; use block-form `/* eslint-disable */` / `/* eslint-enable */` instead.
-- **Instruction-to-file-save gaps recurred multiple times this session** (`lib/supabase.ts`, `routes/auth.ts`, `controllers/authController.ts` all needed re-creation or full-file consolidation after partial/missed saves). When a controller or routes file has accumulated several incremental additions across subtasks, doing a full-file review/rewrite periodically (as done for `authController.ts` and `routes/auth.ts` this session) catches drift that diff-by-diff instructions can miss.
+- **React Context + Fast Refresh:** a file that exports both a React context object and a provider component (or any non-component) breaks Fast Refresh. Split into a plain context file (e.g. `auth-context.ts`) and a component-only file (e.g. `AuthContext.tsx`) — same pattern already used for `theme-context.ts`/`ThemeContext.tsx`.
+- **Instruction-to-file-save gaps recurred multiple times this session** (`lib/supabase.ts`, `routes/auth.ts`, `controllers/authController.ts` all needed re-creation or full-file consolidation after partial/missed saves). When a controller or routes file has accumulated several incremental additions across subtasks, doing a full-file review/rewrite periodically (as done for `authController.ts`, `routes/auth.ts`, and `leaseController.ts` this session) catches drift that diff-by-diff instructions can miss.
 - **1.9.2 verification gap:** resolved, 2.10.1 is the real connectivity proof.
-- **Project dump upload:** an earlier "project dump" file arrived empty on Claude's end — re-upload if it had data not otherwise captured in this session log.
+- **Project dump upload:** an earlier "project dump" file arrived empty on Claude's end — re-upload if it had data not otherwise captured in this session log. (Resolved 2026-07-26: a full, populated `PROJECT_DUMP.txt` was successfully uploaded and used to verify exact Prisma field names/enum casing for 4.1–4.5 work.)
+- **First `git push` of the session had no upstream branch set** — `git push --set-upstream origin main` required once; plain `git push` works thereafter. Worth checking early in any brand-new clone/session.
+- **`Payment.method` is non-nullable but rent charges are auto-generated before any payment method is known** (4.5.1) — currently worked around with `method: "OTHER"` as a placeholder, overwritten once a real payment is recorded. Consider making `method` nullable in a future migration for a cleaner model; not yet decided.
+- **`leaseService.ts`'s pure validation functions are not yet wired into `createLease`/`updateLease`/`renewLease`** — those controllers still do their own inline checks (which are correct and tested), but now duplicate logic that also lives in `leaseService.ts`. Consolidating is a candidate for the Phase 14 performance/cleanup pass, or sooner if it starts causing drift.
+- **`Login.tsx`'s post-login redirect runs in the render body, not a `useEffect`** — works, but is a known rough edge flagged for cleanup during the real Phase 7 design pass on that screen.
+- **Minimal React Router wiring (`BrowserRouter`, `/login`/`/dashboard`/`/portal`/`/` routes) was added ahead of schedule** during 3.12.1/3.13.1, since `ProtectedRoute` and the login redirect had no router to function with. The full route tree per Section 5's `routes/` folder plan (`publicRoutes`, `landlordRoutes`, `tenantRoutes`) is still Phase 5 work.
