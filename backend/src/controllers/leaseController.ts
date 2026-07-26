@@ -107,3 +107,181 @@ export async function createLease(req: Request, res: Response) {
 
   return res.status(201).json({ lease });
 }
+
+// ── Access helper shared by list/detail/update/terminate ────
+// A user may act on a lease if they have property access to the lease's
+// unit's property, OR if they are the tenant on the lease itself.
+async function userHasLeaseAccess(
+  user: { id: string; role: string },
+  leaseUnitId: string,
+  leaseTenantId: string,
+): Promise<boolean> {
+  if (user.role === "TENANT") {
+    return user.id === leaseTenantId;
+  }
+  const unit = await prisma.unit.findUnique({
+    where: { id: leaseUnitId },
+    select: { propertyId: true },
+  });
+  if (!unit) return false;
+  return userHasPropertyAccess(user, unit.propertyId);
+}
+
+// ── List (4.3.2) — GET /leases?propertyId=&unitId=&status= ──
+
+export const listLeasesQuerySchema = z.object({
+  propertyId: z.string().optional(),
+  unitId: z.string().optional(),
+  status: z.enum(["ACTIVE", "EXPIRED", "TERMINATED"]).optional(),
+});
+
+export async function listLeases(req: Request, res: Response) {
+  const user = req.user!;
+  const query = listLeasesQuerySchema.parse(req.query);
+
+  if (user.role === "TENANT") {
+    const leases = await prisma.lease.findMany({
+      where: {
+        tenantId: user.id,
+        ...(query.status && { status: query.status }),
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return res.json({ leases });
+  }
+
+  // Landlord / PM: scope to properties they have access to.
+  const accessibleUnitWhere = query.propertyId ? { propertyId: query.propertyId } : {};
+
+  const units = await prisma.unit.findMany({
+    where: accessibleUnitWhere,
+    select: { id: true, propertyId: true },
+  });
+
+  const allowedUnitIds: string[] = [];
+  for (const unit of units) {
+    if (await userHasPropertyAccess(user, unit.propertyId)) {
+      allowedUnitIds.push(unit.id);
+    }
+  }
+
+  const leases = await prisma.lease.findMany({
+    where: {
+      unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
+      ...(query.status && { status: query.status }),
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  // If a specific unitId was requested, still enforce access on that unit.
+  if (query.unitId && !allowedUnitIds.includes(query.unitId)) {
+    const unit = await prisma.unit.findUnique({ where: { id: query.unitId } });
+    const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+    if (!hasAccess) {
+      return res.status(403).json({ error: "You do not have access to this unit" });
+    }
+  }
+
+  return res.json({ leases });
+}
+
+// ── Detail (4.3.2) — GET /leases/:id ─────────────────────────
+
+export async function getLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  const hasAccess = await userHasLeaseAccess(user, lease.unitId, lease.tenantId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  return res.json({ lease });
+}
+
+// ── Update (4.3.3) — PATCH /leases/:id ───────────────────────
+// Tenants may not update lease terms; only landlord/PM with property access.
+
+export const updateLeaseSchema = z.object({
+  rentAmount: z.number().positive().optional(),
+  depositAmount: z.number().min(0).optional(),
+  rentDueDay: z.number().int().min(1).max(31).optional(),
+  lateFeeType: z.enum(["NONE", "FLAT", "PERCENT"]).optional(),
+  lateFeeAmount: z.number().min(0).optional(),
+  gracePeriodDays: z.number().int().min(0).optional(),
+  endDate: z.coerce.date().optional(),
+  auditNote: z.string().min(1),
+});
+
+export async function updateLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const { auditNote, ...data } = req.body as z.infer<typeof updateLeaseSchema>;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot update lease terms" });
+  }
+
+  const unit = await prisma.unit.findUnique({ where: { id: lease.unitId } });
+  const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  const updated = await prisma.lease.update({ where: { id }, data });
+
+  // Audit note is logged for now; Section 16 already flags there's no
+  // dedicated audit_log table yet in the schema — this stores it in
+  // server logs rather than losing it silently. Flagging as a known gap.
+  console.log(`[AUDIT] Lease ${id} updated by ${user.id} (${user.role}): ${auditNote}`);
+
+  return res.json({ lease: updated });
+}
+
+// ── Terminate (4.3.4) — POST /leases/:id/terminate ───────────
+
+export async function terminateLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const lease = await prisma.lease.findUnique({ where: { id } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  if (user.role === "TENANT") {
+    return res.status(403).json({ error: "Tenants cannot terminate leases" });
+  }
+
+  const unit = await prisma.unit.findUnique({ where: { id: lease.unitId } });
+  const hasAccess = unit ? await userHasPropertyAccess(user, unit.propertyId) : false;
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  if (lease.status !== "ACTIVE") {
+    return res.status(400).json({ error: "Only an active lease can be terminated" });
+  }
+
+  const updated = await prisma.lease.update({
+    where: { id },
+    data: { status: "TERMINATED" },
+  });
+
+  await prisma.unit.update({
+    where: { id: lease.unitId },
+    data: { status: "VACANT" },
+  });
+
+  return res.json({ lease: updated });
+}
