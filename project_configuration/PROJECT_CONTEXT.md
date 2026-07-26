@@ -345,26 +345,59 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 4.20.1, 4.20.2, 4.20.3, 4.20.4, 4.20.5, 5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.2.1, 5.3.1, 5.3.2,
 5.3.3, 5.4.1, 5.4.2, 5.4.3, 5.5.1, 5.5.2, 5.5.3, 5.5.4, 5.5.5, 5.6.1, 5.6.2, 5.7.1, 5.7.2,
 5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1, 6.3.1, 6.4.1, 6.5.1, 7.1.1, 7.1.2, 7.2.1, 7.2.2,
-7.3.1, 7.3.2, 7.3.3, 7.4.1, 7.4.2, 7.4.3, 7.5.1, 7.5.2, 7.5.3, 7.6.1, 7.6.2, 7.6.3, 7.7.1
+7.3.1, 7.3.2, 7.3.3, 7.4.1, 7.4.2, 7.4.3, 7.5.1, 7.5.2, 7.5.3, 7.6.1, 7.6.2, 7.6.3, 7.7.1,
+7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3
 
 Current subtask:
-ID: 7.7.2
-Title: Wire Verify Email to backend
-Goal: Wire resend button to resend endpoint, poll or handle verification
-completion redirect — Files: /frontend/src/pages/VerifyEmail.tsx — Done when:
-resend triggers real email; completing verification redirects to dashboard
-Files involved: /frontend/src/pages/VerifyEmail.tsx
-Dependency: 7.7.1, 3.9.1
+ID: 7.9.1
+Title: Build Onboarding Wizard desktop layout
+Goal: 3-step wizard (Add Property, Add Unit, Invite Tenant) with step
+indicator and skip link — Files: /frontend/src/pages/Onboarding.tsx,
+/frontend/src/components/onboarding/StepProperty.tsx,
+/frontend/src/components/onboarding/StepUnit.tsx,
+/frontend/src/components/onboarding/StepInvite.tsx — Done when: all 3 steps
+render and navigate correctly
+Files involved: /frontend/src/pages/Onboarding.tsx,
+/frontend/src/components/onboarding/StepProperty.tsx,
+/frontend/src/components/onboarding/StepUnit.tsx,
+/frontend/src/components/onboarding/StepInvite.tsx
+Dependency: 5.5.2, 6.1.1
 
 Next subtask:
-ID: 7.7.3
-Title: Make Verify Email responsive
-Goal: Verify at tablet/mobile — Files: /frontend/src/pages/VerifyEmail.tsx —
-Done when: verified at 768px and 375px
-Files involved: /frontend/src/pages/VerifyEmail.tsx
-Dependency: 7.7.2
+ID: 7.9.2
+Title: Wire Onboarding to backend
+Goal: Wire each step to POST /properties, POST /units, invite tenant call —
+Files: /frontend/src/pages/Onboarding.tsx — Done when: completing wizard
+creates real property/unit/invite and redirects to dashboard
+Files involved: /frontend/src/pages/Onboarding.tsx
+Dependency: 7.9.1, 4.1.1, 4.2.1, 3.7.2
 
 ## 14. ACTIVE CODEBASE
+
+[Everything previously listed remains unchanged and live. New/changed in 7.7.2–7.8.3 batch:]
+
+- `backend/src/controllers/authController.ts` — added `resendVerification` export
+  (calls `supabaseAdmin.auth.resend({ type: "signup", email })`, returns
+  `{ message, alreadyVerified? }`, 429 on rate limit).
+- `backend/src/routes/auth.ts` — added
+  `router.post("/verify-email/resend", requireAuth, resendVerification)`.
+- `frontend/src/lib/api/auth.ts` — added `resendVerification()`,
+  `checkVerificationStatus()`, and `acceptInvite()` client functions.
+- `frontend/src/pages/VerifyEmail.tsx` — rewritten: resend button now calls the
+  real endpoint (loading + rate-limit toast handling), a 5s poll against
+  `/auth/verify-email/status` auto-redirects to `/dashboard` on verification,
+  responsive padding/type sizing added for 768px/375px.
+- `frontend/src/pages/AcceptInvite.tsx` — new file. Split-screen (brand panel +
+  form) matching the Stitch design, reads invited email from `?email=` query
+  param (read-only field), password + confirm-password fields with
+  show/hide toggle, calls `acceptInvite()` then `supabase.auth.setSession(...)`
+  to sync the returned tokens into the frontend Supabase client so
+  `AuthContext` picks up the session, redirects to `/dashboard` on success.
+  Renders a dedicated "invite no longer valid" state on a 404 from the
+  backend. Left brand panel hides below `lg` (1024px) per the design's own
+  breakpoint; all touch targets ≥44px.
+- `frontend/src/routes/publicRoutes.tsx` — `/accept-invite` now renders the
+  real `AcceptInvite` component instead of the `Placeholder`.
 
 [Everything previously listed remains unchanged and live. New/changed this batch (5.6.1–6.2.1):]
 
@@ -3070,6 +3103,12 @@ export function PublicRoutes() {
 
 ## 15. SESSION LOG
 
+- **2026-07-26:** Completed 7.7.2/7.7.3 (Verify Email wired to a new
+  `/auth/verify-email/resend` backend endpoint, status polling, responsive
+  pass) and 7.8.1–7.8.3 (Accept Invite screen built, wired to the existing
+  `POST /auth/accept-invite`, responsive pass). Next up: Onboarding Wizard
+  (7.9.x) and Landlord Dashboard (7.10.x).
+
 - 2026-07-26: Built Log In (redesigned to match Stitch, fixed render-body
   redirect bug), Forgot Password, Reset Password (parses Supabase recovery
   token from URL hash), and Verify Email layout (7.4.1-7.7.1). Added
@@ -3159,6 +3198,21 @@ allowedRoles? }`; the real routing pattern is plain functions returning
   deriving from the primitive at all — see Section 14 for the working code.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
+
+- **No invite-context lookup endpoint exists**: the Stitch design for Accept
+  Invite shows a context card naming the specific property/unit/inviter, but
+  there is no backend route to fetch that (only `POST /auth/accept-invite`,
+  which takes email+password and doesn't return invite metadata). Built
+  7.8.1–7.8.3 with generic "You've been invited to join Keystead" copy
+  instead of fabricating an endpoint. A real fix would add a
+  `GET /auth/invite-context?email=` (or token-based) lookup returning
+  property name, unit number, and inviter name for the card — worth doing
+  before this screen goes to a real design QA pass.
+- **`resendVerification` has no server-side rate-limit tracking of its own**:
+  it relies entirely on Supabase's own 429 from `auth.resend`, so behavior
+  under rapid double-clicks depends on Supabase's internal limiter timing,
+  not anything Keystead controls. Fine for now given known email-sending
+  unreliability already flagged below; revisit if abuse becomes a concern.
 
 - Zod v4's .literal() signature differs from v3: z.literal(true, { errorMap: () => ({ message }) }) throws a type error on this project's installed Zod version -- the correct v4 form is z.literal(true, { message: "..." }) (or { error: "..." }). Fixed in Signup.tsx (7.3.1) this session; worth grepping for any other errorMap usage if more Zod schemas are added later.
 - useMemo/useCallback's first argument must be an inline function expression, not a named function reference, per this project's ESLint react-hooks config -- useMemo(fn, []) fails, useMemo(() => fn(), []) passes. Fixed in ResetPassword.tsx (7.6.1) this session; keep this in mind for any future useMemo/useCallback calls wrapping a standalone helper function.

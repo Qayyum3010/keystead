@@ -34,4 +34,36 @@ export function resetPassword(payload: ResetPasswordPayload) {
   return apiClient.post<{ message: string }>("/auth/reset-password", payload);
 }
 
+export interface ResendVerificationResponse {
+  message: string;
+  alreadyVerified?: boolean;
+}
+
+export function resendVerification() {
+  return apiClient.post<ResendVerificationResponse>("/auth/verify-email/resend");
+}
+
+export interface VerificationStatusResponse {
+  emailVerified: boolean;
+}
+
+export function checkVerificationStatus() {
+  return apiClient.get<VerificationStatusResponse>("/auth/verify-email/status");
+}
+
+export interface AcceptInvitePayload {
+  email: string;
+  password: string;
+}
+
+export interface AcceptInviteResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: { id: string; email: string; fullName: string; role: string };
+}
+
+export function acceptInvite(payload: AcceptInvitePayload) {
+  return apiClient.post<AcceptInviteResponse>("/auth/accept-invite", payload);
+}
+
 export { ApiError };

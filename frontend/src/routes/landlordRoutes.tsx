@@ -1,6 +1,7 @@
 import { Route } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import LandlordLayout from "@/layouts/LandlordLayout";
+import Onboarding from "@/pages/Onboarding";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -16,6 +17,14 @@ function Placeholder({ label }: { label: string }) {
 export function LandlordRoutes() {
   return (
     <>
+      <Route
+        path="/onboarding"
+        element={
+          <ProtectedRoute allowedRoles={["landlord", "property_manager"]}>
+            <Onboarding />
+          </ProtectedRoute>
+        }
+      />
       <Route
         element={
           <ProtectedRoute allowedRoles={["landlord", "property_manager"]}>

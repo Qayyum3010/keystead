@@ -6,6 +6,7 @@ import Signup from "@/pages/Signup";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import VerifyEmail from "@/pages/VerifyEmail";
+import AcceptInvite from "@/pages/AcceptInvite";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -24,7 +25,7 @@ export function PublicRoutes() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
-      <Route path="/accept-invite" element={<Placeholder label="Accept Invite" />} />
+      <Route path="/accept-invite" element={<AcceptInvite />} />
       {/* 5.1.4 additions */}
       <Route path="/listings/:id" element={<Placeholder label="Listing" />} />
       <Route path="/apply/:token" element={<Placeholder label="Apply" />} />
