@@ -41,7 +41,7 @@ Explicit scope boundaries:
 ## 2. TECH STACK
 
 | Layer            | Technology                                                                                    | Why Chosen                                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| ---------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------|
 | Frontend         | React (Vite) + TypeScript                                                                     | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time       |
 | CSS              | Tailwind CSS v4                                                                               | Fast, consistent dashboard styling with design-token discipline; CSS-first config via @theme, no config file |
 | Components       | shadcn/ui (Base UI, Vega preset — Lucide/Inter)                                               | Accessible, owned/customizable (tables, dialogs, forms)                                                      |
@@ -121,11 +121,11 @@ Skipped — no AI features in scope per project spec.
 │ └── .env.example
 ├── /backend # Node + Express + TS REST API
 │ ├── /src
-│ │ ├── routes/ # auth.ts (live, full), properties.ts (live, full CRUD + invite), units.ts (live), leases.ts (live, full lifecycle), payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
-│ │ ├── controllers/ # authController.ts (live, full), propertyController.ts (live, full CRUD), unitController.ts (live), leaseController.ts (live, full lifecycle: create/list/detail/update/terminate/renew), one per remaining route file above
-│ │ ├── services/ # propertyAccessService.ts (live), leaseService.ts (live, pure validation + Vitest tests), stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
+│ │ ├── routes/ # auth.ts (live, full), properties.ts (live, full CRUD + invite), units.ts (live), leases.ts (live, full lifecycle), payments.ts (live, manual/stripe-intent/summary/refund), maintenance.ts (live, full), webhooks.ts (live, Stripe), notifications.ts, tenants.ts, team.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
+│ │ ├── controllers/ # authController.ts (live, full), propertyController.ts (live, full CRUD), unitController.ts (live), leaseController.ts (live, full lifecycle: create/list/detail/update/terminate/renew), paymentController.ts (live: manual, stripe-intent, summary, refund), webhookController.ts (live), maintenanceController.ts (live: create/list/status/assign/photos/comments), one per remaining route file above
+│ │ ├── services/ # propertyAccessService.ts (live), leaseService.ts (live, pure validation + Vitest tests), stripeService.ts (live: createPaymentIntent, createRefund), storageService.ts, pdfService.ts, notificationService.ts
 │ │ ├── middleware/ # validate.ts (live), requireAuth.ts (live), requireRole.ts (live), requirePropertyAccess.ts (live), rateLimit.ts, errorHandler.ts
-│ │ ├── jobs/ # generateRentCharges.ts (live), scheduler.ts (live, node-cron), applyLateFees.ts
+│ │ ├── jobs/ # generateRentCharges.ts (live), scheduler.ts (live, node-cron — rent charges + late fees), applyLateFees.ts (live)
 │ │ ├── emails/templates/ # tenantInvite, paymentReceipt, paymentReceivedLandlord, rentDueReminder, rentOverdueAlert, lateFeeApplied, newMaintenanceRequest, maintenanceStatusUpdate, leaseExpiringSoon
 │ │ ├── lib/ # supabase.ts (live), prisma.ts (live, PrismaClient + @prisma/adapter-pg)
 │ │ ├── generated/prisma/ # Prisma 7 generated client output (gitignored) — import from folder root, NOT `/client` subpath (see Known Issues)
@@ -201,11 +201,11 @@ All routes require `Authorization: Bearer <token>` unless marked Public.
 
 **Leases (full lifecycle live and tested):** GET /leases?propertyId=&unitId=&status= · POST /leases (Landlord/PM, calls `generateTenantInvite()`) · GET /leases/:id · PATCH /leases/:id (Landlord/PM, requires `auditNote`) · POST /leases/:id/terminate (Landlord/PM) · POST /leases/:id/renew (Landlord/PM) · GET /leases/:id/document · POST /leases/:id/sign
 
-**Payments:** GET /leases/:leaseId/payments · POST /leases/:leaseId/payments/manual (Landlord/PM) · POST /leases/:leaseId/payments/stripe-intent (Tenant) · POST /webhooks/stripe (Stripe signature) · GET /payments/summary (Landlord/PM) · POST /payments/:id/refund (Landlord)
+**Payments (live and tested through 4.7.4):** GET /leases/:leaseId/payments · POST /leases/:leaseId/payments/manual (Landlord/PM) · POST /leases/:leaseId/payments/stripe-intent (Tenant, or Landlord/PM on tenant's behalf) · GET /payments/summary (Landlord/PM/Tenant, scoped) · POST /payments/:id/refund (Landlord/PM — real Stripe refund if Stripe-paid, direct status flip for cash/check) · POST /webhooks/stripe (Stripe signature, live — reconciles payment status on `payment_intent.succeeded`/`payment_intent.payment_failed`)
 
 **Expenses (V2):** GET /properties/:propertyId/expenses (Landlord) · POST /properties/:propertyId/expenses (Landlord) · DELETE /expenses/:id (Landlord)
 
-**Maintenance:** GET /maintenance-requests · POST /maintenance-requests (Tenant) · GET /maintenance-requests/:id · PATCH /maintenance-requests/:id/status (Landlord/PM) · POST /maintenance-requests/:id/assign (Landlord) · POST /maintenance-requests/:id/photos · POST /maintenance-requests/:id/comments
+**Maintenance (live and tested through 4.9.3):** GET /maintenance-requests?propertyId=&unitId=&status= (role-scoped) · POST /maintenance-requests (Tenant on own active lease's unit, or Landlord/PM on tenant's behalf with `tenantId`) · PATCH /maintenance-requests/:id/status (Landlord/PM, auto-sets/clears `resolvedAt`) · POST /maintenance-requests/:id/assign (Landlord/PM) · POST /maintenance-requests/:id/photos (Tenant/Landlord/PM with access) · POST /maintenance-requests/:id/comments (Tenant/Landlord/PM with access) · GET /maintenance-requests/:id (not yet built — flagged as a gap, see Known Issues)
 
 **Vendors (V2):** GET /vendors (Landlord) · POST /vendors (Landlord) · PATCH /vendors/:id (Landlord) · DELETE /vendors/:id (Landlord)
 
@@ -215,7 +215,7 @@ All routes require `Authorization: Bearer <token>` unless marked Public.
 
 **Dashboard:** GET /dashboard/landlord · GET /dashboard/tenant
 
-**Background jobs (not routes, but relevant to API behavior):** `generateRentCharges` — creates a `PENDING` RENT `Payment` row per ACTIVE lease each month on `rent_due_day`, run via node-cron daily at 02:00 (configurable, `RENT_CHARGE_CRON`), idempotent. `applyLateFees` — not yet built (4.6.1).
+**Background jobs (not routes, but relevant to API behavior):** `generateRentCharges` — creates a `PENDING` RENT `Payment` row per ACTIVE lease each month on `rent_due_day`, run via node-cron daily at 02:00 (configurable, `RENT_CHARGE_CRON`), idempotent. `applyLateFees` — creates a `PENDING` LATE_FEE `Payment` row per overdue RENT payment once its grace period elapses (FLAT or PERCENT-of-rent amount per lease config), idempotent via a `notes` marker referencing the source payment id, run via node-cron daily at 02:10 (configurable, `LATE_FEE_CRON`).
 
 ## 8. ALL SCREENS
 
@@ -240,9 +240,9 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 - **Auth & Account:** email/password signup+verification, login/logout, invite-based accounts (tenant/PM) with resend/revoke, forgot/reset password, profile + notification-preference settings, account deactivation. Signup, login, logout, /me, forgot/reset password, accept-invite, and email-verification-status endpoints all built and tested working end-to-end against Supabase Auth. Real email-confirmation gate is now correctly enforced (`email_confirm: false` on signup) — actual email delivery is currently unreliable pending Resend integration (Phase 10), see Known Issues. Frontend `AuthContext`/`useAuth`/`ProtectedRoute`/role-based login redirect all live and tested. (OAuth, 2FA, session mgmt, avatar upload, account deletion, email change deferred to V2.)
 - **Properties/Units:** Full CRUD live and tested — list/create/update/delete (blocked if active leases)/archive, invite-manager. `requirePropertyAccess` middleware enforces landlord-owner-or-active-PM scoping server-side. Public listings + lead capture deferred to V2.
 - **Leases:** Full lifecycle live and tested — create (wires `generateTenantInvite()`), list (filterable by property/unit/status, scoped by role), detail, update (requires audit note, logged server-side pending a real audit_log table), terminate (frees unit to VACANT), renew (old lease → EXPIRED, new ACTIVE lease created, one-active-per-unit preserved). Lease validation logic extracted into `leaseService.ts` (pure functions, Vitest-tested) for reuse by rent/late-fee jobs. Auto-generated lease PDF, expiration alerts, e-signature deferred to V2.
-- **Rent & Payments:** Monthly rent-charge generation live — `generateRentCharges` job creates a `PENDING` RENT payment per ACTIVE lease on its `rent_due_day` each month, idempotent, scheduled via node-cron (daily 02:00, configurable). Uses `method: "OTHER"` as a placeholder until a real payment method is recorded against the charge (`Payment.method` is non-nullable in schema — flagged as a design gap, not yet resolved). Manual recording, Stripe intent, late-fee job (4.6.1) not yet built.
-- **Maintenance:** schema and RLS isolation (SELECT + INSERT) in place and tested with real cross-account API calls, including a confirmed-rejected forged-tenant-id insert attempt. Actual CRUD endpoints are Phase 4 work.
-- **Access control:** `requireAuth`, `requireRole`, and `requirePropertyAccess` (landlord-owner-or-active-PM, scoped to `:propertyId`/`:id`) all built and tested. A shared `userHasPropertyAccess`/`userHasLeaseAccess` helper (`propertyAccessService.ts`) is reused across units/leases controllers for non-`:propertyId`-shaped routes — noted as a minor duplication with `requirePropertyAccess`'s inline logic, worth consolidating later.
+- **Rent & Payments:** Monthly rent-charge generation (`generateRentCharges`) and late-fee generation (`applyLateFees`) both live, idempotent, and node-cron scheduled (daily 02:00/02:10, configurable). Manual payment recording (Landlord/PM, marks COMPLETED immediately) and Stripe Payment Intent creation (Tenant or Landlord/PM) both live and tested. Payment summary aggregation (collected/overdue/expected, role-scoped) live. Refund endpoint live — issues a real Stripe refund for Stripe-paid payments, direct status flip for cash/check. Stripe webhook handler live — verifies signature, reconciles payment status on `payment_intent.succeeded`/`payment_intent.payment_failed`. Still uses `method: "OTHER"` as a placeholder on auto-generated rent/late-fee charges until a real payment method is recorded (`Payment.method` non-nullable — flagged design gap, not yet resolved). CSV export (4.15.1) not yet built.
+- **Maintenance:** Full ticket lifecycle live and tested — create (tenant on own active lease's unit, or landlord/PM on tenant's behalf), list (role-scoped, filterable by property/unit/status), status update (auto-sets/clears `resolvedAt`), assign (to any user, typically a PM), photos, comments. RLS isolation (SELECT + INSERT) confirmed at 2.13.1. `GET /maintenance-requests/:id` (single-ticket detail) not yet built — flagged gap.
+- **Access control:** `requireAuth`, `requireRole`, and `requirePropertyAccess` (landlord-owner-or-active-PM, scoped to `:propertyId`/`:id`) all built and tested. A shared `userHasPropertyAccess`/`userHasLeaseAccess`/`userHasMaintenanceAccess` helper pattern is reused across units/leases/payments/maintenance controllers for non-`:propertyId`-shaped routes — noted as a minor duplication with `requirePropertyAccess`'s inline logic, worth consolidating later.
 - **Vendor directory (V2):** lightweight private contact list, not a marketplace — not yet built.
 - **Tenant screening (V2):** self-declared application form, not yet built.
 - **UX:** dark mode infra built (ThemeProvider/useTheme). Frontend `AuthContext`/`useAuth`/`ProtectedRoute` live; minimal `Login` page live (role-based redirect working, full design pass deferred to Phase 7 — currently `navigate()` is called in render body, not `useEffect`, a known rough edge). Basic React Router wired (`BrowserRouter` + `/login`, `/dashboard`, `/portal`, `/` routes) ahead of schedule, as a hard prerequisite for 3.12.1/3.13.1. Rest of UX polish (empty states, skeletons, toasts, etc.) is Phase 5+ work.
@@ -251,7 +251,7 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 - **Admin/Reporting:** not yet built (Phase 4+).
 - **AI:** none, explicitly out of scope.
 - **Performance/Technical:** DB indexing confirmed via migration SQL audit. CORS done. Rate limiting not yet built. Vitest added to backend (4.4.1) for unit testing `leaseService.ts`.
-- **Security:** Row-Level Security enabled and tested on all 18 tables — landlord isolation (properties, units) and tenant isolation (leases, payments, maintenance_requests) verified via real cross-account API tests. Backend `requireAuth`/`requireRole`/`requirePropertyAccess` middleware verified working as the primary REST API authorization layer (RLS serves as defense-in-depth for any direct Supabase access).
+- **Security:** Row-Level Security enabled and tested on all 18 tables — landlord isolation (properties, units) and tenant isolation (leases, payments, maintenance_requests) verified via real cross-account API tests. Backend `requireAuth`/`requireRole`/`requirePropertyAccess` middleware verified working as the primary REST API authorization layer (RLS serves as defense-in-depth for any direct Supabase access). Stripe webhook signature verification live, protecting `/webhooks/stripe` from spoofed events.
 
 ## 10. DESIGN SYSTEM SUMMARY
 
@@ -334,25 +334,25 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 
 Last updated: 2026-07-26
 
-Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1, 3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2, 3.10.3, 3.11.1, 3.11.2, 3.12.1, 3.13.1, 4.1.1, 4.1.2, 4.1.3, 4.2.1, 4.3.1, 4.3.2, 4.3.3, 4.3.4, 4.3.5, 4.4.1, 4.5.1, 4.5.2
+Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1, 3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2, 3.10.3, 3.11.1, 3.11.2, 3.12.1, 3.13.1, 4.1.1, 4.1.2, 4.1.3, 4.2.1, 4.3.1, 4.3.2, 4.3.3, 4.3.4, 4.3.5, 4.4.1, 4.5.1, 4.5.2, 4.6.1, 4.6.2, 4.7.1, 4.7.2, 4.7.3, 4.7.4, 4.8.1, 4.9.1, 4.9.2, 4.9.3
 
 Current subtask:
-ID: 4.6.1
-Title: Build late fee calculation job
-Goal: Scheduled function flags overdue payments past grace period, appends late fee charge
-Files involved: /backend/src/jobs/applyLateFees.ts
-Dependency: 4.5.1 (done)
+ID: 4.10.1
+Title: Build notification service
+Goal: Internal service function `createNotification(userId, type, payload)` called by other controllers
+Files involved: /backend/src/services/notificationService.ts
+Dependency: 2.7.1 (done)
 
 Next subtask:
-ID: 4.6.2
-Title: Schedule late fee job
-Goal: Add to scheduler alongside rent charge job
-Files involved: /backend/src/jobs/scheduler.ts
-Dependency: 4.6.1, 4.5.2 (done)
+ID: 4.10.2
+Title: Build notification routes
+Goal: `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`
+Files involved: /backend/src/routes/notifications.ts, /backend/src/controllers/notificationController.ts
+Dependency: 4.10.1
 
 ## 14. ACTIVE CODEBASE
 
-**/backend/package.json** — deps: express, cors, dotenv, zod, prisma + @prisma/adapter-pg + pg (+@types/pg), bcryptjs (+@types/bcryptjs), @supabase/supabase-js, node-cron (+@types/node-cron, added 4.5.2), ts-node, ts-node-dev, typescript. devDeps also add vitest (added 4.4.1).
+**/backend/package.json** — deps: express, cors, dotenv, zod, prisma + @prisma/adapter-pg + pg (+@types/pg), bcryptjs (+@types/bcryptjs), @supabase/supabase-js, node-cron (+@types/node-cron, added 4.5.2), stripe (added 4.7.2), ts-node, ts-node-dev, typescript. devDeps also add vitest (added 4.4.1).
 
 **/backend/prisma.config.ts** — Prisma 7 connection config (replaces `datasource.url` in schema.prisma):
 
@@ -396,6 +396,9 @@ import authRoutes from "./routes/auth";
 import propertyRoutes from "./routes/properties";
 import unitRoutes from "./routes/units";
 import leaseRoutes from "./routes/leases";
+import paymentRoutes, { leasePaymentsRouter } from "./routes/payments";
+import webhookRoutes from "./routes/webhooks";
+import maintenanceRoutes from "./routes/maintenance";
 import { startScheduler } from "./jobs/scheduler";
 
 const app = express();
@@ -412,6 +415,10 @@ app.use(
   }),
 );
 
+// Stripe webhook needs the raw body for signature verification — must be
+// mounted BEFORE express.json() below, or the body will already be parsed.
+app.use("/webhooks", express.raw({ type: "application/json" }), webhookRoutes);
+
 app.use(express.json());
 
 app.use("/auth", authRoutes);
@@ -423,6 +430,9 @@ app.get("/health", (_req, res) => {
 
 app.use("/units", unitRoutes);
 app.use("/leases", leaseRoutes);
+app.use("/leases/:leaseId/payments", leasePaymentsRouter);
+app.use("/payments", paymentRoutes);
+app.use("/maintenance-requests", maintenanceRoutes);
 
 startScheduler();
 
@@ -441,15 +451,19 @@ export default app;
 
 **/backend/src/middleware/requirePropertyAccess.ts** — live, tested (3.10.3). Checks `:propertyId`/`:id` route param against `Property.landlordId` (landlord) or an `ACTIVE` `PropertyManager` row (PM); 401/403/404 as appropriate.
 
-**/backend/src/services/propertyAccessService.ts** — live (4.2.1). `userHasPropertyAccess(user, propertyId)`: shared boolean access check, mirrors `requirePropertyAccess`'s logic for routes not shaped as `:propertyId` (units, leases). Flagged as a minor duplication worth consolidating later.
+**/backend/src/services/propertyAccessService.ts** — live (4.2.1). `userHasPropertyAccess(user, propertyId)`: shared boolean access check, mirrors `requirePropertyAccess`'s logic for routes not shaped as `:propertyId` (units, leases, payments, maintenance). Flagged as a minor duplication worth consolidating later.
 
 **/backend/src/services/leaseService.ts** — live (4.4.1). Pure `validateLeaseTerms()` (rentDueDay range, rentAmount positivity, late-fee-type/amount consistency, date ordering, grace period), `isUnitAvailableForNewLease()` (DB-backed one-active-lease check), `computeDueDateForMonth()` (clamps day to month length, used by rent-charge job). Not yet wired into the create/update/renew lease controllers (they still do inline checks) — flagged as a follow-up, not yet done.
 
 **/backend/src/services/leaseService.test.ts** — live (4.4.1). Vitest suite covering valid/invalid lease terms and `computeDueDateForMonth` edge cases (Feb clamping, leap years). All passing.
 
+**/backend/src/services/stripeService.ts** — live (4.7.2, extended 4.7.4). Exports the `stripe` client (`STRIPE_SECRET_KEY`), `createPaymentIntent({ amountDollars, currency, paymentId, leaseId })` (dollars→cents conversion, `automatic_payment_methods` enabled, `metadata` links back to internal `paymentId`/`leaseId`), and `createRefund(paymentIntentId)` (used by 4.7.4's refund endpoint).
+
 **/backend/src/jobs/generateRentCharges.ts** — live (4.5.1). For each `ACTIVE` lease, computes this month's due date via `computeDueDateForMonth`, creates a `PENDING` `RENT` `Payment` row if one doesn't already exist for that lease+dueDate (idempotent), skips leases outside their start/end window. Uses `method: "OTHER"` as a placeholder (flagged schema gap — `Payment.method` is non-nullable but no real method is known yet at auto-generation time). Runnable standalone via `npx tsx src/jobs/generateRentCharges.ts`.
 
-**/backend/src/jobs/scheduler.ts** — live (4.5.2). `startScheduler()` registers `generateRentCharges` on a node-cron schedule (`RENT_CHARGE_CRON` env var, default `"0 2 * * *"` — daily 02:00). Called once from `index.ts` on startup.
+**/backend/src/jobs/applyLateFees.ts** — live (4.6.1). Scans `PENDING` `RENT` payments on `ACTIVE` leases whose `dueDate + gracePeriodDays` has elapsed; skips leases with `lateFeeType: "NONE"`; computes a FLAT amount or PERCENT-of-rent fee and creates a `PENDING` `LATE_FEE` `Payment` row. Idempotency uses a `notes` marker (`"Late fee for payment {id}"`) rather than a real FK back to the source payment — flagged schema gap (no `relatedPaymentId` column exists yet). Runnable standalone via `npx tsx src/jobs/applyLateFees.ts`.
+
+**/backend/src/jobs/scheduler.ts** — live (4.5.2, extended 4.6.2). `startScheduler()` registers `generateRentCharges` (`RENT_CHARGE_CRON`, default `"0 2 * * *"`) and `applyLateFees` (`LATE_FEE_CRON`, default `"10 2 * * *"` — 10 minutes after rent charges, so any charge created that tick isn't immediately flagged overdue) on separate node-cron schedules. Called once from `index.ts` on startup.
 
 **/backend/src/lib/supabase.ts** — `supabaseAdmin` client, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `autoRefreshToken: false`, `persistSession: false`.
 
@@ -472,6 +486,18 @@ export default app;
 **/backend/src/controllers/leaseController.ts** — live, full lifecycle (4.3.1–4.3.5): `generateTenantInvite(email, fullName)` (plain async function, creates-or-reuses Supabase Auth + Prisma tenant user, invite email stubbed to console.log), `createLease` (checks unit access + no existing active lease + valid date range, flips unit to `OCCUPIED`), `userHasLeaseAccess` (internal helper: tenant sees own lease, landlord/PM checked via unit's property), `listLeases` (filterable by `propertyId`/`unitId`/`status`, role-scoped), `getLease`, `updateLease` (requires `auditNote` in body, landlord/PM only, logged via `console.log` pending a real audit_log table), `terminateLease` (active→TERMINATED, unit→VACANT), `renewLease` (transactional: old lease→EXPIRED, new lease created ACTIVE, pre-filled from prior with body overrides).
 
 **/backend/src/routes/leases.ts** — live, mounted at `/leases` in `index.ts`: GET /, GET /:id, POST /, PATCH /:id, POST /:id/terminate, POST /:id/renew, all behind `requireAuth` (+role checks inline in controllers for tenant-exclusion on write actions).
+
+**/backend/src/controllers/paymentController.ts** — live (4.7.1–4.7.4). Internal `userHasLeaseAccess` helper (same pattern as leaseController's). `createManualPayment` (Landlord/PM only, marks `COMPLETED` immediately, `recordedBy` set). `createStripePaymentIntent` (Tenant or Landlord/PM; reuses a supplied `PENDING` payment or creates one against the lease's `rentAmount`; stores the returned intent id back on the payment). `getPaymentsSummary` (aggregates `collected`/`overdue`/`expected` across the user's accessible leases, optional `propertyId`/`unitId` filters). `refundPayment` (Landlord/PM only; real Stripe refund via `createRefund` if the payment was Stripe-paid, otherwise a direct status flip to `REFUNDED` for cash/check, both append an audit note to `notes`).
+
+**/backend/src/routes/payments.ts** — live (4.7.1–4.7.4). Default export mounted at `/payments` in `index.ts`: GET /summary, POST /:id/refund. Named export `leasePaymentsRouter` (`mergeParams: true`) mounted at `/leases/:leaseId/payments`: POST /manual, POST /stripe-intent.
+
+**/backend/src/controllers/webhookController.ts** — live (4.8.1). `handleStripeWebhook` verifies the `Stripe-Signature` header against `STRIPE_WEBHOOK_SECRET` via `stripe.webhooks.constructEvent` (requires the raw request body, see index.ts wiring), then on `payment_intent.succeeded` sets the matching payment (by `stripePaymentIntentId`) to `COMPLETED` + `paidDate`, and on `payment_intent.payment_failed` sets it to `FAILED`. Other event types are logged and ignored (not an error). Processing errors return 500 (deliberately, not 200) so Stripe retries rather than silently swallowing bugs during dev.
+
+**/backend/src/routes/webhooks.ts** — live (4.8.1). Mounted at `/webhooks` in `index.ts`, **before** `express.json()` and using `express.raw({ type: "application/json" })` instead — required for Stripe signature verification, which needs the exact raw byte body. POST /stripe → `handleStripeWebhook`.
+
+**/backend/src/controllers/maintenanceController.ts** — live (4.9.1–4.9.3). Internal `userHasMaintenanceAccess` helper (tenant: own ticket only; landlord/PM: via unit's property). `createMaintenanceRequest` (tenant must have an `ACTIVE` lease on the unit; landlord/PM must supply `tenantId` and have property access). `listMaintenanceRequests` (role-scoped, filterable by `propertyId`/`unitId`/`status`). `updateMaintenanceStatus` (Landlord/PM only; auto-sets `resolvedAt` on `RESOLVED`/`CLOSED`, clears it if reopened). `assignMaintenanceRequest` (Landlord/PM only; sets `assignedTo`, bumps `OPEN`→`IN_PROGRESS`). `addMaintenancePhoto` / `addMaintenanceComment` (tenant or landlord/PM with access; photo upload/storage itself is out of scope here, `photoUrl` is expected pre-uploaded).
+
+**/backend/src/routes/maintenance.ts** — live (4.9.1–4.9.3), mounted at `/maintenance-requests` in `index.ts`: GET /, POST /, PATCH /:id/status, POST /:id/assign, POST /:id/photos, POST /:id/comments — all behind `requireAuth`. `GET /:id` (single-ticket detail) not yet built, flagged as a gap.
 
 **/backend/prisma/schema.prisma** — Full MVP+V2 schema, all 18 models, migrated live to Supabase. `datasource` block has no `url`/`directUrl` (lives in `prisma.config.ts` now).
 
@@ -503,7 +529,7 @@ export default app;
 
 **/shared/types/index.ts** — unchanged from Phase 1.
 
-**Environment variables, `backend/.env`:** `DATABASE_URL` (pooled, 6543), `DIRECT_URL` (direct, 5432), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL` (added 3.6.1, `http://localhost:5173`), `PORT`, `RENT_CHARGE_CRON` (added 4.5.2, default `"0 2 * * *"`).
+**Environment variables, `backend/.env`:** `DATABASE_URL` (pooled, 6543), `DIRECT_URL` (direct, 5432), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL` (added 3.6.1, `http://localhost:5173`), `PORT`, `RENT_CHARGE_CRON` (added 4.5.2, default `"0 2 * * *"`), `LATE_FEE_CRON` (added 4.6.2, default `"10 2 * * *"`), `STRIPE_SECRET_KEY` (added 4.7.2), `STRIPE_WEBHOOK_SECRET` (added 4.8.1).
 
 **Environment variables, `frontend/.env`:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL` (added 3.11.1, default `http://localhost:4000`).
 
@@ -517,29 +543,13 @@ export default app;
 - `newpm@keystead.test` / `realpassword123` — invited PM, accepted, ACTIVE on Maple Court
 - `oyedepoabdulqayyum@gmail.com` / `newpassword456` — real email, used for password-reset flow testing (password was changed from `password123` during 3.6.2 testing)
 
-**Verification status:** `npx tsc --noEmit` clean in both `/frontend` and `/backend`. All Phase 3 auth endpoints and Phase 4.1–4.5 property/unit/lease/rent-charge endpoints tested live via real HTTP calls (and, for `leaseService.ts`, Vitest unit tests), not just code review.
+**Verification status:** `npx tsc --noEmit` clean in both `/frontend` and `/backend`. All Phase 3 auth endpoints and Phase 4.1–4.9 property/unit/lease/rent-charge/payment/maintenance endpoints tested live via real HTTP calls (and, for `leaseService.ts`, Vitest unit tests), not just code review.
 
 ## 15. SESSION LOG
 
-- 2026-07-15: Planning complete.
-- 2026-07-15: Phase 0 complete.
-- 2026-07-16: GitHub push-protection incident resolved (Stripe key rotation + history reset).
-- 2026-07-16: Phase 1 subtasks 1.1.1–1.9.1 complete.
-- 2026-07-16: Tailwind v4 correction (CSS-first, no config file).
-- 2026-07-16: shadcn init fixed via `@/*` alias.
-- 2026-07-16 to 2026-07-25: tsconfig fragility resolved (dropped `baseUrl`/`references`/`ignoreDeprecations`).
-- 2026-07-25: 1.9.2 complete, Phase 1 fully done.
-- 2026-07-25: 1.10.1/1.10.2 complete — dark mode, Fast Refresh fix (split context/provider files).
-- 2026-07-25: 1.11.1/1.11.2/1.12.1 complete — folder scaffolding, CORS, PowerShell syntax note.
-- 2026-07-25: 1.13.1/1.14.1 complete.
-- 2026-07-25: 2.1.1–2.2.2 complete — discovered 4 major Prisma 7 architecture changes (generated client path, exports-map resolution, driver-adapter default, tsconfig re-fragility).
-- 2026-07-25: 2.3.1–2.9.1 complete — all models written, schema typo + missing back-relations found and fixed via full-file review.
-- 2026-07-26 (early AM): 2.10.1/2.11.1 complete — Prisma 7 config migration (`prisma.config.ts` datasource/seed config), `DIRECT_URL` added, generated-client import path bug found and fixed.
-- 2026-07-26: 2.12.1–2.13.1 complete — the most complex debugging arc so far: `auth.*` SQL incompatible with `migrate dev`'s shadow DB (pivoted to `prisma db execute`); `migrate reset` silently drops non-tracked SQL (RLS + UUID defaults now must be manually reapplied after any reset); missing Supabase role grants (`42501` errors) required explicit `GRANT`/`ALTER DEFAULT PRIVILEGES`; seed script had to create real Supabase Auth users (not just Prisma rows) for login/RLS to work; `gen_random_uuid()` needed as a real Postgres default since Prisma's `@default(uuid())` is ORM-side only; `email_confirm: false` on signup silently blocked login until understood. Full tenant + landlord RLS isolation verified with real cross-account tests, documented in `RLS_TEST_NOTES.md`.
-- 2026-07-26: 3.1.1–3.3.1 complete — Supabase clients (BE/FE), signup, login, all tested live.
-- 2026-07-26: 3.4.1–3.10.2 complete, in one extended batch:
-  - 3.4.1 logout, 3.5.1 `/auth/me` + `requireAuth` middleware (built together since `/me` was the first consumer).
-  - 3.6.1 forgot-password: hit and diagnosed a `.test` TLD rejection from Supabase's `/recover` endpoint specifically (not from Zod or general signup/login) — `.test` is a reserved non-routable TLD; real deliverable emails required for this one flow. Then hit Supabase's dev-tier email rate limit (`over_email_send_rate_limit`, 429) after repeated testing — confirmed as an expected dev-tier constraint, not a bug; real fix is Resend integration in Phase 10.
+- 2026-07-26: Environment setup, project scaffolding, Tailwind/shadcn/dark-mode infra, folder structure, CORS, Zod smoke test — all of Phase 0 and Phase 1 complete.
+- 2026-07-26: Full Prisma schema (18 models, MVP+V2) written and migrated live to Supabase; seed script created and run; RLS enabled and tested end-to-end on all tables with real cross-account API calls, including a confirmed-rejected forged-tenant-id INSERT — all of Phase 2 complete.
+- 2026-07-26: 3.1.1–3.9.1 complete — Supabase Auth clients (backend service-role, frontend anon) wired; signup/login/logout/me/forgot-password/reset-password/invite-manager/tenant-invite-stub/accept-invite/email-verification-status all built and tested live via Postman against real Supabase Auth + Prisma.
   - 3.6.2 reset-password: worked around the email rate limit by using a normal login-issued token directly (Supabase doesn't distinguish "reset tokens" from regular session tokens) — fully validated the endpoint's logic (old password rejected, new password works) without depending on flaky dev-tier email delivery.
   - 3.7.1 invite-manager, 3.7.2 tenant-invite stub (compiles, not yet wired to a route — deferred to Phase 4 lease creation), 3.8.1 accept-invite (tested via the PM invited in 3.7.1, confirmed `PropertyManager.status` flips PENDING→ACTIVE).
   - 3.9.1 email verification status endpoint — and, critically, flipped `/auth/signup`'s `email_confirm` from `true` back to `false`, restoring the real verification gate (it had been set to `true` earlier purely to unblock RLS testing, which was explicitly flagged as a placeholder at the time). Confirmed the gate now correctly blocks login for unconfirmed accounts.
@@ -552,6 +562,10 @@ export default app;
 - 2026-07-26: 4.3.2–4.3.4 complete — `GET /leases` (list, filterable, role-scoped) and `GET /leases/:id` (detail), `PATCH /leases/:id` (requires `auditNote`, logged pending a real audit_log table — flagged as a schema gap rather than silently inventing a table), `POST /leases/:id/terminate` (frees unit to VACANT). Hit a real deployment issue immediately after: `git push` failed with "no upstream branch" on this repo's first push of the session — resolved via `git push --set-upstream origin main`.
 - 2026-07-26: 4.3.5/4.4.1 complete — `POST /leases/:id/renew` built (transactional: old lease → EXPIRED, new lease created ACTIVE, pre-filled from prior with overrides); `leaseService.ts` extracted as a pure validation module (`validateLeaseTerms`, `isUnitAvailableForNewLease`, `computeDueDateForMonth`) with a new Vitest suite — Vitest itself had to be added to the project (not previously configured). Not yet wired into the existing lease controllers, flagged as a follow-up.
 - 2026-07-26: 4.5.1/4.5.2 complete — `generateRentCharges` job built (idempotent, skips leases outside their date window) and scheduled via `node-cron` (`scheduler.ts`, `RENT_CHARGE_CRON` env var, wired into `index.ts` startup). Flagged a real schema gap: `Payment.method` is non-nullable but no real method exists yet at auto-generation time — worked around with `method: "OTHER"` as a placeholder, not silently resolved.
+- 2026-07-26: 4.6.1/4.6.2 complete — `applyLateFees` job built (scans overdue `PENDING` `RENT` payments past grace period, creates `LATE_FEE` payments for FLAT/PERCENT lease configs, idempotent via a `notes` marker since no `relatedPaymentId` FK exists yet — flagged as a schema gap, same pattern as `Payment.method`); wired into `scheduler.ts` on its own cron schedule (`LATE_FEE_CRON`, 10 minutes after rent charges to avoid same-tick false positives).
+- 2026-07-26: 4.7.1–4.7.3 complete — manual payment recording (`POST /leases/:leaseId/payments/manual`, Landlord/PM only, marks `COMPLETED` immediately), Stripe Payment Intent creation (`POST /leases/:leaseId/payments/stripe-intent`, `stripeService.ts` created, `stripe` npm package added), and payment summary aggregation (`GET /payments/summary`, role-scoped collected/overdue/expected) all built. Reused the `userHasLeaseAccess` access pattern from `leaseController.ts` rather than duplicating logic from scratch.
+- 2026-07-26: 4.7.4/4.8.1 complete — refund endpoint (`POST /payments/:id/refund`, real Stripe refund for Stripe-paid payments via a new `createRefund` helper, direct status flip for cash/check) and the Stripe webhook handler (`POST /webhooks/stripe`, signature-verified via `stripe.webhooks.constructEvent`, reconciles `COMPLETED`/`FAILED` status on `payment_intent.succeeded`/`payment_intent.payment_failed`) both built. Had to restructure `index.ts` middleware order — the webhook route needs `express.raw()` mounted before the global `express.json()`, flagged explicitly rather than silently reordered.
+- 2026-07-26: 4.9.1–4.9.3 complete — full maintenance ticket backend built: create (tenant on own active lease's unit, or landlord/PM on tenant's behalf), list (role-scoped, filterable), status update (auto `resolvedAt` handling), assign, photos, comments. New `userHasMaintenanceAccess` helper mirrors the lease/payment access-check pattern. Noted `GET /maintenance-requests/:id` (single-ticket detail) was not explicitly in this batch's scope and is not yet built — flagged as a gap for a future subtask or Phase 4.9 cleanup pass.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
@@ -584,7 +598,11 @@ export default app;
 - **1.9.2 verification gap:** resolved, 2.10.1 is the real connectivity proof.
 - **Project dump upload:** an earlier "project dump" file arrived empty on Claude's end — re-upload if it had data not otherwise captured in this session log. (Resolved 2026-07-26: a full, populated `PROJECT_DUMP.txt` was successfully uploaded and used to verify exact Prisma field names/enum casing for 4.1–4.5 work.)
 - **First `git push` of the session had no upstream branch set** — `git push --set-upstream origin main` required once; plain `git push` works thereafter. Worth checking early in any brand-new clone/session.
-- **`Payment.method` is non-nullable but rent charges are auto-generated before any payment method is known** (4.5.1) — currently worked around with `method: "OTHER"` as a placeholder, overwritten once a real payment is recorded. Consider making `method` nullable in a future migration for a cleaner model; not yet decided.
+- **`Payment.method` is non-nullable but rent charges and late fees are auto-generated before any payment method is known** (4.5.1, 4.6.1) — currently worked around with `method: "OTHER"` as a placeholder, overwritten once a real payment is recorded. Consider making `method` nullable in a future migration for a cleaner model; not yet decided.
 - **`leaseService.ts`'s pure validation functions are not yet wired into `createLease`/`updateLease`/`renewLease`** — those controllers still do their own inline checks (which are correct and tested), but now duplicate logic that also lives in `leaseService.ts`. Consolidating is a candidate for the Phase 14 performance/cleanup pass, or sooner if it starts causing drift.
+- **`applyLateFees`'s idempotency relies on a `notes` string marker**, not a real foreign key, because `Payment` has no `relatedPaymentId`/`sourcePaymentId` column linking a `LATE_FEE` row back to the `RENT` row it was charged against. Works correctly today but is fragile if `notes` is ever edited or repurposed — same category of schema gap as `Payment.method`, flagged rather than silently patched around further.
 - **`Login.tsx`'s post-login redirect runs in the render body, not a `useEffect`** — works, but is a known rough edge flagged for cleanup during the real Phase 7 design pass on that screen.
 - **Minimal React Router wiring (`BrowserRouter`, `/login`/`/dashboard`/`/portal`/`/` routes) was added ahead of schedule** during 3.12.1/3.13.1, since `ProtectedRoute` and the login redirect had no router to function with. The full route tree per Section 5's `routes/` folder plan (`publicRoutes`, `landlordRoutes`, `tenantRoutes`) is still Phase 5 work.
+- **Stripe webhook route ordering is load-bearing:** `/webhooks` must be mounted with `express.raw()` **before** the global `app.use(express.json())` call in `index.ts`, or `stripe.webhooks.constructEvent`'s signature check will fail against an already-parsed (and re-serialized) body. Don't reorder `index.ts` without preserving this.
+- **`GET /maintenance-requests/:id` (single-ticket detail endpoint) was not built during 4.9.1–4.9.3`** — the checklist's Section 7 API list included it, but the granular subtask list (4.9.1–4.9.3) never explicitly called it out. Flagged as a gap; add as a follow-up subtask before Phase 7 needs it for the maintenance detail screen.
+- **Stripe test-mode only so far:** `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` in `backend/.env` are Stripe test keys; switching to live keys is explicitly Phase 16 (16.7.1), not before.

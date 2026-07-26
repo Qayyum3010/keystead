@@ -8,6 +8,9 @@ import leaseRoutes from "./routes/leases";
 import paymentRoutes, { leasePaymentsRouter } from "./routes/payments";
 import webhookRoutes from "./routes/webhooks";
 import maintenanceRoutes from "./routes/maintenance";
+import notificationRoutes from "./routes/notifications";
+import dashboardRoutes from "./routes/dashboard";
+import tenantRoutes from "./routes/tenants";
 import { startScheduler } from "./jobs/scheduler";
 
 const app = express();
@@ -42,6 +45,9 @@ app.use("/leases", leaseRoutes);
 app.use("/leases/:leaseId/payments", leasePaymentsRouter);
 app.use("/payments", paymentRoutes);
 app.use("/maintenance-requests", maintenanceRoutes);
+app.use("/notifications", notificationRoutes);
+app.use("/dashboard", dashboardRoutes);
+app.use("/tenants", tenantRoutes);
 
 startScheduler();
 
