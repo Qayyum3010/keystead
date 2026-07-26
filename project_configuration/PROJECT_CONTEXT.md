@@ -344,25 +344,25 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 4.11.2, 4.12.1, 4.13.1, 4.14.1, 4.15.1, 4.16.1, 4.16.2, 4.17.1, 4.17.2, 4.18.1, 4.19.1,
 4.20.1, 4.20.2, 4.20.3, 4.20.4, 4.20.5, 5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.2.1, 5.3.1, 5.3.2,
 5.3.3, 5.4.1, 5.4.2, 5.4.3, 5.5.1, 5.5.2, 5.5.3, 5.5.4, 5.5.5, 5.6.1, 5.6.2, 5.7.1, 5.7.2,
-5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1
+5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1, 6.3.1, 6.4.1, 6.5.1, 7.1.1, 7.1.2, 7.2.1, 7.2.2,
+7.3.1, 7.3.2, 7.3.3, 7.4.1, 7.4.2, 7.4.3, 7.5.1, 7.5.2, 7.5.3, 7.6.1, 7.6.2, 7.6.3, 7.7.1
 
 Current subtask:
-ID: 6.3.1
-Title: Build PageTransition wrapper
-Goal: Wrap route outlet with subtle fade transition on route change — Files:
-/frontend/src/components/layout/PageTransition.tsx — Done when: navigating
-between two placeholder routes shows smooth fade
-Files involved: /frontend/src/components/layout/PageTransition.tsx
-Dependency: 6.1.1 (done), 5.1.1 (done)
+ID: 7.7.2
+Title: Wire Verify Email to backend
+Goal: Wire resend button to resend endpoint, poll or handle verification
+completion redirect — Files: /frontend/src/pages/VerifyEmail.tsx — Done when:
+resend triggers real email; completing verification redirects to dashboard
+Files involved: /frontend/src/pages/VerifyEmail.tsx
+Dependency: 7.7.1, 3.9.1
 
 Next subtask:
-ID: 6.4.1
-Title: Build micro-interaction utility classes
-Goal: Add button press scale (active:scale-95) and card hover lift utility to
-Tailwind/Button/Card components
-Files involved: /frontend/src/components/ui/Button.tsx,
-/frontend/src/components/ui/Card.tsx
-Dependency: 5.5.1, 5.5.5
+ID: 7.7.3
+Title: Make Verify Email responsive
+Goal: Verify at tablet/mobile — Files: /frontend/src/pages/VerifyEmail.tsx —
+Done when: verified at 768px and 375px
+Files involved: /frontend/src/pages/VerifyEmail.tsx
+Dependency: 7.7.2
 
 ## 14. ACTIVE CODEBASE
 
@@ -1983,7 +1983,1102 @@ fixes this session (Button.tsx specifically — see Known Issues) but have not
 yet had a full browser check of every route/component by the user. Run the
 test checklist for each subtask before the next `git push`.
 
+### 7.4.1–7.7.1 batch — authoritative current file contents
+
+The Section 14 snapshots above for `publicRoutes.tsx`, `Login.tsx`, and
+`Signup.tsx` are stale (pre-7.x). These entries below are the current,
+correct, tested content — treat these as overriding anything with the same
+filename listed earlier in Section 14. Also includes fixes for the two build
+errors hit this session (Signup.tsx's Zod v4 `.literal()` overload mismatch,
+ResetPassword.tsx's `useMemo` inline-function ESLint rule).
+
+`/frontend/src/lib/api/auth.ts` (adds forgotPassword/resetPassword to the
+existing signup export):
+
+```tsx
+import { apiClient, ApiError } from "@/lib/apiClient";
+
+export interface SignupPayload {
+  email: string;
+  password: string;
+  fullName: string;
+}
+
+export interface SignupResponse {
+  id: string;
+  email: string;
+  fullName: string;
+  role: string;
+}
+
+export function signup(payload: SignupPayload) {
+  return apiClient.post<SignupResponse>("/auth/signup", payload);
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export function forgotPassword(payload: ForgotPasswordPayload) {
+  return apiClient.post<{ message: string }>("/auth/forgot-password", payload);
+}
+
+export interface ResetPasswordPayload {
+  accessToken: string;
+  newPassword: string;
+}
+
+export function resetPassword(payload: ResetPasswordPayload) {
+  return apiClient.post<{ message: string }>("/auth/reset-password", payload);
+}
+
+export { ApiError };
+```
+
+`/frontend/src/pages/Signup.tsx` (FIXED — `z.literal(true, { errorMap })` is
+Zod v3 syntax; this project's installed Zod is v4, whose `.literal()` overload
+only accepts `{ error, message }`, not `errorMap`):
+
+```tsx
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { KeyRound, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { z } from "zod";
+import { signup, ApiError } from "@/lib/api/auth";
+
+const signupSchema = z
+  .object({
+    fullName: z.string().min(1, "Full name is required"),
+    email: z.string().email("Enter a valid email"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string(),
+    terms: z.literal(true, { message: "You must agree to the terms" }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
+
+type FieldErrors = Partial<
+  Record<
+    "fullName" | "email" | "password" | "confirmPassword" | "terms",
+    string
+  >
+>;
+
+function passwordStrength(pw: string): {
+  filled: number;
+  label: string;
+  color: string;
+} {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    { filled: 0, label: "", color: "" },
+    { filled: 1, label: "Weak", color: "text-error" },
+    { filled: 2, label: "Medium strength", color: "text-warning-amber" },
+    { filled: 3, label: "Strong", color: "text-success" },
+    { filled: 4, label: "Very strong", color: "text-success" },
+  ];
+  return levels[score];
+}
+
+export default function Signup() {
+  const navigate = useNavigate();
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [terms, setTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const strength = passwordStrength(password);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+
+    const result = signupSchema.safeParse({
+      fullName,
+      email,
+      password,
+      confirmPassword,
+      terms,
+    });
+
+    if (!result.success) {
+      const errors: FieldErrors = {};
+      for (const issue of result.error.issues) {
+        const key = issue.path[0] as keyof FieldErrors;
+        if (!errors[key]) errors[key] = issue.message;
+      }
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
+    setSubmitting(true);
+    try {
+      await signup({ email, password, fullName });
+      navigate("/verify-email", { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (
+          err.status === 400 &&
+          /already|exists|registered/i.test(err.message)
+        ) {
+          setFieldErrors((prev) => ({
+            ...prev,
+            email: "An account with this email already exists",
+          }));
+        } else {
+          setFormError(err.message);
+        }
+      } else {
+        setFormError("Signup failed, please try again");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen w-full">
+      <div className="hidden lg:flex lg:w-[45%] bg-primary relative items-center justify-center overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary-container opacity-20 blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary-container opacity-10 blur-[100px]" />
+        <div className="relative z-10 w-full max-w-lg px-12 text-center flex flex-col items-center">
+          <div className="mb-12 w-24 h-24 rounded-2xl bg-on-primary/10 flex items-center justify-center">
+            <KeyRound className="text-on-primary" size={48} />
+          </div>
+          <h1 className="text-headline-md text-on-primary mb-4">
+            Manage your properties with confidence
+          </h1>
+          <p className="text-body-md text-on-primary-container leading-relaxed">
+            Join landlords who've simplified rent collection and maintenance
+            tracking.
+          </p>
+        </div>
+      </div>
+
+      <div className="w-full lg:w-[55%] bg-surface-container-lowest flex flex-col items-center justify-center px-4 md:px-6 py-12 overflow-y-auto">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-6">
+              <KeyRound className="text-primary" size={28} />
+              <span className="text-headline-sm font-bold text-primary tracking-tight">
+                Keystead
+              </span>
+            </div>
+            <h2 className="text-[28px] font-bold text-primary leading-tight mb-1">
+              Create your account
+            </h2>
+            <p className="text-body-sm text-surface-on-surface-variant">
+              Start managing your properties in minutes.
+            </p>
+          </div>
+
+          {formError && (
+            <p
+              className="mb-4 text-body-sm text-error flex items-center gap-1"
+              role="alert"
+            >
+              <AlertCircle size={16} /> {formError}
+            </p>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="fullName"
+                className="text-[13px] font-medium text-on-surface"
+              >
+                Full Name
+              </label>
+              <input
+                id="fullName"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Jane Whitfield"
+                className="w-full h-11 px-4 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all text-[15px] placeholder:text-outline"
+              />
+              {fieldErrors.fullName && (
+                <p className="text-[12px] text-error mt-1">
+                  {fieldErrors.fullName}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="email"
+                className="text-[13px] font-medium text-on-surface"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="jane@example.com"
+                className={`w-full h-11 px-4 rounded-lg border outline-none transition-all text-[15px] placeholder:text-outline ${
+                  fieldErrors.email
+                    ? "border-error focus:ring-2 focus:ring-error/20 bg-error-container/10"
+                    : "border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20"
+                }`}
+              />
+              {fieldErrors.email && (
+                <p className="text-[12px] text-error mt-1 flex items-center gap-1">
+                  <AlertCircle size={14} /> {fieldErrors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="password"
+                className="text-[13px] font-medium text-on-surface"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-11 px-4 pr-11 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all text-[15px] placeholder:text-outline"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-surface-on-surface-variant hover:text-primary transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              {password && (
+                <div className="pt-2">
+                  <div className="flex gap-1 mb-1">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div
+                        key={i}
+                        className={`h-1 flex-1 rounded-full ${
+                          i < strength.filled
+                            ? "bg-current"
+                            : "bg-surface-container"
+                        } ${strength.color}`}
+                      />
+                    ))}
+                  </div>
+                  <span className={`text-[12px] font-medium ${strength.color}`}>
+                    {strength.label}
+                  </span>
+                </div>
+              )}
+              {fieldErrors.password && (
+                <p className="text-[12px] text-error mt-1">
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="confirmPassword"
+                className="text-[13px] font-medium text-on-surface"
+              >
+                Confirm Password
+              </label>
+              <input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full h-11 px-4 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all text-[15px] placeholder:text-outline"
+              />
+              {fieldErrors.confirmPassword && (
+                <p className="text-[12px] text-error mt-1">
+                  {fieldErrors.confirmPassword}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-start gap-2 pt-1">
+              <input
+                id="terms"
+                type="checkbox"
+                checked={terms}
+                onChange={(e) => setTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
+              />
+              <label
+                htmlFor="terms"
+                className="text-[13px] text-surface-on-surface-variant leading-tight"
+              >
+                I agree to the{" "}
+                <a className="text-primary underline" href="#">
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a className="text-primary underline" href="#">
+                  Privacy Policy
+                </a>
+              </label>
+            </div>
+            {fieldErrors.terms && (
+              <p className="text-[12px] text-error -mt-4">
+                {fieldErrors.terms}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-11 bg-primary text-on-primary font-semibold rounded-lg hover:bg-primary-container active:scale-[0.98] transition-all text-[15px] shadow-sm disabled:opacity-60"
+            >
+              {submitting ? "Creating account..." : "Create Account"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-body-sm text-surface-on-surface-variant">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="text-primary font-semibold hover:underline"
+            >
+              Log in
+            </Link>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
+```
+
+`/frontend/src/pages/Login.tsx`:
+
+```tsx
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { KeyRound, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+
+export default function Login() {
+  const { login, user } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    navigate(user.role === "tenant" ? "/portal" : "/dashboard", {
+      replace: true,
+    });
+  }, [user, navigate]);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(email, password);
+    } catch {
+      setError("Incorrect email or password. Please try again.");
+      setSubmitting(false);
+      return;
+    }
+    setSubmitting(false);
+  }
+
+  return (
+    <main className="flex min-h-screen w-full">
+      <div className="hidden lg:flex lg:w-[45%] bg-primary-container relative items-center justify-center overflow-hidden p-12 text-center">
+        <div className="absolute inset-0 opacity-10">
+          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern
+                id="grid"
+                width="40"
+                height="40"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 40 0 L 0 0 0 40"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="0.5"
+                />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
+        </div>
+        <div className="relative z-10 flex flex-col items-center max-w-md">
+          <div className="mb-12 w-24 h-24 rounded-2xl bg-on-primary/10 flex items-center justify-center">
+            <KeyRound className="text-white" size={48} />
+          </div>
+          <h1 className="text-headline-md text-white mb-4">Welcome back</h1>
+          <p className="text-body-md text-on-primary-container/90 leading-relaxed">
+            Log in to manage your properties or pay your rent. Access all your
+            real estate tools in one secure dashboard.
+          </p>
+        </div>
+        <div className="absolute bottom-6 text-on-primary-container/50 text-label-sm">
+          Keystead Property Management © 2026
+        </div>
+      </div>
+
+      <div className="w-full lg:w-[55%] bg-surface-container-lowest flex flex-col items-center justify-center px-4 md:px-6 py-12">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8 flex items-center gap-2">
+            <KeyRound className="text-primary" size={28} />
+            <span className="text-headline-sm font-bold text-primary tracking-tight">
+              Keystead
+            </span>
+          </div>
+
+          <div className="mb-6">
+            <h2 className="text-headline-md text-primary mb-1">
+              Log in to Keystead
+            </h2>
+            <p className="text-body-sm text-surface-on-surface-variant">
+              Enter your details to access your account
+            </p>
+          </div>
+
+          {error && (
+            <div className="flex items-start gap-2 bg-error-container/40 border-l-[3px] border-error p-4 rounded-lg mb-6">
+              <AlertCircle className="text-error shrink-0" size={20} />
+              <span className="text-body-sm text-error font-medium">
+                {error}
+              </span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="email"
+                className="text-[13px] font-medium text-on-surface"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full h-12 px-4 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all text-[15px]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center">
+                <label
+                  htmlFor="password"
+                  className="text-[13px] font-medium text-on-surface"
+                >
+                  Password
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-[13px] font-medium text-primary underline hover:text-primary-container transition-colors"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full h-12 px-4 pr-11 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all text-[15px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-surface-on-surface-variant hover:text-primary transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                id="remember"
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
+              />
+              <label
+                htmlFor="remember"
+                className="text-[13px] text-surface-on-surface-variant"
+              >
+                Remember me for 30 days
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-12 bg-primary text-on-primary font-bold rounded-lg hover:bg-primary-container active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+            >
+              {submitting ? "Logging in..." : "Log In"}
+            </button>
+          </form>
+
+          <p className="mt-8 pt-6 border-t border-outline-variant text-center text-body-sm text-surface-on-surface-variant">
+            Don't have an account?{" "}
+            <Link
+              to="/signup"
+              className="text-primary font-bold underline hover:text-primary-container"
+            >
+              Sign up
+            </Link>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
+```
+
+`/frontend/src/pages/ForgotPassword.tsx`:
+
+```tsx
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { forgotPassword } from "@/lib/api/auth";
+
+export default function ForgotPassword() {
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await forgotPassword({ email });
+    } catch {
+      // Backend intentionally returns 200 regardless (no email enumeration),
+      // so any network-level failure still shows the same confirmation state.
+    }
+    setSubmitting(false);
+    setSubmitted(true);
+  }
+
+  return (
+    <main className="min-h-screen w-full flex flex-col md:flex-row bg-surface">
+      <section className="hidden md:flex md:w-[45%] bg-primary-container relative items-center justify-center p-12 text-center overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-secondary-container opacity-10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-primary opacity-10 rounded-full blur-[120px]" />
+        <div className="relative z-10 flex flex-col items-center max-w-sm">
+          <div className="mb-8 w-24 h-24 rounded-2xl bg-on-primary/10 flex items-center justify-center">
+            <KeyRound className="text-white" size={48} />
+          </div>
+          <h2 className="text-headline-md text-white mb-2">
+            Forgot your password?
+          </h2>
+          <p className="text-body-md text-on-primary-container/90">
+            No worries, we'll help you reset it
+          </p>
+        </div>
+      </section>
+
+      <section className="w-full md:w-[55%] bg-surface-container-lowest flex items-center justify-center px-4 md:px-6 py-12">
+        <div className="w-full max-w-[440px] flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
+            <Link
+              to="/login"
+              className="group inline-flex items-center gap-1 text-surface-on-surface-variant text-label-md hover:text-primary transition-colors w-fit"
+            >
+              <ArrowLeft
+                size={20}
+                className="group-hover:-translate-x-1 transition-transform"
+              />
+              Back to login
+            </Link>
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
+                <KeyRound className="text-white" size={20} />
+              </div>
+              <span className="text-headline-sm text-primary tracking-tight">
+                Keystead
+              </span>
+            </div>
+          </div>
+
+          {!submitted ? (
+            <div className="flex flex-col gap-8">
+              <div>
+                <h1 className="text-headline-md text-primary mb-2">
+                  Reset your password
+                </h1>
+                <p className="text-body-sm text-surface-on-surface-variant max-w-[340px]">
+                  Enter the email associated with your account and we'll send
+                  you a link to reset your password
+                </p>
+              </div>
+              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="email"
+                    className="text-label-md text-on-surface"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="h-12 px-4 border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all text-[15px]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-12 w-full bg-primary text-on-primary font-semibold rounded-lg shadow-sm hover:bg-primary-container active:scale-[0.98] transition-all disabled:opacity-60"
+                >
+                  {submitting ? "Sending..." : "Send Reset Link"}
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center text-center gap-8">
+              <div className="w-14 h-14 bg-tertiary-fixed rounded-full flex items-center justify-center">
+                <CheckCircle2
+                  className="text-on-tertiary-fixed-variant"
+                  size={32}
+                />
+              </div>
+              <div>
+                <h2 className="text-headline-sm text-primary mb-2">
+                  Check your email
+                </h2>
+                <p className="text-body-sm text-surface-on-surface-variant max-w-[320px] mx-auto">
+                  If an account exists for{" "}
+                  <span className="font-semibold">{email}</span>, we've sent a
+                  password reset link. It may take a few minutes to arrive.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-center pt-2">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1 text-primary text-label-md hover:underline"
+            >
+              <ArrowLeft size={18} />
+              Back to log in
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+```
+
+`/frontend/src/pages/ResetPassword.tsx` (FIXED — `useMemo(readAccessToken, [])`
+passed a named function reference, which this project's ESLint
+`react-hooks` rule rejects; wrapped in an inline arrow instead):
+
+```tsx
+import { useMemo, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { KeyRound, Eye, EyeOff, AlertCircle, ArrowLeft } from "lucide-react";
+import { resetPassword } from "@/lib/api/auth";
+import { ApiError } from "@/lib/apiClient";
+
+function passwordStrength(pw: string): {
+  filled: number;
+  label: string;
+  color: string;
+} {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    { filled: 0, label: "", color: "" },
+    { filled: 1, label: "Weak", color: "text-error" },
+    { filled: 2, label: "Medium strength", color: "text-warning-amber" },
+    { filled: 3, label: "Strong", color: "text-success" },
+    { filled: 4, label: "Very strong", color: "text-success" },
+  ];
+  return levels[score];
+}
+
+function readAccessToken(): string | null {
+  const hash = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const hashParams = new URLSearchParams(hash);
+  const fromHash = hashParams.get("access_token");
+  if (fromHash) return fromHash;
+  const queryParams = new URLSearchParams(window.location.search);
+  return queryParams.get("access_token");
+}
+
+export default function ResetPassword() {
+  const navigate = useNavigate();
+  const accessToken = useMemo(() => readAccessToken(), []);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const strength = passwordStrength(newPassword);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!accessToken) return;
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Passwords don't match");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await resetPassword({ accessToken, newPassword });
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Failed to reset password",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen w-full overflow-hidden bg-surface">
+      <section className="hidden md:flex md:w-[45%] bg-primary-container relative flex-col items-center justify-center p-12 text-center overflow-hidden">
+        <div className="relative z-10 flex flex-col items-center max-w-md">
+          <div className="mb-8 w-24 h-24 rounded-2xl bg-on-primary/10 flex items-center justify-center">
+            <KeyRound className="text-white" size={48} />
+          </div>
+          <h1 className="text-headline-md text-white mb-2">Almost there</h1>
+          <p className="text-body-md text-on-primary-container/80">
+            Choose a new password for your account
+          </p>
+        </div>
+        <div className="absolute bottom-8 text-on-primary-container/40 text-label-sm uppercase tracking-widest">
+          Professional Property Management
+        </div>
+      </section>
+
+      <section className="w-full md:w-[55%] bg-surface flex items-center justify-center p-4 md:p-6">
+        <div className="w-full max-w-[400px] flex flex-col gap-8">
+          <div className="flex flex-col items-start gap-4">
+            <div className="flex items-center gap-2">
+              <div className="bg-primary p-1.5 rounded-lg">
+                <KeyRound className="text-white" size={24} />
+              </div>
+              <span className="text-headline-md text-primary tracking-tight">
+                Keystead
+              </span>
+            </div>
+            {accessToken && (
+              <div>
+                <h2 className="text-headline-md text-primary-container">
+                  Set a new password
+                </h2>
+                <p className="text-body-sm text-outline mt-1">
+                  Your new password must be at least 8 characters
+                </p>
+              </div>
+            )}
+          </div>
+
+          {!accessToken ? (
+            <div className="bg-error-container/40 border border-error rounded-lg p-4 flex items-start gap-2">
+              <AlertCircle className="text-error shrink-0" size={20} />
+              <div className="text-body-sm text-error">
+                This link has expired or is invalid.
+                <Link
+                  to="/forgot-password"
+                  className="block md:inline-block font-semibold underline ml-0 md:ml-1"
+                >
+                  Request new link
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div className="bg-error-container/40 border border-error rounded-lg p-3 flex items-center gap-2">
+                  <AlertCircle className="text-error shrink-0" size={18} />
+                  <span className="text-body-sm text-error">{error}</span>
+                </div>
+              )}
+              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="new_password"
+                    className="text-[13px] font-medium text-on-surface"
+                  >
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="new_password"
+                      type={showPassword ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Enter new password"
+                      className="w-full h-11 px-4 pr-11 border border-outline-variant rounded-lg bg-surface-container-lowest focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-all outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((s) => !s)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                  {newPassword && (
+                    <div className="flex flex-col gap-1 mt-1">
+                      <div className="flex gap-1">
+                        {[0, 1, 2, 3].map((i) => (
+                          <div
+                            key={i}
+                            className={`h-1 flex-1 rounded-full ${
+                              i < strength.filled
+                                ? "bg-current"
+                                : "bg-surface-container"
+                            } ${strength.color}`}
+                          />
+                        ))}
+                      </div>
+                      <span className={`text-label-sm ${strength.color}`}>
+                        {strength.label}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="confirm_password"
+                    className="text-[13px] font-medium text-on-surface"
+                  >
+                    Confirm New Password
+                  </label>
+                  <input
+                    id="confirm_password"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full h-11 px-4 border border-outline-variant rounded-lg bg-surface-container-lowest focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-all outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full h-12 bg-primary-container text-white font-bold rounded-lg hover:bg-primary transition-all shadow-sm active:scale-[0.98] mt-2 disabled:opacity-60"
+                >
+                  {submitting ? "Resetting..." : "Reset Password"}
+                </button>
+              </form>
+            </>
+          )}
+
+          <div className="text-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center justify-center gap-1 text-secondary text-label-md hover:text-primary transition-colors"
+            >
+              <ArrowLeft size={18} />
+              Back to login
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+```
+
+`/frontend/src/pages/VerifyEmail.tsx`:
+
+```tsx
+import { useEffect, useState } from "react";
+import { Mail } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
+
+const COOLDOWN_SECONDS = 47;
+
+export default function VerifyEmail() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [secondsLeft, setSecondsLeft] = useState(COOLDOWN_SECONDS);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [secondsLeft]);
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
+
+  const canResend = secondsLeft <= 0;
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = secondsLeft % 60;
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-surface-container-lowest relative overflow-hidden">
+      <header className="fixed top-0 left-0 right-0 h-20 px-6 flex items-center justify-center pointer-events-none">
+        <span className="text-headline-md text-primary font-bold opacity-20">
+          Keystead
+        </span>
+      </header>
+
+      <main className="w-full max-w-[440px] bg-surface-container-lowest shadow-[0_10px_25px_rgba(0,0,0,0.08)] rounded-xl p-8 md:p-12 flex flex-col items-center text-center">
+        <div className="w-[72px] h-[72px] bg-brand-navy-light rounded-full flex items-center justify-center mb-6">
+          <Mail className="text-primary" size={32} />
+        </div>
+
+        <h1 className="text-headline-md text-primary mb-2">
+          Verify your email
+        </h1>
+        <p className="text-body-sm text-surface-on-surface-variant mb-8">
+          We've sent a verification link to{" "}
+          <span className="font-semibold text-on-surface">
+            {user?.email ?? "your email"}
+          </span>
+          . Click the link in that email to activate your account.
+        </p>
+
+        <div className="w-full space-y-6">
+          <button
+            disabled={!canResend}
+            className={`w-full h-11 rounded-lg text-label-md font-semibold transition-all duration-300 ${
+              canResend
+                ? "bg-primary text-on-primary hover:bg-primary-container active:scale-[0.98] cursor-pointer"
+                : "bg-surface-container text-surface-on-surface-variant cursor-not-allowed"
+            }`}
+          >
+            {canResend
+              ? "Resend Email"
+              : `Resend Email (${minutes}:${seconds < 10 ? "0" : ""}${seconds})`}
+          </button>
+
+          <div className="pt-1">
+            <button
+              onClick={handleLogout}
+              className="text-[13px] text-surface-on-surface-variant hover:text-primary transition-colors"
+            >
+              Log Out
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-10%] left-[-5%] w-[400px] h-[400px] bg-secondary-fixed/20 blur-[100px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-primary-fixed/30 blur-[120px] rounded-full" />
+      </div>
+    </div>
+  );
+}
+```
+
+`/frontend/src/routes/publicRoutes.tsx`:
+
+```tsx
+import { Route } from "react-router-dom";
+import Login from "@/pages/Login";
+import Landing from "@/pages/Landing";
+import Signup from "@/pages/Signup";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
+import VerifyEmail from "@/pages/VerifyEmail";
+
+function Placeholder({ label }: { label: string }) {
+  return (
+    <div className="min-h-screen bg-surface text-on-surface dark:bg-brand-navy dark:text-white flex items-center justify-center">
+      <p>{label}</p>
+    </div>
+  );
+}
+
+export function PublicRoutes() {
+  return (
+    <>
+      <Route path="/" element={<Landing />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route
+        path="/accept-invite"
+        element={<Placeholder label="Accept Invite" />}
+      />
+      <Route path="/listings/:id" element={<Placeholder label="Listing" />} />
+      <Route path="/apply/:token" element={<Placeholder label="Apply" />} />
+      <Route path="*" element={<Placeholder label="404 — Not Found" />} />
+    </>
+  );
+}
+```
+
 ## 15. SESSION LOG
+
+- 2026-07-26: Built Log In (redesigned to match Stitch, fixed render-body
+  redirect bug), Forgot Password, Reset Password (parses Supabase recovery
+  token from URL hash), and Verify Email layout (7.4.1-7.7.1). Added
+  forgotPassword/resetPassword to lib/api/auth.ts. Wired all three into
+  publicRoutes.tsx. Fixed two build errors surfaced during testing: Zod v4's
+  .literal() overload rejecting the old errorMap param in Signup.tsx
+  (swapped to message), and an ESLint react-hooks violation in
+  ResetPassword.tsx from passing a named function reference into useMemo
+  instead of an inline arrow.
 
 [...prior entries unchanged...]
 
@@ -2065,6 +3160,9 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- Zod v4's .literal() signature differs from v3: z.literal(true, { errorMap: () => ({ message }) }) throws a type error on this project's installed Zod version -- the correct v4 form is z.literal(true, { message: "..." }) (or { error: "..." }). Fixed in Signup.tsx (7.3.1) this session; worth grepping for any other errorMap usage if more Zod schemas are added later.
+- useMemo/useCallback's first argument must be an inline function expression, not a named function reference, per this project's ESLint react-hooks config -- useMemo(fn, []) fails, useMemo(() => fn(), []) passes. Fixed in ResetPassword.tsx (7.6.1) this session; keep this in mind for any future useMemo/useCallback calls wrapping a standalone helper function.
+
 - **In-app e-signature vs. simple checkbox:** decide before Phase 7.
 - **Tenant screening self-service form:** confirm disclaimer strength.
 - **Multi-language (i18n) scope:** confirm English+Spanish only.
@@ -2110,7 +3208,7 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 - **Real Tailwind token names differ from what's easy to guess**: `text-secondary` is the blue link/accent color (`--color-secondary: #2c6197`), NOT muted/body-secondary text — use `text-surface-on-surface-variant` for that. Always grep `index.css`'s `@theme` block in `PROJECT_DUMP.txt` before assuming a token name.
 - **App.tsx/main.tsx existed in PROJECT_DUMP.txt all along**: an earlier session log entry described the router wiring as "added ahead of schedule" as if freshly created — in fact the full, real file content was present in PROJECT_DUMP.txt from very early in this project. Worth double-checking PROJECT_DUMP.txt directly (grep for `FILE: <path>` markers) before assuming any file is "not available" in future sessions.
 - **`queryClient.ts` also existed ahead of schedule** (same category as App.tsx/main.tsx above) — found fully correct in PROJECT_DUMP.txt when 5.10.1 was reached; verified, not rewritten.
-- **`AnimatedModal.tsx` (6.2.1) `asChild` assumption unverified**: built assuming the project's `DialogContent` (Base UI-based `dialog.tsx`) forwards `asChild` so a `motion.div` can be the animated root. This was not confirmed line-by-line against the live `dialog.tsx` export in PROJECT_DUMP.txt. If it errors on test, fall back to animating an inner `motion.div` _inside_ `DialogContent` rather than via `asChild`.
+- **`AnimatedModal.tsx` (6.2.1) `asChild` assumption unverified**: built assuming the project's `DialogContent` (Base UI-based `dialog.tsx`) forwards `asChild` so a `motion.div` can be the animated root. This was not confirmed line-by-line against the live `dialog.tsx` export in PROJECT*DUMP.txt. If it errors on test, fall back to animating an inner `motion.div` \_inside* `DialogContent` rather than via `asChild`.
 - **`ServerError.tsx` illustration is a placeholder**: Stitch's `keystead_500_server_error_2` export references a hosted Google-image URL for its gear+cloud illustration, which isn't a committed project asset. Swapped for an inline emoji (⚙️) until a real SVG/illustration asset is produced.
 - **`index.css` now has a `float` keyframe** (added for 5.7.1's NotFound illustration) — appended after the `@theme` block; harmless but worth knowing it's there if `index.css` is fully rewritten in a future subtask.
 - **`Button.tsx` already includes `active:scale-95`**: per PROJECT_DUMP.txt, the existing Button wrapper (5.5.1) already applies `active:scale-95 transition-transform`. 6.4.1 (next-next subtask) should verify this against Card.tsx's hover-lift requirement rather than assume Button needs new work — likely only Card.tsx needs the hover-lift utility added.
