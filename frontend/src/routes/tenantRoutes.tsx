@@ -28,8 +28,14 @@ export function TenantRoutes() {
         <Route path="/portal/payments" element={<Placeholder label="Payments" />} />
         <Route path="/portal/payments/pay" element={<Placeholder label="Pay Rent" />} />
         <Route path="/portal/maintenance" element={<Placeholder label="Maintenance" />} />
-        <Route path="/portal/maintenance/new" element={<Placeholder label="New Request" />} />
-        <Route path="/portal/maintenance/:id" element={<Placeholder label="Request Detail" />} />
+        <Route
+          path="/portal/maintenance/new"
+          element={<Placeholder label="New Request" />}
+        />
+        <Route
+          path="/portal/maintenance/:id"
+          element={<Placeholder label="Request Detail" />}
+        />
         <Route path="/portal/settings" element={<Placeholder label="Settings" />} />
       </Route>
     </>

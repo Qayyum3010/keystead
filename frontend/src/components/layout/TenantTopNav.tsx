@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const LINKS = [
   { to: "/portal", label: "Home", end: true },
@@ -42,8 +43,11 @@ export default function TenantTopNav() {
         ))}
       </nav>
 
-      <div className="ml-auto w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-semibold">
-        {initials || "?"}
+      <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle />
+        <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-semibold">
+          {initials || "?"}
+        </div>
       </div>
     </header>
   );

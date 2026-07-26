@@ -1,7 +1,13 @@
 import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard, Building2, FileText, CreditCard,
-  Wrench, Users, IdCard, BarChart3,
+  LayoutDashboard,
+  Building2,
+  FileText,
+  CreditCard,
+  Wrench,
+  Users,
+  IdCard,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +42,7 @@ export default function SideNavBar() {
                 "flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-label-md font-semibold transition-all duration-200",
                 isActive
                   ? "bg-primary-container text-on-primary border-l-4 border-primary-fixed"
-                  : "text-on-primary-container hover:bg-primary-container/50 hover:text-on-primary"
+                  : "text-on-primary-container hover:bg-primary-container/50 hover:text-on-primary",
               )
             }
           >

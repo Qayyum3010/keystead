@@ -3,6 +3,7 @@ import { Bell, Search, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function TopNavBar() {
   const { user, logout } = useAuth();
@@ -32,7 +33,9 @@ export default function TopNavBar() {
         />
       </div>
 
-      <div className="flex items-center gap-4 ml-auto">
+      <div className="flex items-center gap-2 md:gap-4 ml-auto">
+        <ThemeToggle />
+
         <button
           aria-label="Notifications"
           className="relative w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container"

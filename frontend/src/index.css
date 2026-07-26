@@ -56,6 +56,12 @@
   --shadow-modal: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
 /* Dark mode — v4 has no built-in class-based dark variant by default,
    so we define one explicitly using the custom variant API */
 @custom-variant dark (&:where(.dark, .dark *));

@@ -13,11 +13,6 @@ function Placeholder({ label }: { label: string }) {
   );
 }
 
-/**
- * Returns the landlord/PM <Route> tree as a Fragment, matching the same
- * function-invocation pattern as PublicRoutes() in publicRoutes.tsx.
- * Called as {LandlordRoutes()} inside the parent <Routes> in App.tsx.
- */
 export function LandlordRoutes() {
   return (
     <>
@@ -32,21 +27,36 @@ export function LandlordRoutes() {
         <Route path="/properties" element={<Placeholder label="Properties" />} />
         <Route path="/properties/new" element={<Placeholder label="Add Property" />} />
         <Route path="/properties/:id" element={<Placeholder label="Property Detail" />} />
-        <Route path="/properties/:id/edit" element={<Placeholder label="Edit Property" />} />
+        <Route
+          path="/properties/:id/edit"
+          element={<Placeholder label="Edit Property" />}
+        />
         <Route path="/units/:id" element={<Placeholder label="Unit Detail" />} />
         <Route path="/leases" element={<Placeholder label="Leases" />} />
         <Route path="/leases/new" element={<Placeholder label="Create Lease" />} />
         <Route path="/leases/:id" element={<Placeholder label="Lease Detail" />} />
         <Route path="/payments" element={<Placeholder label="Payments" />} />
         <Route path="/maintenance" element={<Placeholder label="Maintenance Queue" />} />
-        <Route path="/maintenance/:id" element={<Placeholder label="Maintenance Detail" />} />
+        <Route
+          path="/maintenance/:id"
+          element={<Placeholder label="Maintenance Detail" />}
+        />
         <Route path="/tenants" element={<Placeholder label="Tenants" />} />
         <Route path="/tenants/:id" element={<Placeholder label="Tenant Detail" />} />
         <Route path="/team" element={<Placeholder label="Team" />} />
         <Route path="/reports" element={<Placeholder label="Reports" />} />
-        <Route path="/settings/profile" element={<Placeholder label="Settings — Profile" />} />
-        <Route path="/settings/notifications" element={<Placeholder label="Settings — Notifications" />} />
-        <Route path="/settings/billing" element={<Placeholder label="Settings — Billing" />} />
+        <Route
+          path="/settings/profile"
+          element={<Placeholder label="Settings — Profile" />}
+        />
+        <Route
+          path="/settings/notifications"
+          element={<Placeholder label="Settings — Notifications" />}
+        />
+        <Route
+          path="/settings/billing"
+          element={<Placeholder label="Settings — Billing" />}
+        />
       </Route>
     </>
   );
