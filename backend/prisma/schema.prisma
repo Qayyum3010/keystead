@@ -23,30 +23,30 @@ enum UserRole {
 }
 
 model User {
-  id                String            @id @default(uuid())
-  email             String            @unique
-  passwordHash      String            @map("password_hash")
-  fullName          String            @map("full_name")
+  id                String   @id @default(uuid())
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  fullName          String   @map("full_name")
   phone             String?
   role              UserRole
-  preferredLanguage String            @default("en") @map("preferred_language")
-  emailVerified     Boolean           @default(false) @map("email_verified")
-  createdAt         DateTime          @default(now()) @map("created_at")
-  updatedAt         DateTime          @updatedAt @map("updated_at")
+  preferredLanguage String   @default("en") @map("preferred_language")
+  emailVerified     Boolean  @default(false) @map("email_verified")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
-  properties            Property[]
-  managedProperties     PropertyManager[]
-  leases                Lease[]
-  paymentsRecorded      Payment[]
-  maintenanceSubmitted  MaintenanceRequest[]  @relation("MaintenanceTenant")
-  maintenanceAssigned   MaintenanceRequest[]  @relation("MaintenanceAssignee")
-  maintenanceComments   MaintenanceComment[]
-  notifications         Notification[]
-  applicationsReviewed  RentalApplication[]
-  signatures            LeaseSignature[]
-  vendors               Vendor[]
-  messagesSent          Message[]
-  expensesRecorded      Expense[]
+  properties           Property[]
+  managedProperties    PropertyManager[]
+  leases               Lease[]
+  paymentsRecorded     Payment[]
+  maintenanceSubmitted MaintenanceRequest[] @relation("MaintenanceTenant")
+  maintenanceAssigned  MaintenanceRequest[] @relation("MaintenanceAssignee")
+  maintenanceComments  MaintenanceComment[]
+  notifications        Notification[]
+  applicationsReviewed RentalApplication[]
+  signatures           LeaseSignature[]
+  vendors              Vendor[]
+  messagesSent         Message[]
+  expensesRecorded     Expense[]
 
   @@map("users")
 }
@@ -120,9 +120,9 @@ model Unit {
   updatedAt  DateTime   @updatedAt @map("updated_at")
 
   leases              Lease[]
-  maintenanceRequests  MaintenanceRequest[]
-  listing              UnitListing?
-  applications         RentalApplication[]
+  maintenanceRequests MaintenanceRequest[]
+  listing             UnitListing?
+  applications        RentalApplication[]
 
   @@unique([propertyId, unitNumber])
   @@index([propertyId])
@@ -240,16 +240,16 @@ model Payment {
 }
 
 model Expense {
-  id              String   @id @default(uuid())
-  propertyId      String   @map("property_id")
-  property        Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  category        String
-  amount          Decimal  @db.Decimal(10, 2)
-  description     String?
-  expenseDate     DateTime @map("expense_date")
-  recordedBy      String   @map("recorded_by")
-  recordedByUser  User     @relation(fields: [recordedBy], references: [id], onDelete: Restrict)
-  createdAt       DateTime @default(now()) @map("created_at")
+  id             String   @id @default(uuid())
+  propertyId     String   @map("property_id")
+  property       Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  category       String
+  amount         Decimal  @db.Decimal(10, 2)
+  description    String?
+  expenseDate    DateTime @map("expense_date")
+  recordedBy     String   @map("recorded_by")
+  recordedByUser User     @relation(fields: [recordedBy], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now()) @map("created_at")
 
   @@index([propertyId])
   @@map("expenses")
@@ -298,23 +298,23 @@ model MaintenanceRequest {
 }
 
 model MaintenancePhoto {
-  id                   String              @id @default(uuid())
-  maintenanceRequestId String              @map("maintenance_request_id")
-  maintenanceRequest   MaintenanceRequest  @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
-  photoUrl             String              @map("photo_url")
-  uploadedAt           DateTime            @default(now()) @map("uploaded_at")
+  id                   String             @id @default(uuid())
+  maintenanceRequestId String             @map("maintenance_request_id")
+  maintenanceRequest   MaintenanceRequest @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
+  photoUrl             String             @map("photo_url")
+  uploadedAt           DateTime           @default(now()) @map("uploaded_at")
 
   @@map("maintenance_photos")
 }
 
 model MaintenanceComment {
-  id                   String              @id @default(uuid())
-  maintenanceRequestId String              @map("maintenance_request_id")
-  maintenanceRequest   MaintenanceRequest  @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
-  authorId             String              @map("author_id")
-  author               User                @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  id                   String             @id @default(uuid())
+  maintenanceRequestId String             @map("maintenance_request_id")
+  maintenanceRequest   MaintenanceRequest @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
+  authorId             String             @map("author_id")
+  author               User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
   comment              String
-  createdAt            DateTime            @default(now()) @map("created_at")
+  createdAt            DateTime           @default(now()) @map("created_at")
 
   @@map("maintenance_comments")
 }

@@ -1,6 +1,9 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { validate, sampleTestSchema } from "./middleware/validate";
+import authRoutes from "./routes/auth";
+import propertyRoutes from "./routes/properties";
+
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -18,16 +21,16 @@ app.use(
 
 app.use(express.json());
 
+app.use("/auth", authRoutes);
+app.use("/properties", propertyRoutes);
+
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+
 app.listen(PORT, () => {
   console.log(`Keystead backend listening on port ${PORT}`);
-});
-
-app.post("/_test-validate", validate(sampleTestSchema), (req, res) => {
-  res.json({ ok: true, received: req.body });
 });
 
 export default app;

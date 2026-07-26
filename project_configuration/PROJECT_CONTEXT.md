@@ -40,30 +40,30 @@ Explicit scope boundaries:
 
 ## 2. TECH STACK
 
-| Layer            | Technology                                      | Why Chosen                                                                                                          |
-| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Frontend         | React (Vite) + TypeScript                       | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time              |
-| CSS              | Tailwind CSS v4                                 | Fast, consistent dashboard styling with design-token discipline; CSS-first config via @theme, no config file        |
-| Components       | shadcn/ui (Base UI, Vega preset — Lucide/Inter) | Accessible, owned/customizable (tables, dialogs, forms)                                                             |
-| Animation        | Framer Motion (sparing use)                     | Subtle modal/status/drawer transitions                                                                              |
-| Icons            | lucide-react                                    | Consistent icon set                                                                                                 |
-| Routing          | React Router                                    | Client-side routing across public/landlord/tenant/public-listing route trees                                        |
-| Data fetching    | TanStack Query (React Query)                    | Caching, mutations, optimistic updates                                                                              |
-| Backend          | Node.js + Express + TypeScript                  | Shared types with frontend, JSON REST API fit                                                                       |
-| Validation       | Zod                                             | Request validation (Express has none built-in)                                                                      |
-| Database         | PostgreSQL (Supabase)                           | Fundamentally relational domain (properties→units→leases→tenants→payments)                                          |
-| ORM              | Prisma 7 (driver adapter: @prisma/adapter-pg)   | Type-safe queries, versioned migrations; Prisma 7 defaults to the pg driver-adapter pattern over the classic client |
-| Auth             | Supabase Auth                                   | Email/password + invite flows + Row-Level Security tied to Postgres                                                 |
-| Real-Time        | Supabase Realtime (V2)                          | Live notifications/messaging/maintenance comments via Postgres change subscriptions, polling fallback               |
-| File Storage     | Supabase Storage                                | Lease PDFs, maintenance photos, signature captures; private buckets, signed URLs                                    |
-| Email            | Resend                                          | Transactional email (invites, receipts, reminders)                                                                  |
-| Payments         | Stripe (Payment Intents)                        | Card + ACH rent payments                                                                                            |
-| E-Signature (V2) | signature_pad (OSS) + pdf-lib                   | Free, self-built acknowledgment signature capture stamped onto PDF                                                  |
-| PDF Generation   | pdf-lib (fallback Puppeteer)                    | Fills lease templates/stamps signatures/receipts                                                                    |
-| i18n (V2)        | react-i18next                                   | English + Spanish translation files                                                                                 |
-| Deployment (FE)  | Vercel                                          | Zero-config static/edge hosting                                                                                     |
-| Deployment (BE)  | Railway                                         | Simple Node+Postgres hosting                                                                                        |
-| Error tracking   | Sentry                                          | Frontend + backend error capture                                                                                    |
+| Layer            | Technology                                                                                    | Why Chosen                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Frontend         | React (Vite) + TypeScript                                                                     | Shared components across landlord/tenant/public views; TS catches role/permission bugs at compile time       |
+| CSS              | Tailwind CSS v4                                                                               | Fast, consistent dashboard styling with design-token discipline; CSS-first config via @theme, no config file |
+| Components       | shadcn/ui (Base UI, Vega preset — Lucide/Inter)                                               | Accessible, owned/customizable (tables, dialogs, forms)                                                      |
+| Animation        | Framer Motion (sparing use)                                                                   | Subtle modal/status/drawer transitions                                                                       |
+| Icons            | lucide-react                                                                                  | Consistent icon set                                                                                          |
+| Routing          | React Router                                                                                  | Client-side routing across public/landlord/tenant/public-listing route trees                                 |
+| Data fetching    | TanStack Query (React Query)                                                                  | Caching, mutations, optimistic updates                                                                       |
+| Backend          | Node.js + Express + TypeScript                                                                | Shared types with frontend, JSON REST API fit                                                                |
+| Validation       | Zod                                                                                           | Request validation (Express has none built-in)                                                               |
+| Database         | PostgreSQL (Supabase)                                                                         | Fundamentally relational domain (properties→units→leases→tenants→payments)                                   |
+| ORM              | Prisma 7 (driver adapter: @prisma/adapter-pg)                                                 | Type-safe queries, versioned migrations; connection config lives in `prisma.config.ts`, not `schema.prisma`  |
+| Auth             | Supabase Auth                                                                                 | Email/password + invite flows + Row-Level Security tied to Postgres                                          |
+| Real-Time        | Supabase Realtime (V2)                                                                        | Live notifications/messaging/maintenance comments via Postgres change subscriptions, polling fallback        |
+| File Storage     | Supabase Storage                                                                              | Lease PDFs, maintenance photos, signature captures; private buckets, signed URLs                             |
+| Email            | Resend (not yet wired — currently using Supabase's built-in dev-tier email, see Known Issues) | Transactional email (invites, receipts, reminders)                                                           |
+| Payments         | Stripe (Payment Intents)                                                                      | Card + ACH rent payments                                                                                     |
+| E-Signature (V2) | signature_pad (OSS) + pdf-lib                                                                 | Free, self-built acknowledgment signature capture stamped onto PDF                                           |
+| PDF Generation   | pdf-lib (fallback Puppeteer)                                                                  | Fills lease templates/stamps signatures/receipts                                                             |
+| i18n (V2)        | react-i18next                                                                                 | English + Spanish translation files                                                                          |
+| Deployment (FE)  | Vercel                                                                                        | Zero-config static/edge hosting                                                                              |
+| Deployment (BE)  | Railway                                                                                       | Simple Node+Postgres hosting                                                                                 |
+| Error tracking   | Sentry                                                                                        | Frontend + backend error capture                                                                             |
 
 AI Provider: N/A — no AI features in scope.
 
@@ -108,40 +108,42 @@ Skipped — no AI features in scope per project spec.
 │ │ ├── routes/ # publicRoutes, landlordRoutes, tenantRoutes
 │ │ ├── hooks/
 │ │ │ ├── queries/ # useProperties, useUnits, useLeases, usePayments, useMaintenanceRequests
-│ │ │ ├── useAuth.ts, useTheme.ts, useMediaQuery.ts
+│ │ │ ├── useAuth.ts (not yet built), useTheme.ts, useMediaQuery.ts
 │ │ │ └── useRealtimeNotifications.ts, useRealtimeComments.ts (V2)
-│ │ ├── contexts/ # AuthContext, theme-context.ts + ThemeContext.tsx, ToastContext
+│ │ ├── contexts/ # AuthContext.tsx (not yet built), theme-context.ts + ThemeContext.tsx, ToastContext
 │ │ ├── lib/
 │ │ │ ├── api/ # properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, auth.ts, reports.ts, uploads.ts
 │ │ │ ├── validation/ # authSchemas.ts, propertySchemas.ts, leaseSchemas.ts (Zod, mirrors backend)
-│ │ │ ├── apiClient.ts, queryClient.ts, motionVariants.ts, supabase.ts
+│ │ │ ├── apiClient.ts, queryClient.ts, motionVariants.ts, supabase.ts (live)
 │ │ └── styles/ # index.css (Tailwind v4 @theme + design tokens)
 │ ├── vite.config.ts
 │ └── .env.example
 ├── /backend # Node + Express + TS REST API
 │ ├── /src
-│ │ ├── routes/ # auth.ts, properties.ts, units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
-│ │ ├── controllers/ # one per route file above
+│ │ ├── routes/ # auth.ts (live, full), properties.ts (live, invite-manager only so far), units.ts, leases.ts, payments.ts, maintenance.ts, notifications.ts, tenants.ts, team.ts, webhooks.ts, uploads.ts, listings.ts (V2), applications.ts (V2), vendors.ts (V2), messages.ts (V2)
+│ │ ├── controllers/ # authController.ts (live, full), propertyController.ts (live, invite-manager only), leaseController.ts (live, tenant-invite stub only), one per remaining route file above
 │ │ ├── services/ # leaseService.ts, stripeService.ts, storageService.ts, pdfService.ts, notificationService.ts
-│ │ ├── middleware/ # requireAuth.ts, requireRole.ts, requirePropertyAccess.ts, validate.ts, rateLimit.ts, errorHandler.ts
+│ │ ├── middleware/ # validate.ts (live), requireAuth.ts (live), requireRole.ts (live), requirePropertyAccess.ts (not yet built), rateLimit.ts, errorHandler.ts
 │ │ ├── jobs/ # generateRentCharges.ts, applyLateFees.ts, scheduler.ts
 │ │ ├── emails/templates/ # tenantInvite, paymentReceipt, paymentReceivedLandlord, rentDueReminder, rentOverdueAlert, lateFeeApplied, newMaintenanceRequest, maintenanceStatusUpdate, leaseExpiringSoon
-│ │ ├── lib/ # supabase.ts, prisma.ts (PrismaClient + @prisma/adapter-pg)
-│ │ ├── generated/prisma/ # Prisma 7 generated client output (gitignored)
+│ │ ├── lib/ # supabase.ts (live), prisma.ts (live, PrismaClient + @prisma/adapter-pg)
+│ │ ├── generated/prisma/ # Prisma 7 generated client output (gitignored) — import from folder root, NOT `/client` subpath (see Known Issues)
 │ │ └── index.ts
 │ ├── prisma/
 │ │ ├── schema.prisma
-│ │ ├── prisma.config.ts
 │ │ ├── seed.ts
-│ │ ├── rls_policies.sql
+│ │ ├── rls_policies.sql # applied via `prisma db execute`, NOT tracked migrations (auth.\* incompatible with shadow DB)
+│ │ ├── add_id_defaults.sql # applied via `prisma db execute` — DB-level gen_random_uuid() defaults
+│ │ ├── RLS_TEST_NOTES.md # completed isolation test log
 │ │ └── migrations/
+│ ├── prisma.config.ts # Prisma 7 connection config — datasource.url + migrations.seed live here, NOT in schema.prisma
 │ └── .env.example
 ├── /shared # Shared TS types (User, Property, Unit, Lease, Payment, MaintenanceRequest, Notification, etc.)
 └── /docs # QA logs, roadmap, smoke test notes
 
 ## 6. DATABASE SCHEMA
 
-**users** — id (UUID PK) · email (UNIQUE) · password_hash · full_name · phone · role (ENUM: landlord, property_manager, tenant) · preferred_language (default 'en') · email_verified (bool) · created_at · updated_at
+**users** — id (UUID PK, DB-level default `gen_random_uuid()::text`) · email (UNIQUE) · password_hash (placeholder `"managed-by-supabase-auth"` for Supabase-Auth-backed accounts) · full_name · phone · role (ENUM: landlord, property_manager, tenant) · preferred_language (default 'en') · email_verified (bool) · created_at · updated_at
 
 **properties** — id PK · landlord_id FK→users · name · address_line1/2 · city · state · zip_code · currency (default 'USD') · is_archived · created_at — Index: landlord_id
 
@@ -157,7 +159,7 @@ Skipped — no AI features in scope per project spec.
 
 **rental_applications** (V2) — id PK · unit_id FK→units · applicant_name/email/phone · employment_info · income (DECIMAL) · prior_address · references (JSONB) · status (ENUM: pending, approved, rejected) · reviewed_by FK→users nullable · created_at
 
-**leases** — id PK · unit_id FK→units · tenant_id FK→users · start_date · end_date · rent_amount (DECIMAL, CHECK >0) · deposit_amount · rent_due_day (INT, CHECK 1–28) · late_fee_type (ENUM: none, flat, percent) · late_fee_amount nullable · grace_period_days (default 0) · status (ENUM: active, expired, terminated) · lease_document_url · created_at — Index: unit_id, tenant_id · Partial unique index: one active lease per unit_id (NOTE: not expressible in Prisma DSL — added as raw SQL in the 2.10.1 migration, not in schema.prisma)
+**leases** — id PK · unit_id FK→units · tenant_id FK→users · start_date · end_date · rent_amount (DECIMAL, CHECK >0) · deposit_amount · rent_due_day (INT, CHECK 1–28) · late_fee_type (ENUM: none, flat, percent) · late_fee_amount nullable · grace_period_days (default 0) · status (ENUM: active, expired, terminated) · lease_document_url · created_at — Index: unit_id, tenant_id · Partial unique index `leases_one_active_per_unit`: one active lease per unit_id, `WHERE status = 'ACTIVE'` (manual SQL, not Prisma DSL)
 
 **lease_signatures** (V2) — id PK · lease_id FK · signer_id FK→users · signature_image_url · ip_address · signed_at — Index: lease_id
 
@@ -165,7 +167,7 @@ Skipped — no AI features in scope per project spec.
 
 **expenses** (V2) — id PK · property_id FK · category · amount · description · expense_date · recorded_by FK→users · created_at
 
-**maintenance_requests** — id PK · unit_id FK→units · tenant_id FK→users · title · description · priority (ENUM: low, medium, high, urgent) · status (ENUM: open, in_progress, resolved, closed) · assigned_to FK→users nullable · vendor_id FK→vendors nullable · estimated_resolution_date nullable · created_at · resolved_at — Index: unit_id, status
+**maintenance_requests** — id PK · unit_id FK→units · tenant_id FK→users · title · description · priority (ENUM: low, medium, high, urgent) · status (ENUM: open, in_progress, resolved, closed) · assigned_to FK→users nullable · estimated_resolution_date nullable · created_at · resolved_at — Index: unit_id, status
 
 **maintenance_photos** — id PK · maintenance_request_id FK · photo_url · uploaded_at
 
@@ -177,17 +179,17 @@ Skipped — no AI features in scope per project spec.
 
 **notifications** — id PK · user_id FK→users · type · payload (JSONB) · read_at nullable · created_at — Index: user_id, read_at
 
-Rules: `ON DELETE RESTRICT` on financial/historical tables (payments, leases) so cascading deletes never silently wipe payment history. All FKs, status, and due_date fields indexed. RLS enabled per table — landlord isolation (own properties only) and tenant isolation (own lease/payments/maintenance only), verified via direct API calls not just UI.
+Rules: `ON DELETE RESTRICT` on financial/historical tables (payments, leases). All FKs, status, and due_date fields indexed. RLS enabled on all 18 tables — landlord isolation (properties, units via join) and tenant isolation (leases, payments, maintenance_requests) — **fully tested end-to-end with real cross-account API calls at 2.13.1, all passing.** All `id` columns have a DB-level `gen_random_uuid()::text` default in addition to Prisma's, required for direct PostgREST/Supabase inserts that bypass Prisma.
 
-**Schema status as of 2.9.1: all 18 MVP+V2 models written and validated in `schema.prisma` (see Section 14). Not yet migrated to the actual Supabase DB — that's 2.10.1, next.**
+**Schema + migration status: fully migrated and seeded on live Supabase Postgres.** 18 tables, RLS policies, grants, and UUID defaults all applied and verified working.
 
 ## 7. API ROUTES
 
 All routes require `Authorization: Bearer <token>` unless marked Public.
 
-**Auth:** POST /auth/signup (Public) · POST /auth/login (Public) · POST /auth/logout · POST /auth/accept-invite (Public) · POST /auth/forgot-password (Public) · POST /auth/reset-password (Public) · GET /auth/me
+**Auth (all live and tested):** POST /auth/signup (Public) · POST /auth/login (Public) · POST /auth/logout · GET /auth/me · POST /auth/forgot-password (Public) · POST /auth/reset-password (Public) · POST /auth/accept-invite (Public) · GET /auth/verify-email/status
 
-**Properties:** GET /properties · POST /properties (Landlord) · GET /properties/:id · PATCH /properties/:id (Landlord) · DELETE /properties/:id (Landlord) · POST /properties/:id/invite-manager (Landlord) · POST /properties/:id/archive (Landlord)
+**Properties:** POST /properties/:id/invite-manager (Landlord, live/tested) · GET /properties · POST /properties (Landlord) · GET /properties/:id · PATCH /properties/:id (Landlord) · DELETE /properties/:id (Landlord) · POST /properties/:id/archive (Landlord)
 
 **Units:** GET /properties/:propertyId/units · POST /properties/:propertyId/units (Landlord/PM) · GET /units/:id · PATCH /units/:id (Landlord/PM) · DELETE /units/:id (Landlord)
 
@@ -195,7 +197,7 @@ All routes require `Authorization: Bearer <token>` unless marked Public.
 
 **Applications (V2):** POST /units/:unitId/application-link (Landlord) · GET /public/apply/:token (Public) · POST /public/apply/:token (Public) · GET /applications (Landlord) · PATCH /applications/:id/status (Landlord) · POST /applications/:id/convert-to-lease (Landlord)
 
-**Leases:** GET /leases · POST /leases (Landlord/PM) · GET /leases/:id · PATCH /leases/:id (Landlord/PM) · POST /leases/:id/terminate (Landlord/PM) · POST /leases/:id/renew (Landlord/PM) · GET /leases/:id/document · POST /leases/:id/sign
+**Leases:** GET /leases · POST /leases (Landlord/PM, will call `generateTenantInvite()` stub from 3.7.2) · GET /leases/:id · PATCH /leases/:id (Landlord/PM) · POST /leases/:id/terminate (Landlord/PM) · POST /leases/:id/renew (Landlord/PM) · GET /leases/:id/document · POST /leases/:id/sign
 
 **Payments:** GET /leases/:leaseId/payments · POST /leases/:leaseId/payments/manual (Landlord/PM) · POST /leases/:leaseId/payments/stripe-intent (Tenant) · POST /webhooks/stripe (Stripe signature) · GET /payments/summary (Landlord/PM) · POST /payments/:id/refund (Landlord)
 
@@ -231,19 +233,21 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 
 ## 9. COMPLETE FEATURE LIST SUMMARY
 
-- **Auth & Account:** email/password signup+verification, login/logout, remember-me, invite-based accounts (tenant/PM) with resend/revoke, forgot/reset password, profile + notification-preference settings, account deactivation. (OAuth, 2FA, session mgmt, avatar upload, account deletion, email change deferred to V2.)
-- **Properties/Units:** full CRUD, list with occupancy/income at a glance, detail pages, status tracking (vacant/occupied/maintenance), delete blocked if active leases exist. Public listings + lead capture deferred to V2.
-- **Leases:** create/edit/terminate/renew, auto-generated lease PDF, expiration alerts (30/60 day), one-active-lease-per-unit enforcement, lease history per unit. E-signature capture and audit trail deferred to V2 (basic "acknowledgement signature," not certified legal e-sign).
-- **Rent & Payments:** manual payment recording, Stripe card+ACH online payment, ledger/history, automatic monthly rent-charge generation, overdue flagging, automated configurable late fees (flat/percent + grace period, landlord can waive), payment receipts, CSV export. Partial payments, refunds, deposit tracking, accounting export, expense tracking deferred to V2.
-- **Maintenance:** tenant submission with photos/priority, landlord/PM queue with filters, status lifecycle (open→in progress→resolved→closed), threaded comments, maintenance history per unit. Vendor assignment + estimated resolution date deferred to V2.
-- **Vendor directory (V2):** lightweight private contact list, not a marketplace.
-- **Tenant screening (V2):** self-declared application form (not FCRA-regulated), review dashboard, reference contact log, convert-to-lease.
-- **UX:** empty states, skeleton loaders, error states, toasts, confirmation modals on destructive actions, filters/sorting, pagination, onboarding wizard, full responsive mobile web, accessibility (ARIA + keyboard nav). Dark mode, global search, i18n, multi-currency deferred to V2.
-- **Notifications:** in-app bell/center, mark read/all-read, full suite of transactional emails (invite, payment confirmation/received, rent due/overdue, late fee applied, maintenance created/status-update, lease expiring). Real-time WebSocket delivery and per-category preferences deferred to V2.
-- **Collaboration:** PM invite/scoped-access/revoke (server-enforced), maintenance comment threads. Direct 1:1 messaging, read receipts, activity log, @mentions deferred to V2.
-- **Admin/Reporting:** landlord + PM dashboards, financial reports summary, tenant directory. Audit trail, applicant/vendor directories deferred to V2.
+- **Auth & Account:** email/password signup+verification, login/logout, invite-based accounts (tenant/PM) with resend/revoke, forgot/reset password, profile + notification-preference settings, account deactivation. Signup, login, logout, /me, forgot/reset password, accept-invite, and email-verification-status endpoints all built and tested working end-to-end against Supabase Auth. Real email-confirmation gate is now correctly enforced (`email_confirm: false` on signup) — actual email delivery is currently unreliable pending Resend integration (Phase 10), see Known Issues. (OAuth, 2FA, session mgmt, avatar upload, account deletion, email change deferred to V2.)
+- **Properties/Units:** invite-manager endpoint live and tested (creates PENDING PropertyManager row, activated via accept-invite). Full CRUD, status tracking, delete-blocked-if-active-lease still pending (Phase 4). Public listings + lead capture deferred to V2.
+- **Leases:** tenant-invite generation stub built and compiling (`generateTenantInvite()`), not yet wired to a real route — will be called from Phase 4's lease creation endpoint. Auto-generated lease PDF, expiration alerts, one-active-lease-per-unit enforcement (DB-level partial unique index, already in place), e-signature deferred to V2.
+- **Rent & Payments:** schema and RLS isolation in place and tested; actual payment endpoints (manual recording, Stripe intent, rent-charge generation, late fees) are Phase 4 work, not yet built.
+- **Maintenance:** schema and RLS isolation (SELECT + INSERT) in place and tested with real cross-account API calls, including a confirmed-rejected forged-tenant-id insert attempt. Actual CRUD endpoints are Phase 4 work.
+- **Access control:** `requireAuth` (JWT validation + user attach) and `requireRole` (role gate) middleware both built and tested with real accounts (landlord passes a landlord-only test route, tenant correctly gets 403). `requirePropertyAccess` (PM scoped-access enforcement) not yet built.
+- **Vendor directory (V2):** lightweight private contact list, not a marketplace — not yet built.
+- **Tenant screening (V2):** self-declared application form, not yet built.
+- **UX:** dark mode infra built (ThemeProvider/useTheme). Frontend AuthContext/useAuth/ProtectedRoute not yet built. Rest of UX polish (empty states, skeletons, toasts, etc.) is Phase 5+ work.
+- **Notifications:** schema in place; invite emails currently only logged to console as stubs (`[INVITE STUB]`), not actually sent — real sending is Phase 10 (Resend integration).
+- **Collaboration:** PM invite/scoped-access/revoke partially built (invite + accept-invite done, scoped access enforcement via `requirePropertyAccess` pending).
+- **Admin/Reporting:** not yet built (Phase 4+).
 - **AI:** none, explicitly out of scope.
-- **Performance/Technical:** DB indexing, rate limiting on auth/payment routes, CORS config, automated daily DB backups. Code splitting, optimistic UI, real-time sync, SEO for public listings deferred to V2.
+- **Performance/Technical:** DB indexing confirmed via migration SQL audit. CORS done. Rate limiting not yet built.
+- **Security:** Row-Level Security enabled and tested on all 18 tables — landlord isolation (properties, units) and tenant isolation (leases, payments, maintenance_requests) verified via real cross-account API tests. Backend `requireAuth`/`requireRole` middleware verified working as the primary REST API authorization layer (RLS serves as defense-in-depth for any direct Supabase access).
 
 ## 10. DESIGN SYSTEM SUMMARY
 
@@ -259,7 +263,7 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 
 **Custom hex overrides:** brand-navy `#1E3A5F` · brand-navy-light `#EBF1F8` (info banners) · gray-bg-alt `#F7F8FA` · error-red `#D64545` · success-green `#2F9E44` · warning-amber `#E8A33D` · warning-orange `#f97316` (high priority chip) · info-blue-accent `#3B6EA5` (focus rings)
 
-**Dark mode:** activated via `class="dark"` on `<html>`; implemented in Tailwind v4 via `@custom-variant dark (&:where(.dark, .dark *));` in index.css (v4 has no `darkMode` config option). Material-3 tonal inversion (primary becomes `#adc8f5`, background `#12141a`, surface-container-lowest `#0d0e13`); 200ms transition on all color properties.
+**Dark mode:** activated via `class="dark"` on `<html>`; implemented in Tailwind v4 via `@custom-variant dark (&:where(.dark, .dark *));` in index.css. `ThemeProvider`/`useTheme` built with localStorage persistence.
 
 **Typography:** Inter (400/500/600/700/800/900) + Material Symbols Outlined for icons. Scale: display-lg 48px/700, headline-lg 32px/700 (H1 desktop, 24px mobile), headline-md 24px/700 (H2), headline-sm 20px/700 (H3/card titles), body-md 16px/400 (default), body-sm 14px/400, label-md 14px/600 (buttons/labels), label-sm 12px/600 (badges/captions).
 
@@ -267,15 +271,15 @@ Total: 47 screens (see NAVIGATION MAP in `_user_flows_and_screens.md` for full r
 
 **Border radius:** 4px chips/tags · 8px buttons/inputs/cards · 12px modals/large cards · 9999px pills/avatars/badges.
 
-**Shadows:** card `0 1px 3px rgba(0,0,0,0.08)` · modal `0 10px 25px rgba(0,0,0,0.15)` — kept subtle for a data-dense app.
+**Shadows:** card `0 1px 3px rgba(0,0,0,0.08)` · modal `0 10px 25px rgba(0,0,0,0.15)`.
 
 **Breakpoints:** sm 640 / md 768 / lg 1024 / xl 1280 / 2xl 1536.
 
 **Mobile nav:** off-canvas drawer (landlord/PM, translateX slide, 300ms) with backdrop blur; fixed bottom tab bar (tenant portal, 64px, 5 icons max).
 
-**Key component styles:** buttons 44–48px height, 8px radius, primary/secondary/ghost/destructive variants, `active:scale-95`–`0.98` press feedback; inputs 44–48px height, 8px radius, focus ring `box-shadow: 0 0 0 2px rgba(59,110,165,0.15–0.2)`; tables collapse to stacked `data-label` cards below 768px; tabs become horizontal scroll-pills on mobile (no visible scrollbar); modals become full-bleed bottom sheets below 640px.
+**Key component styles:** buttons 44–48px height, 8px radius, primary/secondary/ghost/destructive variants, `active:scale-95`–`0.98` press feedback; inputs 44–48px height, 8px radius, focus ring `box-shadow: 0 0 0 2px rgba(59,110,165,0.15–0.2)`; tables collapse to stacked `data-label` cards below 768px; tabs become horizontal scroll-pills on mobile; modals become full-bleed bottom sheets below 640px.
 
-**Icons:** Material Symbols Outlined, 1.5-equivalent stroke weight (FILL 0 default, FILL 1 active), 24px nav, 18–20px inline, 14–16px badges.
+**Icons:** Material Symbols Outlined, 1.5-equivalent stroke weight, 24px nav, 18–20px inline, 14–16px badges.
 
 **Animation:** 150–200ms ease-out standard transitions, spring easing `cubic-bezier(0.175,0.885,0.32,1.275)` for success check-mark pop-ins, skeleton loaders preferred over spinners.
 
@@ -313,7 +317,7 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 - **Phase 7 — Frontend Page by Page:** Build all 47 screens, desktop then responsive pass, per screen.
 - **Phase 8 — AI Feature Integration:** Skipped, out of scope.
 - **Phase 9 — Connect Frontend to Backend:** Typed API clients, React Query hooks, wire all mutations/forms, Stripe Elements, uploads, dashboard data, end-to-end smoke test.
-- **Phase 10 — Third-Party Integrations:** Stripe key switching/ACH, all Resend email templates, domain verification, Supabase Storage hardening, Supabase Realtime (V2) + polling fallback.
+- **Phase 10 — Third-Party Integrations:** Stripe key switching/ACH, all Resend email templates (including replacing Supabase's dev-tier email for auth flows), domain verification, Supabase Storage hardening, Supabase Realtime (V2) + polling fallback.
 - **Phase 11 — SaaS Payments & Billing:** Skipped, not a SaaS billing product.
 - **Phase 12 — Error Handling, Loading States, Edge Cases:** Empty states, skeletons, inline validation, confirmation modals, toast feedback everywhere, Stripe decline handling, expired-token handling, global 401/403 handling, ErrorBoundary, offline handling.
 - **Phase 13 — Full Responsiveness Audit:** Cross-screen consistency audit of sidebar/table/tab/modal responsive behaviors, touch targets, cross-browser, dark-mode contrast.
@@ -324,110 +328,155 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 
 ## 13. CURRENT PROGRESS
 
-Last updated: 2026-07-25
+Last updated: 2026-07-26
 
-Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1, 1.2.1, 1.3.1, 1.4.1, 1.5.1, 1.5.2, 1.6.1, 1.7.1, 1.8.1, 1.9.1, 1.9.2, 1.10.1, 1.10.2, 1.11.1, 1.11.2, 1.12.1, 1.13.1, 1.14.1, 2.1.1, 2.2.1, 2.2.2, 2.3.1, 2.4.1, 2.5.1, 2.6.1, 2.7.1, 2.8.1, 2.8.2, 2.8.3, 2.8.4, 2.9.1
+Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1, 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1, 3.6.1, 3.6.2, 3.7.1, 3.7.2, 3.8.1, 3.9.1, 3.10.1, 3.10.2
 
 Current subtask:
-ID: 2.10.1
-Title: Run initial migration
-Goal: Run `npx prisma migrate dev --name init` against the real Supabase DB; hand-add the partial unique index (one active lease per unit, `WHERE status = 'ACTIVE'`) to the generated migration SQL since Prisma DSL can't express it natively
-Files involved: /backend/prisma/migrations/\*
-Note: confirm connectivity here doubles as the deferred sanity check on the 1.9.2 DATABASE_URL connection (see Known Issues).
+ID: 3.10.3
+Title: Build requirePropertyAccess middleware
+Goal: Middleware checks PM/landlord has access to :propertyId in params — rejects PM tokens without an active assignment to that property with 403
+Files involved: /backend/src/middleware/requirePropertyAccess.ts
+Dependency: 3.10.2 (done), 2.2.2 (done)
 
 Next subtask:
-ID: 2.11.1
-Title: (per checklist — seed data / RLS setup, confirm exact ID from \_subtasks_checklist.md at next session start)
+ID: 3.11.1
+Title: Build AuthContext
+Goal: React context storing user, session, loading state, login/logout/signup functions
+Files involved: /frontend/src/contexts/AuthContext.tsx
 
 ## 14. ACTIVE CODEBASE
 
-**/backend/package.json** — Express + TS backend with dev/build/start/lint scripts, cors/dotenv/express deps, ESLint/Prettier/ts-node-dev devDeps, prisma + @prisma/client, @prisma/adapter-pg + pg (+ @types/pg dev dep), zod (added 1.13.1).
+**/backend/package.json** — deps: express, cors, dotenv, zod, prisma + @prisma/adapter-pg + pg (+@types/pg), bcryptjs (+@types/bcryptjs), @supabase/supabase-js, ts-node, ts-node-dev, typescript.
 
-**/backend/tsconfig.json** — strict TS config targeting ES2020, module `commonjs`, `moduleResolution: "node"` (classic resolver — `"bundler"` was tried and rejected since it requires ESM-style `module`, which would break `ts-node-dev`/CommonJS execution), `rootDir: ".."` (required once `../shared` is included, to give TS an explicit common source root), `@shared/*` path alias to `/shared`. No `baseUrl`, no `ignoreDeprecations` (both dropped — version-fragile across TS/Prisma tooling; the classic `moduleResolution: "node"` deprecation warning is left as harmless noise rather than chasing a hard-pinned suppression value that kept getting rejected).
+**/backend/prisma.config.ts** — Prisma 7 connection config (replaces `datasource.url` in schema.prisma):
 
-**/backend/.eslintrc.cjs** — ESLint config for TS backend, extends recommended + prettier.
+```ts
+import { defineConfig } from "prisma/config";
+import "dotenv/config";
 
-**/backend/.prettierrc** — `{ semi: true, singleQuote: false, trailingComma: "all", printWidth: 90, tabWidth: 2 }`
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  datasource: {
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
+  },
+  migrations: {
+    seed: "ts-node prisma/seed.ts",
+  },
+});
+```
 
-**/backend/src/index.ts** — Express app with CORS (`origin: ["http://localhost:5173"]`, `credentials: true`), JSON body parsing, `/health` route, listens on `process.env.PORT || 4000`. Had a temporary `/_test-validate` route (1.13.1 smoke test for Zod middleware) — should be removed once confirmed working.
+**/backend/tsconfig.json** — `moduleResolution: "node"`, `rootDir: ".."`, `@shared/*` alias. No `baseUrl`/`references`/`ignoreDeprecations`.
 
-**/backend/src/middleware/validate.ts** — Generic Zod `validate(schema)` middleware; returns 400 with field-level error details on failed parse. Includes a throwaway `sampleTestSchema` for the 1.13.1 smoke test — safe to delete once real route schemas exist in Phase 3+.
+**/backend/src/index.ts** — `import "dotenv/config"` first line, CORS, `express.json()` before routes, mounts `app.use("/auth", authRoutes)` and `app.use("/properties", propertyRoutes)`, `/health` route, `app.listen()` last. Temporary `/_test-landlord-only` scaffolding route (added for 3.10.2 testing) removed after confirming `requireRole` worked.
 
-**/backend/src/lib/prisma.ts** — Prisma 7 driver-adapter pattern: `import { PrismaClient } from "../generated/prisma/client"; import { PrismaPg } from "@prisma/adapter-pg";` — instantiates `PrismaPg` with `connectionString: process.env.DATABASE_URL`, passes as `adapter` to `new PrismaClient({ adapter })`. This is Prisma 7's new default (not the classic bare `new PrismaClient()`) — noted in Known Issues so future sessions don't reintroduce the old pattern.
+**/backend/src/middleware/validate.ts** — Generic Zod `validate(schema)` middleware, live.
 
-**/backend/src/generated/prisma/** — Prisma 7 generated client output (`generator client { output = "../src/generated/prisma" }` in schema.prisma, replacing the pre-7.x default of generating into `node_modules/@prisma/client`). Gitignored via `src/generated/` in `backend/.gitignore` — build artifact, not source.
+**/backend/src/middleware/requireAuth.ts** — Verifies bearer token via `supabaseAdmin.auth.getUser()`, looks up matching Prisma user, attaches `req.user = { id, email, fullName, role }`. Uses `declare global { namespace Express { interface Request {...} } }` for type augmentation, with `/* eslint-disable @typescript-eslint/no-namespace */` / `/* eslint-enable */` wrapping the whole block (block-form disable required — `eslint-disable-next-line` didn't reliably suppress it). Tested: rejects missing/invalid tokens with 401, accepts valid ones.
 
-**/backend/prisma/schema.prisma** — Full MVP+V2 schema, all 18 models written and passing `prisma validate`/`prisma format`: User, Property, PropertyManager, Unit, Lease, Payment, MaintenanceRequest, MaintenancePhoto, MaintenanceComment, Notification, UnitListing, ListingPhoto, ListingLead, RentalApplication, LeaseSignature, Vendor, Message, Expense. Indexes and `onDelete: Restrict` rules applied per Section 6. **Not yet migrated to the live DB** — that's 2.10.1, next. The "one active lease per unit" partial unique index is flagged as a manual raw-SQL addition needed in that migration (unsupported in Prisma schema DSL).
+**/backend/src/middleware/requireRole.ts** — `requireRole(...allowedRoles)` returns middleware checking `req.user.role` against the allowed list, 403 if not authenticated-appropriate. Tested live: landlord passes a landlord-only route (200), tenant correctly blocked (403 "Insufficient permissions for this action").
 
-**/backend/.env** — `DATABASE_URL` set to the real Supabase Postgres connection string (completed in 1.9.2). Gitignored — never committed.
+**/backend/src/lib/supabase.ts** — `supabaseAdmin` client, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `autoRefreshToken: false`, `persistSession: false`.
 
-**/backend/src/routes/, /controllers/, /services/** — empty scaffold folders with `.gitkeep` (1.11.2), ready for Phase 3+.
+**/backend/src/lib/prisma.ts** — Imports `PrismaClient` from `"../generated/prisma"` (folder root, NOT `/client` subpath — that's a 23-byte stub with `PrismaClient<never,...>` typing). `PrismaPg` adapter with `DATABASE_URL`.
 
-**/frontend** — Vite + React + TS scaffold via `npm create vite@latest -- --template react-ts`.
+**/backend/src/generated/prisma/** — gitignored, always import from folder root.
 
-**/frontend/.eslintrc.cjs** — ESLint config for TS+React frontend (adds react-hooks plugin), extends recommended + prettier.
+**/backend/src/controllers/authController.ts** — Full, consolidated, all exports present and tested live: `signup` (email_confirm: **false** — real verification gate now enforced), `login`, `logout` (revokes session via `supabaseAdmin.auth.admin.signOut`), `me`, `forgotPassword` (generic response regardless of match, to prevent enumeration), `resetPassword` (accepts any valid session token, not reset-specific), `acceptInvite` (activates invited PM/tenant accounts, flips `PropertyManager.status` to ACTIVE), `checkVerificationStatus`.
 
-**/frontend/.prettierrc** — same formatting rules as backend.
+**/backend/src/routes/auth.ts** — All 8 routes mounted: signup, login, logout, GET /me (requireAuth), forgot-password, reset-password, accept-invite, GET /verify-email/status (requireAuth). Full consolidated version confirmed working after earlier incomplete-import issues were fixed.
 
-**/frontend/vite.config.ts** — Vite config with `@vitejs/plugin-react` and `@tailwindcss/vite` plugin (Tailwind v4's Vite-native integration — no PostCSS config needed), plus `@` alias → `./src` and `@shared` alias → `/shared`.
+**/backend/src/controllers/propertyController.ts** — `inviteManager`: verifies caller owns the property, creates-or-reuses an invited user (Supabase Auth `email_confirm: false` — correct/intentional here, distinct from the earlier signup placeholder bug), creates a `PENDING` PropertyManager row. Invite email currently just console-logged as a stub. Tested live.
 
-**/frontend/src/index.css** — Tailwind v4 CSS-first setup: `@import "tailwindcss";` followed by an `@theme` block defining the full Keystead design-token palette, Inter font family, custom spacing/radius/shadow scales. Dark mode via `@custom-variant dark (&:where(.dark, .dark *));`. No `tailwind.config.js`/`postcss.config.js` — v4 is fully CSS-config-driven.
+**/backend/src/routes/properties.ts** — `POST /:id/invite-manager` (requireAuth + validate), mounted at `/properties` in `index.ts`.
 
-**/frontend/tsconfig.json** — strict TS config with `@/*` alias → `./src` and `@shared/*` alias → `/shared`; `types: ["vite/client"]` explicit. No `baseUrl`, no project `references`.
+**/backend/src/controllers/leaseController.ts** — `generateTenantInvite(email, fullName)`: plain async function (not a route handler), creates-or-reuses a Supabase Auth + Prisma tenant user unconfirmed until accept-invite. Compiles clean; will be called from Phase 4's real `POST /leases` once built. Invite email stubbed to console.log.
 
-**/frontend/components.json** — generated by `npx shadcn@latest init`; library: Base UI, preset: Vega (Lucide icons / Inter font).
+**/backend/prisma/schema.prisma** — Full MVP+V2 schema, all 18 models, migrated live to Supabase. `datasource` block has no `url`/`directUrl` (lives in `prisma.config.ts` now).
 
-**/frontend/src/components/ui/** — shadcn/ui Button, Input, Dialog, Select (Base UI primitives, not Radix).
+**/backend/prisma/seed.ts** — Creates real Supabase Auth users first (`email_confirm: true` for seed data specifically — fine since these are fixed test accounts, distinct from the real signup flow), reuses their id for Prisma rows. 1 landlord, 3 tenants, 2 properties, 5 units, 3 leases, 3 payments. Imports `PrismaClient` from `"../src/generated/prisma"` (folder root).
 
-**/frontend/src/contexts/theme-context.ts** — `ThemeContext` (React context object) + `Theme`/`ThemeContextValue` types only — split out from the provider file per React Fast Refresh's "only export components" rule.
+**/backend/prisma/rls_policies.sql** — RLS enable + grants + landlord/tenant policies, applied via `npx prisma db execute --file prisma/rls_policies.sql` (never `migrate dev` — `auth.*` incompatible with shadow DB). Must be manually reapplied after any `prisma migrate reset`.
 
-**/frontend/src/contexts/ThemeContext.tsx** — `ThemeProvider` component only (imports context from `theme-context.ts`). Reads initial theme from localStorage (`keystead-theme` key) falling back to `prefers-color-scheme`; syncs `dark` class on `<html>` and persists to localStorage on every change via `toggleTheme`/`setTheme`.
+**/backend/prisma/add_id_defaults.sql** — `gen_random_uuid()::text` DB-level defaults on all `id` columns, same `db execute` / reset-caveat pattern as RLS.
 
-**/frontend/src/hooks/useTheme.ts** — `useTheme()` hook consuming `ThemeContext` from `theme-context.ts`; throws if used outside `ThemeProvider`.
+**/backend/prisma/RLS_TEST_NOTES.md** — Full tenant (leases/payments/maintenance_requests) and landlord (properties/units) isolation test results, all passing, including a confirmed-rejected forged-tenant-id INSERT.
 
-**/frontend/src/App.tsx** — currently a minimal `ThemeProvider`-wrapped test button showing live theme state — placeholder until Phase 5 builds the real route tree/app shell.
+**/frontend/src/lib/supabase.ts** — `supabase` client using `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Not yet consumed by any real component — `AuthContext` (3.11.1) is the next thing to wire it into.
 
-**/frontend/src/{components,pages,hooks,lib,layouts,styles}/** — empty scaffold folders with `.gitkeep` where still empty (1.11.1); `hooks/`, `contexts/` already have real files.
+**/frontend/src/contexts/theme-context.ts** + **ThemeContext.tsx**, **/frontend/src/hooks/useTheme.ts**, **/frontend/src/App.tsx** — unchanged from Phase 1, still placeholder test button.
 
-**/shared/types/index.ts** — Full shared domain types: `User`, `UserRole`, `Property`, `Unit`, `UnitStatus`, `Lease`, `LeaseStatus`, `LateFeeType`, `Payment`, `PaymentType`, `PaymentMethod`, `PaymentStatus`, `MaintenanceRequest`, `MaintenancePriority`, `MaintenanceStatus`, `Notification` — imported via `@shared/*` from both frontend and backend.
+**/shared/types/index.ts** — unchanged from Phase 1.
 
-**Libraries installed but not yet wired into app structure (Phase 5/6 will wire these into providers):** framer-motion, lucide-react, react-router-dom, @tanstack/react-query.
+**Environment variables, `backend/.env`:** `DATABASE_URL` (pooled, 6543), `DIRECT_URL` (direct, 5432), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL` (added 3.6.1, `http://localhost:5173`), `PORT`.
 
-**Verification status:** `npx tsc --noEmit` passes cleanly with zero errors in both `/frontend` and `/backend`. `npx prisma validate` and `npx prisma format` pass cleanly on the full 18-model schema.
+**Environment variables, `frontend/.env`:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+**Test accounts:**
+
+- `landlord@keystead.test` / `password123` — owns Maple Court + Oak Ridge Apartments
+- `tenant1@keystead.test` / `password123` — Maple Court 1A, $1500/mo
+- `tenant2@keystead.test` / `password123` — Maple Court 1B, $1200/mo
+- `tenant3@keystead.test` / `password123` — Oak Ridge 101, $1100/mo
+- `landlord2@keystead.test` / `password123` — 0 properties, RLS isolation control account
+- `newpm@keystead.test` / `realpassword123` — invited PM, accepted, ACTIVE on Maple Court
+- `oyedepoabdulqayyum@gmail.com` / `newpassword456` — real email, used for password-reset flow testing (password was changed from `password123` during 3.6.2 testing)
+
+**Verification status:** `npx tsc --noEmit` clean in both `/frontend` and `/backend`. All Phase 3 auth endpoints built so far (signup through requireRole) tested live via real HTTP calls, not just code review.
 
 ## 15. SESSION LOG
 
-- 2026-07-15: Planning complete. Project definition, full feature list, user flows/screen docs, design system, implementation plan, and granular subtask checklist all finalized. Ready to start Phase 0.
-- 2026-07-15: Phase 0 complete — Node/Git/pnpm verified, VS Code extensions installed, GitHub repo created with /frontend and /backend, Supabase/Stripe/Resend/Vercel/Railway/Sentry accounts created, env templates written, Supabase/Vercel/Railway CLIs installed. Ready to start Phase 1 (project scaffolding).
-- 2026-07-16: Hit a GitHub push-protection block — a real Stripe test secret key had been committed into `backend/.env.example`. Resolved by rotating the Stripe test key and resetting git history via an orphan branch + force push, plus adding a proper `.gitignore` for `.env`/`node_modules`. Repo is now clean.
-- 2026-07-16: Phase 1 subtasks 1.1.1–1.9.1 complete — backend (Express+TS) and frontend (Vite+React+TS) scaffolded, ESLint/Prettier configured on both, shadcn/ui base components installed, framer-motion/lucide-react/react-router-dom/react-query installed, `/shared/types` created with all core domain types wired via `@shared/*` path alias, Prisma initialized (schema.prisma generated, not yet populated).
-- 2026-07-16: Corrected 1.5.1/1.5.2 — initial instructions were written for Tailwind v3. Rewrote for Tailwind v4: installed `tailwindcss` + `@tailwindcss/vite`, added the Vite plugin directly in `vite.config.ts`, moved all design tokens into `index.css` via `@theme`. Dark mode now uses `@custom-variant dark` instead of the old `darkMode: 'class'` config option.
-- 2026-07-16: `npx shadcn@latest init` failed on import-alias validation — added `@/*` alias to `tsconfig.json`/`vite.config.ts` alongside `@shared/*`. Re-ran init successfully with Base UI + Vega preset (Lucide/Inter). Installed button/input/dialog/select components.
-- 2026-07-16 to 2026-07-25: Chased a series of `tsc --noEmit` errors across both `/frontend` and `/backend` tsconfigs — `rootDir` conflicts, `baseUrl` deprecation/`ignoreDeprecations` fragility, broken `references`, missing `vite/client` types. Final fix: dropped `baseUrl`/`references` entirely from both configs, added `types: ["vite/client"]` to frontend. Confirmed `tsc --noEmit` passes cleanly in both.
-- 2026-07-25: Completed 1.9.2 — Prisma connected to Supabase via `DATABASE_URL`. Phase 1 subtasks 1.1.1–1.9.2 all complete.
-- 2026-07-25: Completed 1.10.1/1.10.2 — verified `@custom-variant dark` end-to-end with a manual toggle, then built the real `ThemeProvider`/`useTheme` hook with localStorage persistence. Hit a React Fast Refresh warning ("only export components") because the context object and provider component lived in the same file — fixed by splitting `ThemeContext` into `contexts/theme-context.ts` (context + types only) and `contexts/ThemeContext.tsx` (provider component only), updating `useTheme.ts` and `App.tsx` imports accordingly.
-- 2026-07-25: Completed 1.11.1/1.11.2 (frontend + backend folder scaffolding) and 1.12.1 (CORS) — flagged that `mkdir -p`/multi-arg `touch` don't work in Windows PowerShell as-is; user is on PowerShell, not bash, so folder-creation commands need `New-Item -ItemType Directory -Force -Path a, b, c` / `New-Item -ItemType File -Force -Path a, b, c` syntax going forward instead of Unix-style `mkdir -p`/`touch` chains.
-- 2026-07-25: Completed 1.13.1 (Zod validation middleware + smoke test) and 1.14.1 (Phase 1 commit/push).
-- 2026-07-25: Completed 2.1.1–2.2.2 (User, Property, PropertyManager models). While wiring `backend/src/lib/prisma.ts`, discovered Prisma 7 changed defaults significantly from what earlier instructions assumed:
-  1. Generated client now outputs to a custom path (`src/generated/prisma`) instead of `node_modules/@prisma/client` by default — `import { PrismaClient } from "@prisma/client"` failed with "no exported member," fixed by importing from `"../generated/prisma/client"` instead.
-  2. That generated client's `package.json` uses an `exports` map, which classic `moduleResolution: "node"` can't read — surfaced as `TS2307: Cannot find module`. Tried `"bundler"` resolution to fix it, but that requires `module` set to `"preserve"`/`"es2015"`+ (`TS5095`), which would break the CommonJS backend — reverted, and pointed the import directly at the concrete generated file (`../generated/prisma/client`) to sidestep the `exports` map entirely rather than changing the module system.
-  3. Prisma 7 also defaults to the **driver-adapter pattern** (`@prisma/adapter-pg` + `PrismaPg`) rather than a bare `new PrismaClient()` — the scaffolded `prisma.ts` had both patterns pasted together, causing a "Cannot redeclare block-scoped variable 'prisma'" error; resolved by keeping only the adapter-pattern version and installing `@prisma/adapter-pg` + `pg` + `@types/pg`.
-  4. Also re-hit the `rootDir`/`ignoreDeprecations` tsconfig fragility from earlier (Section 16) while chasing these — settled on `rootDir: ".."` (explicit) + `moduleResolution: "node"` with no `ignoreDeprecations` pin, treating the resulting deprecation warning as accepted noise rather than a blocker.
-- 2026-07-25: Completed 2.3.1–2.9.1 — remaining MVP models (Unit, Lease, Payment, MaintenanceRequest/Photo/Comment, Notification) and all V2 models (UnitListing/Photo/Lead, RentalApplication, LeaseSignature, Vendor, Message, Expense) written to `schema.prisma`, all relations/back-relations wired, named relations added on `MaintenanceRequest` (tenant vs. assignee both FK to `User`). Indexes and `onDelete: Restrict` audited via a throwaway `migrate dev --create-only` inspection (deleted after review, not a real migration). Flagged that the "one active lease per unit" partial unique index isn't expressible in Prisma's schema DSL and needs raw SQL added by hand during the real migration in 2.10.1. `npx prisma validate`/`format` both clean on the full 18-model schema.
+- 2026-07-15: Planning complete.
+- 2026-07-15: Phase 0 complete.
+- 2026-07-16: GitHub push-protection incident resolved (Stripe key rotation + history reset).
+- 2026-07-16: Phase 1 subtasks 1.1.1–1.9.1 complete.
+- 2026-07-16: Tailwind v4 correction (CSS-first, no config file).
+- 2026-07-16: shadcn init fixed via `@/*` alias.
+- 2026-07-16 to 2026-07-25: tsconfig fragility resolved (dropped `baseUrl`/`references`/`ignoreDeprecations`).
+- 2026-07-25: 1.9.2 complete, Phase 1 fully done.
+- 2026-07-25: 1.10.1/1.10.2 complete — dark mode, Fast Refresh fix (split context/provider files).
+- 2026-07-25: 1.11.1/1.11.2/1.12.1 complete — folder scaffolding, CORS, PowerShell syntax note.
+- 2026-07-25: 1.13.1/1.14.1 complete.
+- 2026-07-25: 2.1.1–2.2.2 complete — discovered 4 major Prisma 7 architecture changes (generated client path, exports-map resolution, driver-adapter default, tsconfig re-fragility).
+- 2026-07-25: 2.3.1–2.9.1 complete — all models written, schema typo + missing back-relations found and fixed via full-file review.
+- 2026-07-26 (early AM): 2.10.1/2.11.1 complete — Prisma 7 config migration (`prisma.config.ts` datasource/seed config), `DIRECT_URL` added, generated-client import path bug found and fixed.
+- 2026-07-26: 2.12.1–2.13.1 complete — the most complex debugging arc so far: `auth.*` SQL incompatible with `migrate dev`'s shadow DB (pivoted to `prisma db execute`); `migrate reset` silently drops non-tracked SQL (RLS + UUID defaults now must be manually reapplied after any reset); missing Supabase role grants (`42501` errors) required explicit `GRANT`/`ALTER DEFAULT PRIVILEGES`; seed script had to create real Supabase Auth users (not just Prisma rows) for login/RLS to work; `gen_random_uuid()` needed as a real Postgres default since Prisma's `@default(uuid())` is ORM-side only; `email_confirm: false` on signup silently blocked login until understood. Full tenant + landlord RLS isolation verified with real cross-account tests, documented in `RLS_TEST_NOTES.md`.
+- 2026-07-26: 3.1.1–3.3.1 complete — Supabase clients (BE/FE), signup, login, all tested live.
+- 2026-07-26: 3.4.1–3.10.2 complete, in one extended batch:
+  - 3.4.1 logout, 3.5.1 `/auth/me` + `requireAuth` middleware (built together since `/me` was the first consumer).
+  - 3.6.1 forgot-password: hit and diagnosed a `.test` TLD rejection from Supabase's `/recover` endpoint specifically (not from Zod or general signup/login) — `.test` is a reserved non-routable TLD; real deliverable emails required for this one flow. Then hit Supabase's dev-tier email rate limit (`over_email_send_rate_limit`, 429) after repeated testing — confirmed as an expected dev-tier constraint, not a bug; real fix is Resend integration in Phase 10.
+  - 3.6.2 reset-password: worked around the email rate limit by using a normal login-issued token directly (Supabase doesn't distinguish "reset tokens" from regular session tokens) — fully validated the endpoint's logic (old password rejected, new password works) without depending on flaky dev-tier email delivery.
+  - 3.7.1 invite-manager, 3.7.2 tenant-invite stub (compiles, not yet wired to a route — deferred to Phase 4 lease creation), 3.8.1 accept-invite (tested via the PM invited in 3.7.1, confirmed `PropertyManager.status` flips PENDING→ACTIVE).
+  - 3.9.1 email verification status endpoint — and, critically, flipped `/auth/signup`'s `email_confirm` from `true` back to `false`, restoring the real verification gate (it had been set to `true` earlier purely to unblock RLS testing, which was explicitly flagged as a placeholder at the time). Confirmed the gate now correctly blocks login for unconfirmed accounts.
+  - 3.10.1 requireAuth confirmed (already built for 3.5.1); 3.10.2 requireRole built and tested live (landlord 200, tenant 403).
+  - Repeated file-completeness gaps: `authController.ts` and `routes/auth.ts` each needed a full-file consolidation partway through, since several individual subtask diffs (`resetPassword`, `acceptInvite`, `checkVerificationStatus` and their route wiring) were given as instructions but not fully saved/applied before moving to the next subtask. Also hit and fixed an ESLint `no-namespace` false-flag on `requireAuth.ts`'s Express type augmentation — `eslint-disable-next-line` didn't reliably suppress it; switched to a block-form `/* eslint-disable */`/`/* eslint-enable */` pair.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
-- **In-app e-signature vs. simple checkbox:** the drawn-signature (canvas) approach adds real UI/build effort vs. a simpler "I agree" checkbox + timestamp + IP log. Decide fidelity before building Phase 7.31 / lease-signature flow.
-- **Tenant screening self-service form:** no real background check is performed — confirm the in-app disclaimer is strong enough to avoid landlords over-trusting self-reported data.
-- **Multi-language (i18n) scope:** full i18n infra is a real time investment; consider English+Spanish only vs. deferring further.
-- **WebSocket real-time layer:** meaningfully increases backend complexity — strong candidate to defer past MVP even though listed as V2.
-- **Public listing pages / lead capture:** expands the app's identity toward "marketing tool" — confirm this scope expansion is still wanted.
-- **Vendor directory:** kept deliberately lightweight (private contact list, not a marketplace) — confirm this matches intent.
-- **Secrets hygiene:** a real Stripe test key was accidentally committed once already (resolved via history reset + rotation). `.env` files must stay gitignored; only `.env.example` (blank values) gets committed — applies equally to the real `DATABASE_URL`.
-- **Tailwind v4 migration:** all checklist items referencing `tailwind.config.js` need to be interpreted as CSS `@theme`/`@custom-variant` edits in `index.css`, not config-file edits.
-- **tsconfig fragility (ongoing theme):** `baseUrl`/`ignoreDeprecations` pinning has repeatedly produced version-inconsistent errors across both TS and, now, Prisma-adapter tooling. Current stable state on both tsconfigs: no `baseUrl`, no `references`, no `ignoreDeprecations` — deprecation warnings are accepted as non-blocking noise rather than chased. Do not reintroduce `bundler` moduleResolution on the backend (requires ESM `module`, breaks CommonJS execution) — if a future package genuinely needs `exports`-map resolution, prefer importing its concrete file path over switching the whole project's module system.
-- **Prisma 7 defaults (new, confirmed 2.9.1):** (1) generated client output path is now `src/generated/prisma` by default, not `node_modules/@prisma/client` — gitignored, imported via relative path. (2) Default client pattern is the `@prisma/adapter-pg` driver adapter, not a bare `new PrismaClient()` — any future scaffolding/AI-generated Prisma snippets assuming the old pattern need to be corrected to the adapter pattern before use.
-- **Partial unique index limitation:** Prisma's schema DSL cannot express a conditional/partial unique constraint (needed for "one active lease per unit," `WHERE status = 'ACTIVE'`). Must be added as raw SQL directly in the migration file generated by `prisma migrate dev` in 2.10.1 — flag this explicitly in that session so it isn't missed.
-- **Windows PowerShell vs. bash commands:** user's terminal is PowerShell, not bash/WSL. Future instructions should default to `New-Item -ItemType Directory -Force -Path a, b, c` and `New-Item -ItemType File -Force -Path a, b, c` instead of `mkdir -p ...` / `touch a b c` — the Unix multi-arg forms fail with `PositionalParameterNotFound` in PowerShell.
-- **1.9.2 verification gap:** Prisma→Supabase connection was confirmed by user statement only, no `db pull` output reviewed. 2.10.1 (the real migration) will serve as the actual connectivity confirmation.
-- **Project dump upload:** an earlier "project dump" file referenced in session arrived empty on Claude's end — recommend re-uploading if it contained code/config/file-tree data not otherwise captured in this session log.
+- **In-app e-signature vs. simple checkbox:** decide before Phase 7.
+- **Tenant screening self-service form:** confirm disclaimer strength.
+- **Multi-language (i18n) scope:** confirm English+Spanish only.
+- **WebSocket real-time layer:** candidate to defer past MVP.
+- **Public listing pages / lead capture:** confirm scope still wanted.
+- **Vendor directory:** confirm lightweight-only scope.
+- **Secrets hygiene:** `.env` gitignored, only `.env.example` committed; one past incident already resolved.
+- **Tailwind v4 migration:** all config-file references are now CSS `@theme`/`@custom-variant` edits.
+- **tsconfig fragility:** no `baseUrl`/`references`/`ignoreDeprecations` on either config; don't reintroduce `bundler` moduleResolution on backend.
+- **Prisma 7 architecture (confirmed across 2.1.1–2.13.1):** generated client path is `src/generated/prisma`; **always import from folder root, never `/client` subpath** (recurring bug — hit multiple times); default is `@prisma/adapter-pg` driver-adapter pattern; connection URLs and seed config live in `prisma.config.ts`, not `schema.prisma`/`package.json`; `prisma db execute` takes no `--schema` flag.
+- **RLS + Prisma migrate incompatible for `auth.*` SQL:** shadow DB has no `auth` schema — all RLS/grant SQL lives in `rls_policies.sql`, applied via `db execute` only, never `migrate dev`.
+- **`prisma migrate reset` does NOT replay `db execute` scripts:** `rls_policies.sql` and `add_id_defaults.sql` must be manually reapplied after any reset — already caused one full debugging detour.
+- **Tables created via Prisma need explicit Supabase role grants** beyond `ENABLE ROW LEVEL SECURITY` alone — captured in `rls_policies.sql`, same reset caveat.
+- **`id` columns need a real Postgres-level default**, not just Prisma's `@default(uuid())` — added via `add_id_defaults.sql`, same reset caveat.
+- **Seed script must create real Supabase Auth users**, not just Prisma rows, or login/RLS `auth.uid()` matching fails.
+- **`/auth/signup`'s `email_confirm` is now correctly `false`** (real verification gate active) — but actual email delivery for verification/reset/invite flows is currently unreliable:
+  - Supabase's `/recover` endpoint rejects reserved TLDs like `.test` outright (`400`) — use real deliverable addresses for any test involving actual email sending.
+  - Supabase's built-in dev-tier email has a very low rate limit (hit `over_email_send_rate_limit`/429 during testing) and is generally not meant for repeated development testing — only reliably tested once via a real Gmail address before hitting the limit.
+  - **Real fix, not yet done:** wire Resend as Supabase's custom SMTP provider (Project Settings → Auth → SMTP Settings) — planned for Phase 10, Third-Party Integrations. Until then, expect email-dependent flows (forgot-password, invite emails, verification emails) to be unreliable or require manual `UPDATE auth.users SET email_confirmed_at = now()` workarounds in Supabase SQL Editor for testing.
+  - All invite flows (`inviteManager`, `generateTenantInvite`) currently only `console.log` a `[INVITE STUB]` message instead of sending real email — intentional placeholder, real sending also waits on Phase 10.
+- **Windows PowerShell vs. bash/Unix syntax:** use `New-Item`, not `mkdir -p`/`touch`.
+- **`code path/to/file` does NOT create the file on disk** unless content is pasted and saved — caused multiple "Cannot find module" detours this session. Verify with `dir`/`type` when in doubt; prefer direct file-write methods over edit-and-manually-save for reliability.
+- **Access tokens expire in ~1 hour:** always mint a fresh token immediately before manual testing — stale tokens produce misleading empty-result/401 behavior.
+- **ESLint `no-namespace` on Express type augmentation:** `declare global { namespace Express {...} }` is the correct, necessary pattern for extending `Request` — not a code smell. `eslint-disable-next-line` doesn't reliably suppress the rule here; use block-form `/* eslint-disable */` / `/* eslint-enable */` instead.
+- **Instruction-to-file-save gaps recurred multiple times this session** (`lib/supabase.ts`, `routes/auth.ts`, `controllers/authController.ts` all needed re-creation or full-file consolidation after partial/missed saves). When a controller or routes file has accumulated several incremental additions across subtasks, doing a full-file review/rewrite periodically (as done for `authController.ts` and `routes/auth.ts` this session) catches drift that diff-by-diff instructions can miss.
+- **1.9.2 verification gap:** resolved, 2.10.1 is the real connectivity proof.
+- **Project dump upload:** an earlier "project dump" file arrived empty on Claude's end — re-upload if it had data not otherwise captured in this session log.
