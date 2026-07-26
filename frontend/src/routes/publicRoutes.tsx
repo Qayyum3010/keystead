@@ -1,6 +1,8 @@
 // frontend/src/routes/publicRoutes.tsx
 import { Route } from "react-router-dom";
 import Login from "@/pages/Login";
+import Landing from "@/pages/Landing";
+import Signup from "@/pages/Signup";
 
 // Placeholder page — kept inline for now, matching App.tsx's existing
 // Placeholder pattern for /dashboard and /portal. Real screens for
@@ -26,8 +28,8 @@ function Placeholder({ label }: { label: string }) {
 export function PublicRoutes() {
   return (
     <>
-      <Route path="/" element={<Placeholder label="Keystead — Landing" />} />
-      <Route path="/signup" element={<Placeholder label="Sign Up" />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<Placeholder label="Forgot Password" />} />
       <Route path="/reset-password" element={<Placeholder label="Reset Password" />} />

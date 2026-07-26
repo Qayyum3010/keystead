@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 relative">
       <div className="w-full max-w-[480px] flex flex-col items-center text-center">
-        <div className="h-40 w-full flex items-center justify-center mb-12 animate-[float_6s_ease-in-out_infinite]">
+        <div className="h-28 md:h-40 w-full flex items-center justify-center mb-8 md:mb-12 animate-[float_6s_ease-in-out_infinite]">
           <svg
             className="w-auto h-full"
             fill="none"

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ToastVariant } from "@/contexts/toast-context";
+import { slideUpVariants } from "@/lib/motionVariants";
 
 const styles: Record<ToastVariant, { bg: string; icon: ReactNode }> = {
   success: {
@@ -27,7 +29,12 @@ export function Toast({
 }) {
   const s = styles[variant];
   return (
-    <div
+    <motion.div
+      layout
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={slideUpVariants}
       className={cn(
         "flex items-center gap-2 px-4 py-3 rounded-lg shadow-md text-label-md font-semibold min-w-64",
         s.bg,
@@ -35,6 +42,6 @@ export function Toast({
     >
       {s.icon}
       {children}
-    </div>
+    </motion.div>
   );
 }

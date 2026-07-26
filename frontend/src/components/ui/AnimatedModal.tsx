@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -30,25 +30,16 @@ export function AnimatedModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <AnimatePresence>
-        {open && (
-          <DialogContent asChild>
-            <motion.div
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              variants={variants}
-            >
-              <DialogHeader>
-                <DialogTitle className="text-headline-sm">{title}</DialogTitle>
-                {description && <DialogDescription>{description}</DialogDescription>}
-              </DialogHeader>
-              <div className="py-2">{children}</div>
-              {footer && <DialogFooter>{footer}</DialogFooter>}
-            </motion.div>
-          </DialogContent>
-        )}
-      </AnimatePresence>
+      <DialogContent>
+        <motion.div initial="initial" animate="animate" variants={variants}>
+          <DialogHeader>
+            <DialogTitle className="text-headline-sm">{title}</DialogTitle>
+            {description && <DialogDescription>{description}</DialogDescription>}
+          </DialogHeader>
+          <div className="py-2">{children}</div>
+          {footer && <DialogFooter>{footer}</DialogFooter>}
+        </motion.div>
+      </DialogContent>
     </Dialog>
   );
 }

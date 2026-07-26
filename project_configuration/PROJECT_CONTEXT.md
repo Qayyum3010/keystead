@@ -343,28 +343,673 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 4.6.1, 4.6.2, 4.7.1, 4.7.2, 4.7.3, 4.7.4, 4.8.1, 4.9.1, 4.9.2, 4.9.3, 4.10.1, 4.10.2, 4.11.1,
 4.11.2, 4.12.1, 4.13.1, 4.14.1, 4.15.1, 4.16.1, 4.16.2, 4.17.1, 4.17.2, 4.18.1, 4.19.1,
 4.20.1, 4.20.2, 4.20.3, 4.20.4, 4.20.5, 5.1.1, 5.1.2, 5.1.3, 5.1.4, 5.2.1, 5.3.1, 5.3.2,
-5.3.3, 5.4.1, 5.4.2, 5.4.3, 5.5.1, 5.5.2, 5.5.3, 5.5.4, 5.5.5
+5.3.3, 5.4.1, 5.4.2, 5.4.3, 5.5.1, 5.5.2, 5.5.3, 5.5.4, 5.5.5, 5.6.1, 5.6.2, 5.7.1, 5.7.2,
+5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1
 
 Current subtask:
-ID: 5.6.1
-Title: Build ThemeToggle component
-Goal: Button that calls useTheme().toggle(), shows sun/moon icon — Files:
-/frontend/src/components/ui/ThemeToggle.tsx — Done when: clicking toggles dark
-class on html and icon swaps
-Files involved: /frontend/src/components/ui/ThemeToggle.tsx
-Dependency: 1.10.2 (done)
+ID: 6.3.1
+Title: Build PageTransition wrapper
+Goal: Wrap route outlet with subtle fade transition on route change — Files:
+/frontend/src/components/layout/PageTransition.tsx — Done when: navigating
+between two placeholder routes shows smooth fade
+Files involved: /frontend/src/components/layout/PageTransition.tsx
+Dependency: 6.1.1 (done), 5.1.1 (done)
 
 Next subtask:
-ID: 5.6.2
-Title: Place ThemeToggle in TopNavBar
-Goal: Add ThemeToggle button to both landlord TopNavBar and tenant TopNav
-Files involved: /frontend/src/components/layout/TopNavBar.tsx,
-/frontend/src/components/layout/TenantTopNav.tsx
-Dependency: 5.6.1, 5.3.2, 5.4.2
+ID: 6.4.1
+Title: Build micro-interaction utility classes
+Goal: Add button press scale (active:scale-95) and card hover lift utility to
+Tailwind/Button/Card components
+Files involved: /frontend/src/components/ui/Button.tsx,
+/frontend/src/components/ui/Card.tsx
+Dependency: 5.5.1, 5.5.5
 
 ## 14. ACTIVE CODEBASE
 
-[Everything previously listed remains unchanged and live. New/changed this session (5.1.2–5.5.5):]
+[Everything previously listed remains unchanged and live. New/changed this batch (5.6.1–6.2.1):]
+
+/frontend/src/components/ui/ThemeToggle.tsx — new (5.6.1). Sun/moon toggle
+button using the real `useTheme()` API (`theme`, `toggleTheme`).
+
+```tsx
+import { Sun, Moon } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className={cn(
+        "relative w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors",
+        className,
+      )}
+    >
+      <Sun
+        size={20}
+        className={cn(
+          "absolute transition-all duration-200",
+          isDark
+            ? "opacity-0 -rotate-90 scale-50"
+            : "opacity-100 rotate-0 scale-100",
+        )}
+      />
+      <Moon
+        size={20}
+        className={cn(
+          "absolute transition-all duration-200",
+          isDark
+            ? "opacity-100 rotate-0 scale-100"
+            : "opacity-0 rotate-90 scale-50",
+        )}
+      />
+    </button>
+  );
+}
+```
+
+/frontend/src/components/layout/TopNavBar.tsx — modified (5.6.2). Added
+`<ThemeToggle />` next to notifications/profile menu; all prior logic
+(search box, notifications, dropdown, logout) unchanged.
+
+```tsx
+import { useState } from "react";
+import { Bell, Search, ChevronDown } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
+export default function TopNavBar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const initials = user?.fullName
+    ?.split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  async function handleLogout() {
+    setMenuOpen(false);
+    await logout();
+    navigate("/login");
+  }
+
+  return (
+    <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-outline-variant bg-surface-container-lowest sticky top-0 z-20">
+      <div className="hidden md:flex items-center gap-2 text-surface-on-surface-variant bg-surface-container rounded-lg px-3 py-2 w-72">
+        <Search size={16} />
+        <input
+          placeholder="Search..."
+          className="bg-transparent outline-none text-body-sm w-full placeholder:text-surface-on-surface-variant"
+        />
+      </div>
+
+      <div className="flex items-center gap-2 md:gap-4 ml-auto">
+        <ThemeToggle />
+
+        <button
+          aria-label="Notifications"
+          className="relative w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container"
+        >
+          <Bell size={20} />
+          <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error" />
+        </button>
+
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex items-center gap-2 min-h-[44px]"
+          >
+            <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-semibold">
+              {initials || "?"}
+            </div>
+            <ChevronDown
+              size={16}
+              className="hidden md:block text-surface-on-surface-variant"
+            />
+          </button>
+
+          {menuOpen && (
+            <div
+              className={cn(
+                "absolute right-0 mt-2 w-44 bg-surface-container-lowest border border-outline-variant rounded-lg shadow-md py-1 z-30",
+              )}
+            >
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  navigate("/settings/profile");
+                }}
+                className="w-full text-left px-4 py-2 text-body-sm hover:bg-surface-container"
+              >
+                Settings
+              </button>
+              <button
+                onClick={handleLogout}
+                className="w-full text-left px-4 py-2 text-body-sm hover:bg-surface-container text-error"
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+```
+
+/frontend/src/components/layout/TenantTopNav.tsx — modified (5.6.2). Added
+`<ThemeToggle />` before the avatar; nav links unchanged.
+
+```tsx
+import { NavLink } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
+const LINKS = [
+  { to: "/portal", label: "Home", end: true },
+  { to: "/portal/lease", label: "Lease" },
+  { to: "/portal/payments", label: "Payments" },
+  { to: "/portal/maintenance", label: "Maintenance" },
+];
+
+export default function TenantTopNav() {
+  const { user } = useAuth();
+  const initials = user?.fullName
+    ?.split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  return (
+    <header className="hidden md:flex items-center h-16 px-6 border-b border-outline-variant bg-surface-container-lowest sticky top-0 z-20">
+      <span className="font-extrabold text-headline-sm text-primary">
+        Keystead
+      </span>
+
+      <nav className="flex items-center gap-6 ml-10">
+        {LINKS.map(({ to, label, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              cn(
+                "text-label-md font-semibold",
+                isActive
+                  ? "text-primary"
+                  : "text-surface-on-surface-variant hover:text-primary",
+              )
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle />
+        <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-semibold">
+          {initials || "?"}
+        </div>
+      </div>
+    </header>
+  );
+}
+```
+
+/frontend/src/pages/NotFound.tsx — new (5.7.1). Matches Stitch
+`keystead_404_not_found` export. CTA routes to `/portal` (tenant),
+`/dashboard` (landlord/PM), or `/` (logged out).
+
+```tsx
+import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+
+export default function NotFound() {
+  const { user } = useAuth();
+  const ctaTarget =
+    user?.role === "tenant" ? "/portal" : user ? "/dashboard" : "/";
+  const ctaLabel = user ? "Go to Dashboard" : "Go Home";
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center px-6 relative">
+      <div className="w-full max-w-[480px] flex flex-col items-center text-center">
+        <div className="h-40 w-full flex items-center justify-center mb-12 animate-[float_6s_ease-in-out_infinite]">
+          <svg
+            className="w-auto h-full"
+            fill="none"
+            height="160"
+            viewBox="0 0 200 160"
+            width="200"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M40 80L100 30L160 80V140H40V80Z"
+              stroke="#E2E5EA"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.5"
+            />
+            <path
+              d="M100 30V10"
+              stroke="#E2E5EA"
+              strokeLinecap="round"
+              strokeWidth="2.5"
+            />
+            <path
+              d="M100 140H130M70 140H40"
+              stroke="#E2E5EA"
+              strokeLinecap="round"
+              strokeWidth="2.5"
+            />
+            <circle cx="100" cy="85" fill="white" r="32" />
+            <path
+              d="M92 78C92 73.5817 95.5817 70 100 70C104.418 70 108 73.5817 108 78C108 81 106 83 103 85C101.5 86 100 88 100 90"
+              stroke="#022448"
+              strokeLinecap="round"
+              strokeWidth="3.5"
+            />
+            <circle cx="100" cy="98" fill="#022448" r="2.5" />
+            <path
+              d="M150 40L170 60"
+              stroke="#022448"
+              strokeDasharray="4 6"
+              strokeLinecap="round"
+              strokeWidth="2"
+            />
+            <path
+              d="M30 110L50 130"
+              stroke="#022448"
+              strokeDasharray="4 6"
+              strokeLinecap="round"
+              strokeWidth="2"
+            />
+          </svg>
+        </div>
+
+        <h1 className="text-[64px] leading-none tracking-[0.05em] font-bold text-primary mb-4">
+          404
+        </h1>
+        <h2 className="text-[22px] font-bold text-on-surface mb-2">
+          Page not found
+        </h2>
+        <p className="text-[15px] text-surface-on-surface-variant max-w-[360px] leading-relaxed mb-12">
+          The page you're looking for doesn't exist or may have been moved.
+        </p>
+
+        <Link
+          to={ctaTarget}
+          className="group relative flex items-center justify-center w-full max-w-[240px] h-12 bg-primary text-on-primary rounded-lg text-label-md font-semibold transition-all duration-200 hover:bg-primary-container active:scale-[0.98] shadow-sm"
+        >
+          <span>{ctaLabel}</span>
+          <span
+            className="ml-2 transition-transform group-hover:translate-x-1"
+            aria-hidden
+          >
+            →
+          </span>
+        </Link>
+      </div>
+
+      <div className="absolute bottom-6 w-full text-center">
+        <span className="text-headline-sm font-bold text-primary opacity-20 select-none">
+          Keystead
+        </span>
+      </div>
+    </main>
+  );
+}
+```
+
+/frontend/src/index.css — modified (5.7.1). Added the `float` keyframe used
+by NotFound's illustration animation (appended after the `@theme` block,
+rest of file unchanged from Section 14's existing full listing):
+
+```css
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+```
+
+/frontend/src/pages/ServerError.tsx — new (5.7.2). Matches Stitch
+`keystead_500_server_error_2` export. "Try Again" reloads the page.
+Illustration uses an inline emoji placeholder rather than the Stitch export's
+hosted image URL (not a real project asset) — flagged in Known Issues.
+
+```tsx
+import { Link } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+
+export default function ServerError() {
+  const { user } = useAuth();
+  const dashboardTarget =
+    user?.role === "tenant" ? "/portal" : user ? "/dashboard" : "/";
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen p-4">
+      <main className="w-full max-w-[480px] flex flex-col items-center text-center gap-6">
+        <div className="relative w-40 h-40 flex items-center justify-center">
+          <div className="absolute inset-0 opacity-10 bg-primary rounded-full scale-110" />
+          <div className="relative w-24 h-24 rounded-2xl bg-surface-container flex items-center justify-center">
+            <span className="text-4xl" aria-hidden>
+              ⚙️
+            </span>
+          </div>
+        </div>
+
+        <h1 className="text-2xl font-bold leading-tight text-on-surface">
+          Something went wrong
+        </h1>
+        <p className="text-[15px] text-surface-on-surface-variant leading-relaxed max-w-[360px] mx-auto">
+          We're having trouble loading this page. Please try again in a moment.
+        </p>
+
+        <div className="flex flex-row items-center justify-center gap-4 w-full pt-2">
+          <button
+            onClick={() => window.location.reload()}
+            className="flex items-center justify-center gap-2 bg-primary text-on-primary font-semibold px-6 h-12 rounded-lg hover:opacity-90 active:scale-[0.98] transition-all shadow-sm"
+          >
+            <RefreshCw size={18} />
+            <span>Try Again</span>
+          </button>
+
+          <Link
+            to={dashboardTarget}
+            className="flex items-center justify-center bg-surface-container-lowest text-primary border border-primary font-semibold px-6 h-12 rounded-lg hover:bg-surface-container-low active:scale-[0.98] transition-all"
+          >
+            Go to Dashboard
+          </Link>
+        </div>
+      </main>
+
+      <footer className="mt-12 py-6 text-center w-full">
+        <p className="text-surface-on-surface-variant text-label-sm">
+          © 2026 Keystead Property Management. All rights reserved.
+        </p>
+      </footer>
+    </div>
+  );
+}
+```
+
+/frontend/src/App.tsx — modified (5.8.1). Added `ToastProvider` wrapping
+`<Routes>` inside `ThemeProvider`.
+
+```tsx
+import { Routes } from "react-router-dom";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ToastProvider } from "@/contexts/ToastContext";
+import { PublicRoutes } from "@/routes/publicRoutes";
+import { LandlordRoutes } from "@/routes/landlordRoutes";
+import { TenantRoutes } from "@/routes/tenantRoutes";
+import { queryClient } from "@/lib/queryClient";
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <ToastProvider>
+          <Routes>
+            {PublicRoutes()}
+            {LandlordRoutes()}
+            {TenantRoutes()}
+          </Routes>
+        </ToastProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
+```
+
+/frontend/src/components/ui/Skeleton.tsx — new (5.9.1). `Skeleton`,
+`SkeletonCard`, `SkeletonRow` pulsing placeholders.
+
+```tsx
+import { cn } from "@/lib/utils";
+
+export function Skeleton({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn("animate-pulse bg-surface-container rounded-md", className)}
+    />
+  );
+}
+
+export function SkeletonCard() {
+  return (
+    <div className="bg-surface-container-lowest rounded-xl p-4 md:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.08)] space-y-3">
+      <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="h-8 w-1/2" />
+      <Skeleton className="h-3 w-2/3" />
+    </div>
+  );
+}
+
+export function SkeletonRow({ columns = 4 }: { columns?: number }) {
+  return (
+    <tr className="border-b border-outline-variant last:border-0">
+      {Array.from({ length: columns }).map((_, i) => (
+        <td key={i} className="px-4 py-3">
+          <Skeleton className="h-4 w-full max-w-[140px]" />
+        </td>
+      ))}
+    </tr>
+  );
+}
+```
+
+/frontend/src/lib/queryClient.ts — verified, unchanged (5.10.1). Already
+existed with correct config, no edit needed:
+
+```ts
+import { QueryClient } from "@tanstack/react-query";
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+```
+
+/frontend/src/lib/apiClient.ts — new (5.10.2). Native `fetch` wrapper
+(no axios in package.json) injecting the Supabase access token per request.
+
+```ts
+import { supabase } from "@/lib/supabase";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:4000";
+
+export class ApiError extends Error {
+  status: number;
+  body: unknown;
+  constructor(status: number, message: string, body?: unknown) {
+    super(message);
+    this.status = status;
+    this.body = body;
+  }
+}
+
+async function getAuthHeader(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const authHeader = await getAuthHeader();
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeader,
+      ...options.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => undefined);
+    throw new ApiError(
+      res.status,
+      (body as { error?: string })?.error ?? `Request failed (${res.status})`,
+      body,
+    );
+  }
+
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const apiClient = {
+  get: <T>(path: string) => request<T>(path, { method: "GET" }),
+  post: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
+      method: "POST",
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  patch: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
+      method: "PATCH",
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
+};
+```
+
+/frontend/src/lib/motionVariants.ts — new (6.1.1). Shared fade/slide-up/
+scale-in Framer Motion variants at 150–200ms ease-out.
+
+```ts
+import type { Variants } from "framer-motion";
+
+export const fadeVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.18, ease: "easeOut" } },
+  exit: { opacity: 0, transition: { duration: 0.15, ease: "easeOut" } },
+};
+
+export const slideUpVariants: Variants = {
+  initial: { opacity: 0, y: 12 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.2, ease: "easeOut" },
+  },
+  exit: {
+    opacity: 0,
+    y: 12,
+    transition: { duration: 0.15, ease: "easeOut" },
+  },
+};
+
+export const scaleInVariants: Variants = {
+  initial: { opacity: 0, scale: 0.95 },
+  animate: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.18, ease: "easeOut" },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.95,
+    transition: { duration: 0.15, ease: "easeOut" },
+  },
+};
+```
+
+/frontend/src/components/ui/AnimatedModal.tsx — new (6.2.1). Wraps the
+existing `Modal`/`dialog.tsx` primitive with Framer Motion enter/exit using
+`scaleInVariants`, falling back to `fadeVariants` under
+`prefers-reduced-motion`.
+
+```tsx
+import type { ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { scaleInVariants, fadeVariants } from "@/lib/motionVariants";
+
+export function AnimatedModal({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  const reduceMotion = useReducedMotion();
+  const variants = reduceMotion ? fadeVariants : scaleInVariants;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <AnimatePresence>
+        {open && (
+          <DialogContent asChild>
+            <motion.div
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={variants}
+            >
+              <DialogHeader>
+                <DialogTitle className="text-headline-sm">{title}</DialogTitle>
+                {description && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </DialogHeader>
+              <div className="py-2">{children}</div>
+              {footer && <DialogFooter>{footer}</DialogFooter>}
+            </motion.div>
+          </DialogContent>
+        )}
+      </AnimatePresence>
+    </Dialog>
+  );
+}
+```
 
 /frontend/src/routes/landlordRoutes.tsx — new (5.1.2). Exports LandlordRoutes(),
 called as {LandlordRoutes()} inside App.tsx's <Routes>, matching PublicRoutes()'s
@@ -1401,6 +2046,21 @@ allowedRoles? }`; the real routing pattern is plain functions returning
   UI's `ButtonPrimitive.Props` type doesn't extract cleanly through
   `React.ComponentProps`. Final working version declares `ButtonProps`
   directly against `ButtonHTMLAttributes<HTMLButtonElement>` instead of
+
+- 2026-07-26: Delivered 5.6.1–6.2.1 (ThemeToggle + wiring into both top navs,
+  404/500 pages matching Stitch exports, global ToastProvider, Skeleton
+  components, React Query client verification, native-fetch apiClient, motion
+  variants, AnimatedModal). `queryClient.ts` (5.10.1) was found already
+  existing and already meeting spec (same "created ahead of schedule" pattern
+  previously seen with App.tsx/main.tsx) — verified rather than rewritten.
+  `apiClient.ts` (5.10.2) uses native `fetch`, not axios, since axios isn't in
+  `frontend/package.json` and no subtask calls for installing it.
+  `AnimatedModal.tsx` (6.2.1) assumes `DialogContent` supports `asChild` to
+  let a `motion.div` own the animated element directly — not fully verified
+  against the live `dialog.tsx` API line-by-line; flagged as a testing risk
+  in Known Issues below. `ServerError.tsx` (5.7.2) swaps the Stitch export's
+  hosted illustration image for an inline emoji placeholder since that URL
+  isn't a real project asset.
   deriving from the primitive at all — see Section 14 for the working code.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
@@ -1449,5 +2109,10 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 - **`ButtonProps` should NOT be derived from the shadcn `button.tsx` primitive's inferred prop types** — two separate failure modes hit this session: (1) `buttonVariants`/`VariantProps` re-export assumptions that don't match this project's actual `button.tsx`, causing a circular self-referencing type error; (2) `Omit<ComponentProps<typeof BaseButton>, "variant">` compiles but silently drops `className` because Base UI's `ButtonPrimitive.Props` doesn't extract cleanly through `React.ComponentProps`. Fix: declare Keystead's own wrapper prop interfaces directly against standard HTML attribute types (`ButtonHTMLAttributes<HTMLButtonElement>`, etc.) rather than deriving from any Base UI primitive's inferred type. Apply this same caution to any future wrapper over `input.tsx`/`select.tsx`/`dialog.tsx`.
 - **Real Tailwind token names differ from what's easy to guess**: `text-secondary` is the blue link/accent color (`--color-secondary: #2c6197`), NOT muted/body-secondary text — use `text-surface-on-surface-variant` for that. Always grep `index.css`'s `@theme` block in `PROJECT_DUMP.txt` before assuming a token name.
 - **App.tsx/main.tsx existed in PROJECT_DUMP.txt all along**: an earlier session log entry described the router wiring as "added ahead of schedule" as if freshly created — in fact the full, real file content was present in PROJECT_DUMP.txt from very early in this project. Worth double-checking PROJECT_DUMP.txt directly (grep for `FILE: <path>` markers) before assuming any file is "not available" in future sessions.
+- **`queryClient.ts` also existed ahead of schedule** (same category as App.tsx/main.tsx above) — found fully correct in PROJECT_DUMP.txt when 5.10.1 was reached; verified, not rewritten.
+- **`AnimatedModal.tsx` (6.2.1) `asChild` assumption unverified**: built assuming the project's `DialogContent` (Base UI-based `dialog.tsx`) forwards `asChild` so a `motion.div` can be the animated root. This was not confirmed line-by-line against the live `dialog.tsx` export in PROJECT_DUMP.txt. If it errors on test, fall back to animating an inner `motion.div` _inside_ `DialogContent` rather than via `asChild`.
+- **`ServerError.tsx` illustration is a placeholder**: Stitch's `keystead_500_server_error_2` export references a hosted Google-image URL for its gear+cloud illustration, which isn't a committed project asset. Swapped for an inline emoji (⚙️) until a real SVG/illustration asset is produced.
+- **`index.css` now has a `float` keyframe** (added for 5.7.1's NotFound illustration) — appended after the `@theme` block; harmless but worth knowing it's there if `index.css` is fully rewritten in a future subtask.
+- **`Button.tsx` already includes `active:scale-95`**: per PROJECT_DUMP.txt, the existing Button wrapper (5.5.1) already applies `active:scale-95 transition-transform`. 6.4.1 (next-next subtask) should verify this against Card.tsx's hover-lift requirement rather than assume Button needs new work — likely only Card.tsx needs the hover-lift utility added.
 
 ━━━ END OF PROJECT_CONTEXT.md ━━━

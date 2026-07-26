@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
+import { AnimatePresence } from "framer-motion";
 import { ToastContext, type ToastVariant } from "./toast-context";
 import { Toast } from "@/components/ui/Toast";
 
@@ -31,11 +32,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2">
-        {toasts.map((t) => (
-          <Toast key={t.id} variant={t.variant}>
-            {t.message}
-          </Toast>
-        ))}
+        <AnimatePresence>
+          {toasts.map((t) => (
+            <Toast key={t.id} variant={t.variant}>
+              {t.message}
+            </Toast>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );
