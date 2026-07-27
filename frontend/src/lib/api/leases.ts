@@ -103,4 +103,29 @@ export function getLeaseDocument(id: string) {
   return apiClient.get<{ url: string }>(`/leases/${id}/document`);
 }
 
+export interface LeaseSignatureResult {
+  id: string;
+  leaseId: string;
+  signerId: string;
+  signatureImageUrl: string;
+  ipAddress: string;
+  signedAt: string;
+}
+
+export function signLease(leaseId: string, signatureImageDataUrl: string) {
+  return apiClient.post<{ signature: LeaseSignatureResult }>(`/leases/${leaseId}/sign`, {
+    signatureImageDataUrl,
+  });
+}
+
+export function createStripePaymentIntent(
+  leaseId: string,
+  payload: { amount?: number; paymentId?: string } = {},
+) {
+  return apiClient.post<{ clientSecret: string; paymentId: string }>(
+    `/leases/${leaseId}/payments/stripe-intent`,
+    payload,
+  );
+}
+
 export { ApiError };

@@ -12,6 +12,8 @@ import {
   terminateLease,
   renewLease,
   renewLeaseSchema,
+  signLease,
+  signLeaseSchema,
 } from "../controllers/leaseController";
 
 const router = Router();
@@ -23,5 +25,6 @@ router.post("/", requireAuth, validate(createLeaseSchema), createLease);
 router.patch("/:id", requireAuth, validate(updateLeaseSchema), updateLease);
 router.post("/:id/terminate", requireAuth, terminateLease);
 router.post("/:id/renew", requireAuth, validate(renewLeaseSchema), renewLease);
+router.post("/:id/sign", requireAuth, validate(signLeaseSchema), signLease);
 
 export default router;

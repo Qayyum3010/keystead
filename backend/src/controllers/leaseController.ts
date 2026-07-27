@@ -485,3 +485,63 @@ export async function renewLease(req: Request, res: Response) {
     previousLeaseId: oldLease.id,
   });
 }
+
+// ── Sign lease (7.31.2) — POST /leases/:id/sign ─────────────────────────
+// Records a LeaseSignature row from a captured canvas signature (sent as a
+// base64 PNG data URL). Anyone with access to the lease (tenant or
+// landlord/PM) can sign — the signer is whoever is authenticated, recorded
+// via signerId, so a lease can end up with multiple signature rows if both
+// parties sign. No separate "lease.signedStatus" field exists on the Lease
+// model itself; "signed status" is derived by checking whether any
+// LeaseSignature rows exist for the lease (see getLease below).
+
+export const signLeaseSchema = z.object({
+  signatureImageDataUrl: z
+    .string()
+    .regex(/^data:image\/png;base64,/, "Expected a base64 PNG data URL"),
+});
+
+const LEASE_SIGNATURES_BUCKET = "lease-signatures";
+
+export async function signLease(req: Request, res: Response) {
+  const user = req.user!;
+  const { id: leaseId } = req.params;
+  const { signatureImageDataUrl } = req.body as z.infer<typeof signLeaseSchema>;
+
+  const lease = await prisma.lease.findUnique({ where: { id: leaseId } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  const hasAccess = await userHasLeaseAccess(user, lease.unitId, lease.tenantId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  const base64Data = signatureImageDataUrl.replace(/^data:image\/png;base64,/, "");
+  const buffer = Buffer.from(base64Data, "base64");
+  const path = `${leaseId}/${user.id}-${Date.now()}.png`;
+
+  await uploadBuffer(LEASE_SIGNATURES_BUCKET, path, buffer, "image/png");
+  const signatureImageUrl = await createSignedDownloadUrl(
+    LEASE_SIGNATURES_BUCKET,
+    path,
+    60 * 60 * 24 * 365, // 1 year — signatures are a permanent legal record, not a transient view
+  );
+
+  const ipAddress =
+    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ??
+    req.socket.remoteAddress ??
+    "unknown";
+
+  const signature = await prisma.leaseSignature.create({
+    data: {
+      leaseId,
+      signerId: user.id,
+      signatureImageUrl,
+      ipAddress,
+    },
+  });
+
+  return res.status(201).json({ signature });
+}

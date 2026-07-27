@@ -3,6 +3,10 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import TenantLayout from "@/layouts/TenantLayout";
 import TenantDashboard from "@/pages/TenantDashboard";
 import TenantLeaseView from "@/pages/TenantLeaseView";
+import TenantPayments from "@/pages/TenantPayments";
+import MakePayment from "@/pages/MakePayment";
+import PaymentSuccess from "@/pages/PaymentSuccess";
+import LeaseSignature from "@/pages/LeaseSignature";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -27,8 +31,10 @@ export function TenantRoutes() {
       >
         <Route path="/portal" element={<TenantDashboard />} />
         <Route path="/portal/lease" element={<TenantLeaseView />} />
-        <Route path="/portal/payments" element={<Placeholder label="Payments" />} />
-        <Route path="/portal/payments/pay" element={<Placeholder label="Pay Rent" />} />
+        <Route path="/portal/lease/:id/sign" element={<LeaseSignature />} />
+        <Route path="/portal/payments" element={<TenantPayments />} />
+        <Route path="/portal/payments/pay" element={<MakePayment />} />
+        <Route path="/portal/payments/success" element={<PaymentSuccess />} />
         <Route path="/portal/maintenance" element={<Placeholder label="Maintenance" />} />
         <Route
           path="/portal/maintenance/new"
