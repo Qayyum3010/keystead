@@ -43,6 +43,24 @@ export async function listUnits(req: Request, res: Response) {
   return res.json({ units });
 }
 
+
+export async function getUnit(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const unit = await prisma.unit.findUnique({ where: { id } });
+  if (!unit) {
+    return res.status(404).json({ error: "Unit not found" });
+  }
+
+  const hasAccess = await userHasPropertyAccess(user, unit.propertyId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this property" });
+  }
+
+  return res.json({ unit });
+}
+
 // POST /units
 export async function createUnit(req: Request, res: Response) {
   const user = req.user!;

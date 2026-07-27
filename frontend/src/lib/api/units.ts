@@ -32,6 +32,10 @@ export function listUnits(propertyId: string) {
   return apiClient.get<{ units: Unit[] }>(`/units?propertyId=${propertyId}`);
 }
 
+export function getUnit(id: string) {
+  return apiClient.get<{ unit: Unit }>(`/units/${id}`);
+}
+
 export function createUnit(payload: CreateUnitPayload) {
   return apiClient.post<{ unit: Unit }>("/units", payload);
 }

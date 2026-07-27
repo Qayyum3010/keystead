@@ -6,6 +6,10 @@ import LandlordDashboard from "@/pages/LandlordDashboard";
 import PropertiesList from "@/pages/PropertiesList";
 import PropertyForm from "@/pages/PropertyForm";
 import PropertyDetail from "@/pages/PropertyDetail";
+import UnitDetail from "@/pages/UnitDetail";
+import LeasesList from "@/pages/LeasesList";
+import CreateLease from "@/pages/CreateLease";
+import LeaseDetail from "@/pages/LeaseDetail";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -41,10 +45,10 @@ export function LandlordRoutes() {
         <Route path="/properties/new" element={<PropertyForm />} />
         <Route path="/properties/:id" element={<PropertyDetail />} />
         <Route path="/properties/:id/edit" element={<PropertyForm />} />
-        <Route path="/units/:id" element={<Placeholder label="Unit Detail" />} />
-        <Route path="/leases" element={<Placeholder label="Leases" />} />
-        <Route path="/leases/new" element={<Placeholder label="Create Lease" />} />
-        <Route path="/leases/:id" element={<Placeholder label="Lease Detail" />} />
+        <Route path="/units/:id" element={<UnitDetail />} />
+        <Route path="/leases" element={<LeasesList />} />
+        <Route path="/leases/new" element={<CreateLease />} />
+        <Route path="/leases/:id" element={<LeaseDetail />} />
         <Route path="/payments" element={<Placeholder label="Payments" />} />
         <Route path="/maintenance" element={<Placeholder label="Maintenance Queue" />} />
         <Route
