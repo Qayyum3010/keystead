@@ -30,6 +30,7 @@ model User {
   phone             String?
   role              UserRole
   preferredLanguage String   @default("en") @map("preferred_language")
+  notificationPreferences Json     @default("{\"masterEmail\":true,\"rentReminders\":true,\"paymentReceipts\":true,\"maintenanceUpdates\":true,\"leaseExpiry\":true,\"teamInvites\":true}") @map("notification_preferences")
   emailVerified     Boolean  @default(false) @map("email_verified")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")

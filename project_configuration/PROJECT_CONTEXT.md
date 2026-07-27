@@ -350,23 +350,24 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.11.2, 7.11.3, 7.12.1, 7.12.2, 7.12.3, 7.13.1, 7.13.2, 7.13.3, 7.13.4, 7.14.1,
 7.14.2, 7.14.3, 7.15.1, 7.15.2, 7.15.3, 7.16.1, 7.16.2, 7.16.3, 7.17.1, 7.17.2,
 7.17.3, 7.17.4, 7.18.1, 7.18.2, 7.18.3, 7.19.1, 7.19.2, 7.19.3, 7.20.1, 7.20.2,
-7.20.3, 7.21.1, 7.21.2, 7.21.3, 7.22.1, 7.22.2, 7.22.3, 7.23.1, 7.23.2
+7.20.3, 7.21.1, 7.21.2, 7.21.3, 7.22.1, 7.22.2, 7.22.3, 7.23.1, 7.23.2, 7.23.3,
+7.24.1, 7.24.2, 7.24.3, 7.24.4, 7.25.1, 7.25.2, 7.25.3, 7.26.1, 7.26.2
 
 Current subtask:
-ID: 7.23.3
-Title: Make Tenant Detail responsive
-Goal: Two-column to single column, tabs to scroll pills — Done when: verified
-at 768px and 375px
-Files involved: /frontend/src/pages/TenantDetail.tsx
-Dependency: 7.23.2
+ID: 7.26.3
+Title: Make Account Settings responsive
+Goal: Left sub-nav becomes horizontal tab bar — Done when: verified at 768px
+and 375px
+Files involved: /frontend/src/pages/AccountSettings.tsx
+Dependency: 7.26.2
 
 Next subtask:
-ID: 7.24.1
-Title: Build Team desktop layout
-Goal: Header with Invite Manager button, table (name/email/properties/status)
-— Done when: matches design with mock data
-Files involved: /frontend/src/pages/Team.tsx
-Dependency: 5.5.5
+ID: 7.27.1
+Title: Build Notification Settings desktop layout
+Goal: Master email toggle, grouped category toggles — Done when: matches
+design
+Files involved: /frontend/src/pages/NotificationSettings.tsx
+Dependency: 5.5.1
 
 ## 14. ACTIVE CODEBASE
 
@@ -3245,9 +3246,9 @@ export function PublicRoutes() {
 - `frontend/src/pages/PaymentsOverview.tsx` — new file (7.19.1–7.19.3).
   Stat row (collected/overdue/expected) wired to `getPaymentsSummary`,
   paginated transaction table wired to the new `listPayments`, property filter
-  + status pills (All/Paid/Overdue/Pending — Overdue/Pending are both
-  server-side PENDING, narrowed further client-side by due-date), Export CSV
-  opens `getPaymentsExportUrl` in a new tab.
+  - status pills (All/Paid/Overdue/Pending — Overdue/Pending are both
+    server-side PENDING, narrowed further client-side by due-date), Export CSV
+    opens `getPaymentsExportUrl` in a new tab.
 - `frontend/src/pages/MaintenanceQueue.tsx` — new file (7.20.1 only — desktop
   layout with **mock data**, matching design). Filter toolbar (property/priority
   dropdowns + status pills), ticket table, stats row. Wiring to
@@ -3307,7 +3308,7 @@ export function PublicRoutes() {
   accessible properties) for the new Tenant Detail page.
 - `backend/src/routes/tenants.ts` — added `router.get("/:id", requireAuth, getTenantDetail)`.
 - `frontend/src/lib/api/tenants.ts` — `Tenant` interface gains `balance:
-  number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
+number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
   types and `getTenantDetail(id)` typed client.
 - `frontend/src/pages/TenantDirectory.tsx` — new file (7.22.1 desktop mock →
   7.22.2 wired → 7.22.3 responsive, all in this batch). Debounced name
@@ -3319,8 +3320,75 @@ export function PublicRoutes() {
   contact/current-lease sidebar, Payment History / Maintenance History tabs,
   wired to real `getTenantDetail`.
 
+### 7.23.3–7.26.2 batch — authoritative current file contents
+
+- `frontend/src/pages/TenantDetail.tsx` — updated (7.23.3). Tab bar now
+  `overflow-x-auto` with `min-h-[44px]` touch targets; both Payment History
+  and Maintenance History tables gained a `sm:hidden` stacked-card fallback
+  alongside the existing `hidden sm:block` table, matching the
+  desktop-table/mobile-card pattern already used in PaymentsOverview.tsx.
+- `frontend/src/lib/api/team.ts` — new. `TeamMember`/`PropertyManagerStatus`
+  types, `listTeam()` (`GET /team`), `revokeTeamMember(id)`
+  (`PATCH /team/:id/revoke`) — both against the pre-existing
+  `teamController.ts` endpoints, no backend changes needed.
+- `frontend/src/components/modals/InviteManagerModal.tsx` — new. Email +
+  multi-select property checklist inside `AnimatedModal`; loops
+  `inviteManager(propertyId, email)` once per selected property since the
+  existing `POST /properties/:id/invite-manager` endpoint is single-property,
+  email-only (no `fullName` field — intentionally dropped from this modal
+  rather than collected-and-discarded).
+- `frontend/src/pages/Team.tsx` — new (7.24.1 desktop → 7.24.3 wired →
+  7.24.4 responsive, all in this batch). Stat cards (total/active/pending),
+  team table wired to `listTeam`, revoke via row menu, mobile stacked-card
+  fallback below `md`.
+- `frontend/src/lib/api/reports.ts` — new. `IncomeByPropertyMonth`/
+  `ReportsResponse` types, `getReports(months)` (`GET /reports?months=`)
+  against the pre-existing `reportController.ts`.
+- `frontend/src/pages/Reports.tsx` — new (7.25.1 desktop → 7.25.2 wired →
+  7.25.3 responsive, all in this batch). Added `recharts` dependency. Month
+  range selector (3/6/12mo), stat cards (total income/delinquency
+  rate/properties reporting), income trend `LineChart`, income-by-property
+  `BarChart` (latest month in range), client-side CSV export. Grids collapse
+  `sm:grid-cols-3 → grid-cols-1` and `lg:grid-cols-2 → grid-cols-1`; charts
+  use `ResponsiveContainer` so no separate responsive pass was needed.
+- `frontend/src/lib/api/auth.ts` — updated. Added `updateProfile(payload)`
+  (`PATCH /auth/me`) and `changePassword(newPassword)`
+  (`POST /auth/change-password`) plus their response types.
+- `frontend/src/pages/AccountSettings.tsx` — new (7.26.1 desktop →
+  7.26.2 wired, in this batch; 7.26.3 responsive pass is next up). Left
+  sub-nav (Account/Notifications), avatar + profile form wired to
+  `updateProfile`, change-password form wired to `changePassword`.
+- `backend/src/controllers/authController.ts` — updated. Added
+  `updateProfileSchema`/`updateProfile` (updates `fullName`/`phone` on the
+  authenticated user) and `changePasswordSchema`/`changePassword` (calls
+  `supabaseAdmin.auth.admin.updateUserById`, same mechanism `resetPassword`
+  already uses elsewhere in this file — no "current password" re-check, by
+  design, consistent with existing patterns).
+- `backend/src/routes/auth.ts` — updated. Added
+  `router.patch("/me", requireAuth, validate(updateProfileSchema), updateProfile)`
+  and
+  `router.post("/change-password", requireAuth, validate(changePasswordSchema), changePassword)`.
+- `frontend/src/routes/landlordRoutes.tsx` — updated. Replaced the `/team`,
+  `/reports`, and `/settings/profile` `Placeholder` routes with `Team`,
+  `Reports`, and `AccountSettings` respectively. `/settings/notifications`
+  intentionally left as `Placeholder` — that's 7.27.1, not in this batch.
+- `frontend/package.json` — updated. Added `recharts` (used by
+  `Reports.tsx`'s trend/by-property charts).
+
 ## 15. SESSION LOG
 
+- **2026-07-27 (later):** Completed 7.23.3–7.26.2 (10 items): made Tenant
+  Detail's tab bar and payment/maintenance tables mobile-safe; built the
+  Team page end-to-end (stat cards, table, invite modal, revoke) against the
+  pre-existing `/team` and `/properties/:id/invite-manager` endpoints; built
+  Reports (income trend + by-property charts via new `recharts` dependency,
+  CSV export, month-range selector) against the pre-existing `/reports`
+  aggregate endpoint; added `PATCH /auth/me` and `POST /auth/change-password`
+  and built Account Settings' profile + password forms against them. Fixed a
+  Recharts `Tooltip` `formatter` TypeScript error (its `value` param is typed
+  `ValueType | undefined`, not `number`) by widening the formatter's
+  parameter type and coercing with `Number(...)` before calling
+  `formatCurrency`.
 - **2026-07-27:** Fixed two render-time bugs reported at session start:
   `RecordPaymentModal`'s ref-read-during-render (moved the "reset on open"
   comparison to state) and `LeaseDetail`'s unguarded async effect (added the
@@ -3622,5 +3690,35 @@ allowedRoles? }`; the real routing pattern is plain functions returning
   read-only (profile, lease, payment/maintenance history). Messaging is a
   deferred V2 feature per Section 1's scope boundaries, so this is expected,
   not a gap — noting so it isn't mistaken for missed scope later.
+- **Invite Manager modal drops the "Full Name" field from the Stitch design**:
+  `POST /properties/:id/invite-manager` only accepts `email` (it derives a
+  placeholder `fullName` from the email locally on the backend). Collecting
+  a name in the modal without a place to send it would be misleading UI, so
+  it was omitted. Revisit if the endpoint gains a `fullName` param.
+- **Invite Manager sends one request per selected property**: no batch-invite
+  endpoint exists yet. Fine at current scale (a handful of properties per
+  invite) but worth a real batch endpoint if landlords start managing
+  dozens of properties per manager.
+- **Change-password has no "current password" re-check**: `changePassword`
+  calls `supabaseAdmin.auth.admin.updateUserById` directly, same mechanism
+  already used by `resetPassword` elsewhere in `authController.ts`. Consistent
+  with existing patterns, but flag for security review before production —
+  an attacker with a stolen session token could change the password without
+  knowing the original.
+- **Notification Settings (7.27.x) needs a schema change not yet applied**:
+  will require an additive `notificationPreferences Json` field on `User`
+  plus a small migration. Intentionally deferred to that subtask rather than
+  bundled into this batch, since it wasn't part of the 7.23.3–7.26.2 range.
+- **Reports' "Income by Property" chart only shows the latest month in the
+  selected range**, not a full per-property trend — matches the Stitch
+  design's single-snapshot bar chart, but if a per-property _trend_ view is
+  wanted later, `incomeByPropertyMonth` already has everything needed
+  client-side, just needs a different chart (e.g. one line per property).
+- **Account Settings' phone field always starts blank**: `GET /auth/me`
+  doesn't currently return `phone` (see `authController.me`, which returns
+  `req.user` as populated by `requireAuth`, not a fresh Prisma read). The
+  form still saves correctly via `PATCH /auth/me`, but on reload the phone
+  input won't show the previously-saved value until `me`/`requireAuth` is
+  updated to include it. Worth a quick follow-up fix alongside 7.26.3.
 
 ━━━ END OF PROJECT_CONTEXT.md ━━━

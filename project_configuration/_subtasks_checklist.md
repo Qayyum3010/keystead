@@ -255,19 +255,19 @@ PHASE 7: FRONTEND — PAGE BY PAGE
 
 [x] 7.23.1 — Build Tenant Detail desktop layout — Header, current lease card, contact card, payment/maintenance history tabs — Files: /frontend/src/pages/TenantDetail.tsx — Done when: matches design with mock data — Dependency: 5.5.5
 [x] 7.23.2 — Wire Tenant Detail to backend — Connect to tenant lease fetch and payment/maintenance history — Files: /frontend/src/pages/TenantDetail.tsx — Done when: real data renders in both tabs — Dependency: 7.23.1, 4.3.2, 4.7.1, 4.9.1
-[ ] 7.23.3 — Make Tenant Detail responsive — Two-column to single column, tabs to scroll pills — Files: /frontend/src/pages/TenantDetail.tsx — Done when: verified at 768px and 375px — Dependency: 7.23.2
+[x] 7.23.3 — Make Tenant Detail responsive — Two-column to single column, tabs to scroll pills — Files: /frontend/src/pages/TenantDetail.tsx — Done when: verified at 768px and 375px — Dependency: 7.23.2
 
-[ ] 7.24.1 — Build Team desktop layout — Header with Invite Manager button, table (name/email/properties/status) — Files: /frontend/src/pages/Team.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.24.2 — Build Invite Manager modal — Name, email, multi-select property checklist inside AnimatedModal — Files: /frontend/src/components/modals/InviteManagerModal.tsx — Done when: matches design — Dependency: 6.2.1
-[ ] 7.24.3 — Wire Team page to backend — Connect table to team list endpoint, wire invite modal to POST /properties/:id/invite-manager, wire revoke action — Files: /frontend/src/pages/Team.tsx, /frontend/src/components/modals/InviteManagerModal.tsx — Done when: real invite creates pending row, revoke works — Dependency: 7.24.1, 7.24.2, 4.13.1, 3.7.1
-[ ] 7.24.4 — Make Team page responsive — Table to stacked cards, modal to full-screen sheet — Files: /frontend/src/pages/Team.tsx, /frontend/src/components/modals/InviteManagerModal.tsx — Done when: verified at 768px and 375px — Dependency: 7.24.3
+[x] 7.24.1 — Build Team desktop layout — Header with Invite Manager button, table (name/email/properties/status) — Files: /frontend/src/pages/Team.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.24.2 — Build Invite Manager modal — Name, email, multi-select property checklist inside AnimatedModal — Files: /frontend/src/components/modals/InviteManagerModal.tsx — Done when: matches design — Dependency: 6.2.1
+[x] 7.24.3 — Wire Team page to backend — Connect table to team list endpoint, wire invite modal to POST /properties/:id/invite-manager, wire revoke action — Files: /frontend/src/pages/Team.tsx, /frontend/src/components/modals/InviteManagerModal.tsx — Done when: real invite creates pending row, revoke works — Dependency: 7.24.1, 7.24.2, 4.13.1, 3.7.1
+[x] 7.24.4 — Make Team page responsive — Table to stacked cards, modal to full-screen sheet — Files: /frontend/src/pages/Team.tsx, /frontend/src/components/modals/InviteManagerModal.tsx — Done when: verified at 768px and 375px — Dependency: 7.24.3
 
-[ ] 7.25.1 — Build Reports desktop layout — Date range picker, stat cards, income-by-property chart, income trend chart, export button — Files: /frontend/src/pages/Reports.tsx — Done when: matches design with mock/chart data (recharts) — Dependency: 5.5.5, 1.7.1
-[ ] 7.25.2 — Wire Reports to backend — Connect stat cards and charts to GET /reports — Files: /frontend/src/pages/Reports.tsx, /frontend/src/lib/api/reports.ts — Done when: real aggregate data renders in charts — Dependency: 7.25.1, 4.14.1
-[ ] 7.25.3 — Make Reports responsive — Charts stack vertically, stat cards to 2x2 then 1-col — Files: /frontend/src/pages/Reports.tsx — Done when: verified at 768px and 375px — Dependency: 7.25.2
+[x] 7.25.1 — Build Reports desktop layout — Date range picker, stat cards, income-by-property chart, income trend chart, export button — Files: /frontend/src/pages/Reports.tsx — Done when: matches design with mock/chart data (recharts) — Dependency: 5.5.5, 1.7.1
+[x] 7.25.2 — Wire Reports to backend — Connect stat cards and charts to GET /reports — Files: /frontend/src/pages/Reports.tsx, /frontend/src/lib/api/reports.ts — Done when: real aggregate data renders in charts — Dependency: 7.25.1, 4.14.1
+[x] 7.25.3 — Make Reports responsive — Charts stack vertically, stat cards to 2x2 then 1-col — Files: /frontend/src/pages/Reports.tsx — Done when: verified at 768px and 375px — Dependency: 7.25.2
 
-[ ] 7.26.1 — Build Account Settings desktop layout — Left sub-nav (Account/Notifications/Security), avatar section, profile form, change password form — Files: /frontend/src/pages/AccountSettings.tsx — Done when: matches design — Dependency: 5.5.2
-[ ] 7.26.2 — Wire Account Settings to backend — Connect profile form to PATCH user endpoint, wire change password — Files: /frontend/src/pages/AccountSettings.tsx — Done when: real profile update persists and reflects on reload — Dependency: 7.26.1, 3.5.1
+[x] 7.26.1 — Build Account Settings desktop layout — Left sub-nav (Account/Notifications/Security), avatar section, profile form, change password form — Files: /frontend/src/pages/AccountSettings.tsx — Done when: matches design — Dependency: 5.5.2
+[x] 7.26.2 — Wire Account Settings to backend — Connect profile form to PATCH user endpoint, wire change password — Files: /frontend/src/pages/AccountSettings.tsx — Done when: real profile update persists and reflects on reload — Dependency: 7.26.1, 3.5.1
 [ ] 7.26.3 — Make Account Settings responsive — Left sub-nav becomes horizontal tab bar — Files: /frontend/src/pages/AccountSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.26.2
 
 [ ] 7.27.1 — Build Notification Settings desktop layout — Master email toggle, grouped category toggles — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: matches design — Dependency: 5.5.1

@@ -71,14 +71,18 @@ export default function AccountSettings() {
       </h1>
 
       <div className="flex flex-col md:flex-row gap-6">
-        {/* Sub-nav: vertical on desktop, horizontal tab bar on mobile/tablet */}
-        <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible md:w-48 shrink-0 border-b md:border-b-0 md:border-r border-outline-variant pb-2 md:pb-0 md:pr-4">
+        {/* Sub-nav: horizontal scrollable tab bar on mobile/tablet, vertical sidebar on desktop */}
+        <nav
+          aria-label="Account settings sections"
+          className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible md:w-48 shrink-0 border-b md:border-b-0 md:border-r border-outline-variant pb-2 md:pb-0 md:pr-4"
+        >
           {SUB_NAV.map((item) => {
             const active = location.pathname === item.path;
             return (
               <Link
                 key={item.path}
                 to={item.path}
+                aria-current={active ? "page" : undefined}
                 className={`px-4 py-2.5 min-h-[44px] flex items-center rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors ${
                   active
                     ? "bg-primary text-on-primary"
