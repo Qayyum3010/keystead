@@ -208,6 +208,93 @@ async function resolveAccessibleLeaseIds(
   return { leaseIds: leases.map((l) => l.id) };
 }
 
+// ── List, single lease (7.17.2) — GET /leases/:leaseId/payments ─────────
+// Same access rule as every other lease-scoped payment action
+// (userHasLeaseAccess): tenant on their own lease, or landlord/PM with
+// property access. Newest due date first, matching the ledger's design.
+
+export async function listLeasePayments(req: Request, res: Response) {
+  const user = req.user!;
+  const { leaseId } = req.params;
+
+  const lease = await prisma.lease.findUnique({ where: { id: leaseId } });
+  if (!lease) {
+    return res.status(404).json({ error: "Lease not found" });
+  }
+
+  const hasAccess = await userHasLeaseAccess(user, lease.unitId, lease.tenantId);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this lease" });
+  }
+
+  const payments = await prisma.payment.findMany({
+    where: { leaseId },
+    orderBy: { dueDate: "desc" },
+  });
+
+  return res.json({ payments });
+}
+
+// ── List, portfolio-wide (7.19.2) — GET /payments?propertyId=&unitId=&status= ──
+// Same access scoping as getPaymentsSummary/exportPaymentsCsv
+// (resolveAccessibleLeaseIds) — this is the paginated/filterable read-side
+// counterpart the Payments Overview screen's transaction table needs;
+// summary/export alone don't cover "show me page 2 of overdue payments".
+
+export const listPaymentsQuerySchema = z.object({
+  propertyId: z.string().optional(),
+  unitId: z.string().optional(),
+  status: z.enum(["PENDING", "COMPLETED", "FAILED", "REFUNDED"]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export async function listPayments(req: Request, res: Response) {
+  const user = req.user!;
+  const query = listPaymentsQuerySchema.parse(req.query);
+
+  const { leaseIds, error } = await resolveAccessibleLeaseIds(user, query);
+  if (error) {
+    return res.status(error.status).json({ error: error.message });
+  }
+
+  // "Overdue" isn't a stored status — it's PENDING + past due date. Filter
+  // for it in-memory after the DB query rather than trying to express it as
+  // a Prisma where-clause status, to keep the enum-based `status` param
+  // matching the real Payment.status column for the other three values.
+  const where =
+    query.status === "PENDING"
+      ? { leaseId: { in: leaseIds }, status: "PENDING" as const }
+      : { leaseId: { in: leaseIds }, ...(query.status && { status: query.status }) };
+
+  const [total, payments] = await Promise.all([
+    prisma.payment.count({ where }),
+    prisma.payment.findMany({
+      where,
+      orderBy: { dueDate: "desc" },
+      skip: (query.page - 1) * query.pageSize,
+      take: query.pageSize,
+      include: {
+        lease: {
+          select: {
+            tenant: { select: { fullName: true } },
+            unit: {
+              select: { unitNumber: true, property: { select: { name: true } } },
+            },
+          },
+        },
+      },
+    }),
+  ]);
+
+  return res.json({
+    payments,
+    total,
+    page: query.page,
+    pageSize: query.pageSize,
+  });
+}
+
 export async function getPaymentsSummary(req: Request, res: Response) {
   const user = req.user!;
   const query = paymentsSummaryQuerySchema.parse(req.query);

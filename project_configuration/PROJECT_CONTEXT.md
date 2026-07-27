@@ -334,7 +334,7 @@ INSTRUCTION FOR AI when building any frontend screen or component:
 
 ## 13. CURRENT PROGRESS
 
-Last updated: 2026-07-26
+Last updated: 2026-07-27
 
 Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.1, 0.9.1,
 0.10.1, 1.1.1–1.14.1 (all), 2.1.1–2.13.1 (all), 3.1.1, 3.1.2, 3.2.1, 3.3.1, 3.4.1, 3.5.1,
@@ -347,29 +347,65 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1, 6.3.1, 6.4.1, 6.5.1, 7.1.1, 7.1.2, 7.2.1, 7.2.2,
 7.3.1, 7.3.2, 7.3.3, 7.4.1, 7.4.2, 7.4.3, 7.5.1, 7.5.2, 7.5.3, 7.6.1, 7.6.2, 7.6.3, 7.7.1,
 7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3, 7.9.1, 7.9.2, 7.9.3, 7.10.1, 7.10.2, 7.10.3, 7.11.1,
-7.11.2, 7.11.3, 7.12.1, 7.12.2, 7.12.3, 7.13.1, 7.13.2, 7.13.3, 7.13.4
+7.11.2, 7.11.3, 7.12.1, 7.12.2, 7.12.3, 7.13.1, 7.13.2, 7.13.3, 7.13.4, 7.14.1,
+7.14.2, 7.14.3, 7.15.1, 7.15.2, 7.15.3, 7.16.1, 7.16.2, 7.16.3, 7.17.1, 7.17.2,
+7.17.3, 7.17.4, 7.18.1, 7.18.2, 7.18.3, 7.19.1, 7.19.2, 7.19.3, 7.20.1
 
 Current subtask:
-ID: 7.14.1
-Title: Build Unit Detail desktop layout
-Goal: Header with status badge, current lease card, unit specs card, tabs
-(Lease History/Maintenance History) — Files: /frontend/src/pages/UnitDetail.tsx
-— Done when: matches design with mock data
-Files involved: /frontend/src/pages/UnitDetail.tsx
-Dependency: 5.5.5
+ID: 7.20.2
+Title: Wire Maintenance Queue to backend
+Goal: Connect table to GET /maintenance-requests with filters — Done when:
+real tickets render, filters work
+Files involved: /frontend/src/pages/MaintenanceQueue.tsx, /frontend/src/lib/api/maintenance.ts
+Dependency: 7.20.1, 4.9.1
 
 Next subtask:
-ID: 7.14.2
-Title: Wire Unit Detail to backend
-Goal: Connect to GET /units/:id, current lease fetch, history tabs — Files:
-/frontend/src/pages/UnitDetail.tsx, /frontend/src/lib/api/units.ts — Done
-when: real unit data and history render
-Files involved: /frontend/src/pages/UnitDetail.tsx, /frontend/src/lib/api/units.ts
-Dependency: 7.14.1, 4.2.1, 4.3.2
+ID: 7.20.3
+Title: Make Maintenance Queue responsive
+Goal: Table to stacked cards with prominent badges — Done when: verified at
+768px and 375px
+Files involved: /frontend/src/pages/MaintenanceQueue.tsx
+Dependency: 7.20.2
 
 ## 14. ACTIVE CODEBASE
 
-[Everything previously listed remains unchanged and live. New/changed in 7.10.1–7.13.4 batch:]
+[Everything previously listed remains unchanged and live. New/changed in 7.14.1–7.17.1 batch:]
+
+- `backend/src/controllers/unitController.ts` — added `getUnit` (GET /units/:id
+  single-unit lookup with `userHasPropertyAccess` check, 404/403 handling),
+  same gap category as the earlier missing `GET /properties/:id`.
+- `backend/src/routes/units.ts` — full rewrite, adds `router.get("/:id", requireAuth, getUnit)`.
+  No `index.ts` changes needed, `/units` already mounted.
+- `frontend/src/lib/api/units.ts` — added `getUnit(id)` typed client.
+- `frontend/src/lib/api/leases.ts` — new file. `Lease`/`LeaseStatus`/`LateFeeType`
+  types, `listLeases`, `getLease`, `createLease`, `terminateLease`, `renewLease`,
+  `getLeaseDocument` typed clients.
+- `frontend/src/lib/api/tenants.ts` — new file. `Tenant` type (joins tenant
+  name/email/phone onto lease + unit + property), `listTenants({propertyId?, search?})`
+  against the existing `GET /tenants` endpoint.
+- `frontend/src/pages/UnitDetail.tsx` — new file (7.14.1–7.14.3, desktop + responsive
+  in one pass). Breadcrumb, header with status badge, 55/45 grid (Current Lease card
+  with vacant-state CTA + Unit Specs card on left, Quick Info card on right), Lease
+  History/Maintenance History tabs reusing `PropertyDetail.tsx`'s table-to-cards
+  pattern. Maintenance History tab is a placeholder pending Phase 7's Maintenance
+  Queue screens. Wired to real `getUnit`, `listProperties`, `listLeases`, `listTenants`.
+- `frontend/src/pages/LeasesList.tsx` — new file (7.15.1–7.15.3). Status filter
+  pills (All/Active/Expired/Terminated), property dropdown, tenant-name search,
+  desktop table / mobile stacked cards, row click navigates to `/leases/:id`.
+  Wired to real `listLeases`, `listProperties`, `listTenants`.
+- `frontend/src/pages/CreateLease.tsx` — new file (7.16.1–7.16.3). Unit selector
+  (with unit-spec preview), tenant name/email, lease term fields, toggleable late-fee
+  section (flat/percent), mobile sticky bottom submit bar. Supports `?unitId=`
+  pre-fill from Unit Detail's "Create Lease" CTA. Wired to real `createLease`,
+  redirects to `/leases/:id` on success and shows a tenant-invite-sent toast.
+- `frontend/src/pages/LeaseDetail.tsx` — new file (7.17.1 only — desktop layout with
+  **mock data**, matching design). Header with avatar/status/lease-progress bar,
+  45/55 grid (Lease Terms + Document card on left, Payment Ledger table +
+  Record Payment button on right). Wiring to `GET /leases/:id`, the real payment
+  ledger, and the Terminate/Renew "..." menu is explicitly deferred to 7.17.2–7.17.3.
+- `frontend/src/routes/landlordRoutes.tsx` — full rewrite. `/units/:id`, `/leases`,
+  `/leases/new`, `/leases/:id` now render `UnitDetail`, `LeasesList`, `CreateLease`,
+  `LeaseDetail` respectively instead of `Placeholder`.
 
 - `frontend/src/lib/api/dashboard.ts` — new file. `getLandlordDashboard()` typed
   client for `GET /dashboard/landlord`.
@@ -3175,8 +3211,68 @@ export function PublicRoutes() {
 }
 ```
 
+[New/changed in 7.17.2–7.20.1 batch:]
+
+- `backend/src/controllers/paymentController.ts` — added `listLeasePayments`
+  (GET /leases/:leaseId/payments — same access rule as the other lease-scoped
+  payment actions) and `listPayments` (GET /payments?propertyId=&unitId=&status=&page=&pageSize=
+  — paginated/filterable read-side counterpart to the existing summary/export
+  endpoints, same `resolveAccessibleLeaseIds` scoping). Both fill the same
+  category of gap as the earlier missing `GET /units/:id`.
+- `backend/src/routes/payments.ts` — full rewrite, adds `router.get("/", ...)`
+  and `leasePaymentsRouter.get("/", ...)`.
+- `frontend/src/lib/api/leases.ts` — added `Payment`/`PaymentType`/`PaymentMethod`/
+  `PaymentStatus` types and `getLeasePayments(leaseId)` typed client.
+- `frontend/src/lib/api/payments.ts` — full rewrite. Adds `PaymentWithLeaseInfo`,
+  `listPayments(...)`, `getPaymentsExportUrl(...)` (opened directly via
+  `window.open` rather than through `apiClient`, since the export endpoint
+  returns a CSV file stream, not JSON), and `createManualPayment(leaseId, payload)`.
+- `frontend/src/pages/LeaseDetail.tsx` — full rewrite from 7.17.1's mock-data
+  version (7.17.2–7.17.4). Wired to `getLease`, `getLeasePayments`,
+  `getLeaseDocument`; lease-progress percentage is now computed from real
+  `startDate`/`endDate` instead of the mock's hardcoded 58%. "..." menu wires
+  `terminateLease`/`renewLease` behind a lightweight inline confirm banner
+  (a fuller `AnimatedModal` confirmation is deferred to 12.4.3, already on the
+  checklist, so this isn't duplicated work). Opens the new `RecordPaymentModal`.
+- `frontend/src/components/modals/RecordPaymentModal.tsx` — new file
+  (7.18.1–7.18.3, all three folded into one file since they're the same
+  component). Amount/method/type/date/notes fields, wired to
+  `createManualPayment` → `POST /leases/:leaseId/payments/manual`, calls an
+  `onRecorded` callback so the ledger refreshes without a page reload.
+  `h-full`/no-rounding below `sm:` makes it a full-screen sheet on mobile by
+  default rather than needing a separate responsive pass.
+- `frontend/src/pages/PaymentsOverview.tsx` — new file (7.19.1–7.19.3).
+  Stat row (collected/overdue/expected) wired to `getPaymentsSummary`,
+  paginated transaction table wired to the new `listPayments`, property filter
+  + status pills (All/Paid/Overdue/Pending — Overdue/Pending are both
+  server-side PENDING, narrowed further client-side by due-date), Export CSV
+  opens `getPaymentsExportUrl` in a new tab.
+- `frontend/src/pages/MaintenanceQueue.tsx` — new file (7.20.1 only — desktop
+  layout with **mock data**, matching design). Filter toolbar (property/priority
+  dropdowns + status pills), ticket table, stats row. Wiring to
+  `GET /maintenance-requests` is 7.20.2, next up.
+- `frontend/src/routes/landlordRoutes.tsx` — `/payments` and `/maintenance`
+  now render `PaymentsOverview` and `MaintenanceQueue` instead of `Placeholder`.
+
 ## 15. SESSION LOG
 
+- **2026-07-27:** Completed 7.17.2–7.20.1 (10 items): finished Lease Detail
+  (real data, Terminate/Renew actions, responsive), Record Payment modal
+  (build/wire/responsive in one file), Payments Overview (build/wire/
+  responsive), and Maintenance Queue's desktop layout (mock data — wiring
+  next). Filled two more `GET /units/:id`-category gaps: added
+  `GET /leases/:leaseId/payments` and a paginated `GET /payments` list
+  endpoint, since only `/payments/summary` and `/payments/export` existed
+  before. Deferred a full confirmation-modal treatment for Terminate/Renew
+  to 12.4.3 (already on the checklist) in favor of a lightweight inline
+  confirm banner, to avoid duplicating that later work.
+- **2026-07-27:** Completed 7.14.1–7.17.1 (10 items): Unit Detail (build/wire/
+  responsive), Leases List (build/wire/responsive), Create Lease (build/wire/
+  responsive), and Lease Detail's desktop layout (mock data — wiring is next).
+  Added the missing `GET /units/:id` endpoint (`unitController.getUnit`) and two
+  new typed API clients (`leases.ts`, `tenants.ts`). Reused `PropertyDetail.tsx`'s
+  tabs + table-to-cards responsive pattern for Unit Detail's history tabs and
+  Leases List's table, for visual consistency with 7.10–7.13.
 - **2026-07-27:** Completed 7.10.1–7.10.3 (Landlord Dashboard) and
   7.11.1–7.13.4 (Properties List, Property Form create/edit/delete,
   Property Detail with Units/Financials tabs), all wired to real backend
@@ -3294,6 +3390,28 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- **Maintenance Queue (7.20.1) currently renders mock data only**: real
+  wiring to `GET /maintenance-requests?propertyId=&unitId=&status=` is
+  7.20.2, next up — the stats row (Open Cases/In Progress/Avg Resolution/
+  Tenant Satisfaction) is entirely hardcoded and has no backing endpoint yet
+  at all; a real aggregation may need a small new endpoint when reached.
+- **Terminate/Renew confirmation is a lightweight inline banner, not a full
+  modal**: satisfies 7.17.3's literal requirement ("both actions work
+  against real API") but the checklist's 12.4.3 ("Add confirmation modal to
+  Terminate Lease") is real follow-up work, not yet done — don't treat
+  7.17.3 as having already covered it.
+- **Lease progress percentage is now computed client-side** from
+  `startDate`/`endDate` (replacing 7.17.1's hardcoded mock 58%) — correct for
+  ACTIVE leases; not shown for EXPIRED/TERMINATED ones (progress bar is
+  simply hidden for those, matching the design's intent of only showing
+  progress on a currently-running lease).
+- **Maintenance History tab on Unit Detail is a placeholder**: no maintenance
+  data source is wired in yet; real content lands with the Maintenance Queue
+  screens later in Phase 7 (7.20.x–7.21.x).
+- **`Payment.method` placeholder gap may affect Record Payment validation**:
+  manual payments (7.18.1/7.18.2) do let the user pick a real method, so this
+  shouldn't block that modal, but flagging in case the schema gap (see existing
+  `Payment.method` entry below) changes how that field should be validated.
 - **Landing page redesign didn't land well**: the person's direct feedback
   was "this is even worse" after the brass/keyring visual pass. Unlike the
   auth-flow screens (no negative feedback given), the Landing page likely

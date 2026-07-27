@@ -10,6 +10,8 @@ import UnitDetail from "@/pages/UnitDetail";
 import LeasesList from "@/pages/LeasesList";
 import CreateLease from "@/pages/CreateLease";
 import LeaseDetail from "@/pages/LeaseDetail";
+import PaymentsOverview from "@/pages/PaymentsOverview";
+import MaintenanceQueue from "@/pages/MaintenanceQueue";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -49,8 +51,8 @@ export function LandlordRoutes() {
         <Route path="/leases" element={<LeasesList />} />
         <Route path="/leases/new" element={<CreateLease />} />
         <Route path="/leases/:id" element={<LeaseDetail />} />
-        <Route path="/payments" element={<Placeholder label="Payments" />} />
-        <Route path="/maintenance" element={<Placeholder label="Maintenance Queue" />} />
+        <Route path="/payments" element={<PaymentsOverview />} />
+        <Route path="/maintenance" element={<MaintenanceQueue />} />
         <Route
           path="/maintenance/:id"
           element={<Placeholder label="Maintenance Detail" />}

@@ -21,6 +21,29 @@ export interface Lease {
   updatedAt: string;
 }
 
+export type PaymentType = "RENT" | "LATE_FEE" | "DEPOSIT" | "OTHER";
+export type PaymentMethod = "STRIPE_CARD" | "STRIPE_ACH" | "CASH" | "CHECK" | "OTHER";
+export type PaymentStatus = "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
+
+export interface Payment {
+  id: string;
+  leaseId: string;
+  amount: number;
+  type: PaymentType;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  dueDate: string;
+  paidDate: string | null;
+  stripePaymentIntentId: string | null;
+  recordedBy: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export function getLeasePayments(leaseId: string) {
+  return apiClient.get<{ payments: Payment[] }>(`/leases/${leaseId}/payments`);
+}
+
 export interface CreateLeasePayload {
   unitId: string;
   tenantEmail: string;
