@@ -1,9 +1,5 @@
 import { Info } from "lucide-react";
-
-export interface InviteFormData {
-  tenantFullName: string;
-  tenantEmail: string;
-}
+import type { InviteFormData } from "@/lib/onboardingValidation";
 
 interface StepInviteProps {
   data: InviteFormData;

@@ -8,6 +8,29 @@ import { resendVerification, checkVerificationStatus, ApiError } from "@/lib/api
 const COOLDOWN_SECONDS = 47;
 const POLL_INTERVAL_MS = 5000;
 
+function KeyMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 100" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M60 50a30 30 0 1 1 30 30 29.7 29.7 0 0 1-14-3.5L64 88l-12-12 8-8-8-8 10-10-9-9 12-12 12 12A29.9 29.9 0 0 1 60 50Z"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        style={{ strokeDasharray: 340, animation: "draw-key 1.1s ease-out" }}
+      />
+      <circle cx="75" cy="50" r="7" stroke="var(--color-brass)" strokeWidth="2.5" />
+      <path
+        d="M105 50h95M170 50v14M186 50v10M200 50v14"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        style={{ strokeDasharray: 200, animation: "draw-key 1.1s ease-out 0.15s backwards" }}
+      />
+    </svg>
+  );
+}
+
 export default function VerifyEmail() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -16,14 +39,12 @@ export default function VerifyEmail() {
   const [isResending, setIsResending] = useState(false);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Countdown ticker
   useEffect(() => {
     if (secondsLeft <= 0) return;
     const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(id);
   }, [secondsLeft]);
 
-  // Poll verification status; redirect to dashboard the moment it flips true
   useEffect(() => {
     async function poll() {
       try {
@@ -33,11 +54,9 @@ export default function VerifyEmail() {
           navigate("/dashboard", { replace: true });
         }
       } catch (err) {
-        // Silent — a transient failure here shouldn't interrupt the user, just try again next tick
         console.error("Verification status poll failed:", err);
       }
     }
-
     poll();
     pollingRef.current = setInterval(poll, POLL_INTERVAL_MS);
     return () => {
@@ -58,9 +77,7 @@ export default function VerifyEmail() {
       setSecondsLeft(COOLDOWN_SECONDS);
     } catch (err) {
       const message =
-        err instanceof ApiError
-          ? err.message
-          : "Couldn't resend right now — try again shortly.";
+        err instanceof ApiError ? err.message : "Couldn't resend right now — try again shortly.";
       toast.error(message);
     } finally {
       setIsResending(false);
@@ -77,61 +94,58 @@ export default function VerifyEmail() {
   const seconds = secondsLeft % 60;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-4 bg-surface-container-lowest relative overflow-hidden">
-      <header className="fixed top-0 left-0 right-0 h-16 md:h-20 px-4 md:px-6 flex items-center justify-center pointer-events-none">
-        <span className="text-headline-sm md:text-headline-md text-primary font-bold opacity-20">
-          Keystead
-        </span>
-      </header>
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-primary relative overflow-hidden">
+      <div
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
+        style={{
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)",
+          backgroundSize: "100% 64px",
+        }}
+      />
 
-      <main className="w-full max-w-[440px] bg-surface-container-lowest shadow-[0_10px_25px_rgba(0,0,0,0.08)] rounded-xl p-6 sm:p-8 md:p-12 flex flex-col items-center text-center">
-        <div className="w-14 h-14 md:w-[72px] md:h-[72px] bg-brand-navy-light rounded-full flex items-center justify-center mb-5 md:mb-6">
-          <Mail className="text-primary" size={28} />
+      <main className="relative z-10 w-full max-w-[420px] bg-surface-container-lowest rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] p-8 sm:p-10 flex flex-col items-center text-center">
+        <KeyMark className="w-32 h-16 mb-6 motion-reduce:hidden" />
+
+        <div className="w-12 h-12 rounded-full bg-brass-light flex items-center justify-center mb-5">
+          <Mail className="text-brass" size={22} />
         </div>
 
-        <h1 className="text-headline-sm md:text-headline-md text-primary mb-2">
+        <h1 className="text-[24px] font-bold text-primary tracking-tight mb-2">
           Verify your email
         </h1>
-        <p className="text-body-sm text-surface-on-surface-variant mb-6 md:mb-8">
-          We've sent a verification link to{" "}
+        <p className="text-body-sm text-surface-on-surface-variant mb-8 leading-relaxed">
+          We sent a verification link to{" "}
           <span className="font-semibold text-on-surface break-all">
             {user?.email ?? "your email"}
           </span>
-          . Click the link in that email to activate your account.
+          . Click the link to activate your account.
         </p>
 
-        <div className="w-full space-y-5 md:space-y-6">
+        <div className="w-full space-y-4">
           <button
             onClick={handleResend}
             disabled={!canResend}
-            className={`w-full h-11 min-h-[44px] rounded-lg text-label-md font-semibold transition-all duration-300 ${
+            className={`w-full h-11 min-h-[44px] rounded-md text-[15px] font-semibold transition-all duration-300 ${
               canResend
-                ? "bg-primary text-on-primary hover:bg-primary-container active:scale-[0.98] cursor-pointer"
+                ? "bg-primary text-on-primary hover:bg-primary-container active:scale-[0.99] cursor-pointer"
                 : "bg-surface-container text-surface-on-surface-variant cursor-not-allowed"
             }`}
           >
             {isResending
               ? "Sending…"
               : canResend
-                ? "Resend Email"
-                : `Resend Email (${minutes}:${seconds < 10 ? "0" : ""}${seconds})`}
+              ? "Resend email"
+              : `Resend email (${minutes}:${seconds < 10 ? "0" : ""}${seconds})`}
           </button>
 
-          <div className="pt-1">
-            <button
-              onClick={handleLogout}
-              className="min-h-[44px] px-2 text-[13px] text-surface-on-surface-variant hover:text-primary transition-colors"
-            >
-              Log Out
-            </button>
-          </div>
+          <button
+            onClick={handleLogout}
+            className="min-h-[44px] text-[13px] font-medium text-surface-on-surface-variant hover:text-primary transition-colors"
+          >
+            Log out
+          </button>
         </div>
       </main>
-
-      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-5%] w-[250px] h-[250px] md:w-[400px] md:h-[400px] bg-secondary-fixed/20 blur-[100px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[320px] h-[320px] md:w-[500px] md:h-[500px] bg-primary-fixed/30 blur-[120px] rounded-full" />
-      </div>
     </div>
   );
 }

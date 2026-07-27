@@ -1,25 +1,9 @@
-export interface UnitFormData {
-  unitNumber: string;
-  bedrooms: string;
-  bathrooms: string;
-  sqft: string;
-  baseRent: string;
-}
+import type { UnitFormData } from "@/lib/onboardingValidation";
 
 interface StepUnitProps {
   data: UnitFormData;
   onChange: (data: UnitFormData) => void;
   propertyName: string;
-}
-
-export function isStepUnitValid(data: UnitFormData): boolean {
-  return Boolean(
-    data.unitNumber.trim() &&
-    data.bedrooms !== "" &&
-    data.bathrooms !== "" &&
-    data.baseRent !== "" &&
-    Number(data.baseRent) > 0,
-  );
 }
 
 export default function StepUnit({ data, onChange, propertyName }: StepUnitProps) {
@@ -30,17 +14,13 @@ export default function StepUnit({ data, onChange, propertyName }: StepUnitProps
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-6">
       <p className="text-body-sm text-surface-on-surface-variant">
-        Add the first unit at{" "}
-        <span className="font-semibold text-on-surface">{propertyName}</span>. You can add
-        more units later from the property page.
+        Add the first unit at <span className="font-semibold text-on-surface">{propertyName}</span>.
+        You can add more units later from the property page.
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label
-            className="text-label-md text-surface-on-surface-variant"
-            htmlFor="unit-number"
-          >
+          <label className="text-label-md text-surface-on-surface-variant" htmlFor="unit-number">
             Unit Number
           </label>
           <input
@@ -52,10 +32,7 @@ export default function StepUnit({ data, onChange, propertyName }: StepUnitProps
           />
         </div>
         <div className="space-y-1">
-          <label
-            className="text-label-md text-surface-on-surface-variant"
-            htmlFor="base-rent"
-          >
+          <label className="text-label-md text-surface-on-surface-variant" htmlFor="base-rent">
             Base Rent (monthly)
           </label>
           <div className="relative">
@@ -75,10 +52,7 @@ export default function StepUnit({ data, onChange, propertyName }: StepUnitProps
           </div>
         </div>
         <div className="space-y-1">
-          <label
-            className="text-label-md text-surface-on-surface-variant"
-            htmlFor="bedrooms"
-          >
+          <label className="text-label-md text-surface-on-surface-variant" htmlFor="bedrooms">
             Bedrooms
           </label>
           <input
@@ -91,10 +65,7 @@ export default function StepUnit({ data, onChange, propertyName }: StepUnitProps
           />
         </div>
         <div className="space-y-1">
-          <label
-            className="text-label-md text-surface-on-surface-variant"
-            htmlFor="bathrooms"
-          >
+          <label className="text-label-md text-surface-on-surface-variant" htmlFor="bathrooms">
             Bathrooms
           </label>
           <input

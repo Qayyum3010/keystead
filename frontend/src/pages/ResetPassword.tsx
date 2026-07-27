@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { KeyRound, Eye, EyeOff, AlertCircle, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, ArrowLeft } from "lucide-react";
 import { resetPassword } from "@/lib/api/auth";
 import { ApiError } from "@/lib/apiClient";
 
@@ -21,16 +21,40 @@ function passwordStrength(pw: string): { filled: number; label: string; color: s
 }
 
 function readAccessToken(): string | null {
-  // Supabase's recovery redirect appends #access_token=...&type=recovery
   const hash = window.location.hash.startsWith("#")
     ? window.location.hash.slice(1)
     : window.location.hash;
   const hashParams = new URLSearchParams(hash);
   const fromHash = hashParams.get("access_token");
   if (fromHash) return fromHash;
-  // Fallback: some links use a query param instead of a hash
   const queryParams = new URLSearchParams(window.location.search);
   return queryParams.get("access_token");
+}
+
+function KeyMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 100" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M60 50a30 30 0 1 1 30 30 29.7 29.7 0 0 1-14-3.5L64 88l-12-12 8-8-8-8 10-10-9-9 12-12 12 12A29.9 29.9 0 0 1 60 50Z"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        style={{ strokeDasharray: 340, animation: "draw-key 1.1s ease-out" }}
+      />
+      <circle cx="75" cy="50" r="7" stroke="var(--color-brass)" strokeWidth="2.5" />
+      <path
+        d="M105 50h95M170 50v14M186 50v10M200 50v14"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        style={{
+          strokeDasharray: 200,
+          animation: "draw-key 1.1s ease-out 0.15s backwards",
+        }}
+      />
+    </svg>
+  );
 }
 
 export default function ResetPassword() {
@@ -67,73 +91,90 @@ export default function ResetPassword() {
   }
 
   return (
-    <main className="flex min-h-screen w-full overflow-hidden bg-surface">
-      {/* Left: branding panel */}
-      <section className="hidden md:flex md:w-[45%] bg-primary-container relative flex-col items-center justify-center p-12 text-center overflow-hidden">
-        <div className="relative z-10 flex flex-col items-center max-w-md">
-          <div className="mb-8 w-24 h-24 rounded-2xl bg-on-primary/10 flex items-center justify-center">
-            <KeyRound className="text-white" size={48} />
-          </div>
-          <h1 className="text-headline-md text-white mb-2">Almost there</h1>
-          <p className="text-body-md text-on-primary-container/80">
-            Choose a new password for your account
+    <main className="flex min-h-screen w-full bg-surface-container-lowest">
+      {/* Left: brand panel */}
+      <section className="hidden md:flex md:w-[44%] bg-primary relative items-center overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)",
+            backgroundSize: "100% 64px",
+          }}
+        />
+        <div className="relative z-10 px-14 max-w-lg">
+          <span className="text-[12px] font-semibold tracking-[0.2em] uppercase text-brass mb-8 block">
+            Almost There
+          </span>
+          <KeyMark className="w-44 h-20 mb-10 motion-reduce:hidden" />
+          <h1 className="text-[36px] leading-[1.1] font-bold text-white mb-5 tracking-tight">
+            Cut a fresh key.
+          </h1>
+          <p className="text-body-md text-white/65 leading-relaxed max-w-sm">
+            Choose a new password below to get back into your account.
           </p>
         </div>
-        <div className="absolute bottom-8 text-on-primary-container/40 text-label-sm uppercase tracking-widest">
-          Professional Property Management
+        <div className="absolute bottom-8 left-14 text-[12px] text-white/35 tracking-wide">
+          Keystead Property Management © 2026
         </div>
       </section>
 
       {/* Right: form panel */}
-      <section className="w-full md:w-[55%] bg-surface flex items-center justify-center p-4 md:p-6">
-        <div className="w-full max-w-[400px] flex flex-col gap-8">
-          <div className="flex flex-col items-start gap-4">
-            <div className="flex items-center gap-2">
-              <div className="bg-primary p-1.5 rounded-lg">
-                <KeyRound className="text-white" size={24} />
-              </div>
-              <span className="text-headline-md text-primary tracking-tight">
-                Keystead
-              </span>
+      <section className="w-full md:w-[56%] flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-[380px]">
+          <div className="mb-8 md:hidden flex items-center gap-2">
+            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
+              <span className="text-brass font-bold text-[13px]">K</span>
             </div>
-            {accessToken && (
-              <div>
-                <h2 className="text-headline-md text-primary-container">
-                  Set a new password
-                </h2>
-                <p className="text-body-sm text-outline mt-1">
-                  Your new password must be at least 8 characters
-                </p>
-              </div>
-            )}
+            <span className="text-headline-sm font-bold text-primary tracking-tight">
+              Keystead
+            </span>
           </div>
 
           {!accessToken ? (
-            <div className="bg-error-container/40 border border-error rounded-lg p-4 flex items-start gap-2">
-              <AlertCircle className="text-error shrink-0" size={20} />
-              <div className="text-body-sm text-error">
-                This link has expired or is invalid.
-                <Link
-                  to="/forgot-password"
-                  className="block md:inline-block font-semibold underline ml-0 md:ml-1"
-                >
-                  Request new link
-                </Link>
+            <div className="flex flex-col items-center text-center py-4">
+              <div className="w-14 h-14 rounded-full bg-error-container/40 flex items-center justify-center mb-6">
+                <AlertCircle className="text-error" size={26} />
               </div>
+              <h2 className="text-[22px] font-bold text-primary mb-2 tracking-tight">
+                This link has expired
+              </h2>
+              <p className="text-body-sm text-surface-on-surface-variant max-w-[300px] mb-6">
+                Password reset links are single-use and expire after a short time.
+              </p>
+              <Link
+                to="/forgot-password"
+                className="inline-flex h-11 items-center justify-center px-6 rounded-md bg-primary text-on-primary font-semibold text-[15px] hover:bg-primary-container transition-colors"
+              >
+                Request a new link
+              </Link>
             </div>
           ) : (
             <>
+              <h1 className="text-[26px] font-bold text-primary leading-tight mb-1.5 tracking-tight">
+                Set a new password
+              </h1>
+              <p className="text-body-sm text-surface-on-surface-variant mb-7">
+                Your new password must be at least 8 characters.
+              </p>
+
               {error && (
-                <div className="bg-error-container/40 border border-error rounded-lg p-3 flex items-center gap-2">
-                  <AlertCircle className="text-error shrink-0" size={18} />
-                  <span className="text-body-sm text-error">{error}</span>
+                <div
+                  className="flex items-start gap-2.5 bg-error-container/30 border-l-2 border-error px-4 py-3 rounded-md mb-5"
+                  role="alert"
+                >
+                  <AlertCircle className="text-error shrink-0 mt-0.5" size={16} />
+                  <span className="text-[13px] text-error font-medium leading-snug">
+                    {error}
+                  </span>
                 </div>
               )}
-              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-1.5">
                   <label
                     htmlFor="new_password"
-                    className="text-[13px] font-medium text-on-surface"
+                    className="text-[12px] font-semibold text-on-surface tracking-wide uppercase"
                   >
                     New Password
                   </label>
@@ -141,43 +182,42 @@ export default function ResetPassword() {
                     <input
                       id="new_password"
                       type={showPassword ? "text" : "password"}
+                      autoFocus
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Enter new password"
-                      className="w-full h-11 px-4 pr-11 border border-outline-variant rounded-lg bg-surface-container-lowest focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-all outline-none"
+                      className="w-full h-11 px-3.5 pr-11 rounded-md border border-outline-variant bg-white focus:border-brass focus:ring-[3px] focus:ring-brass-light outline-none transition-all text-[15px]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-surface-on-surface-variant hover:text-primary transition-colors rounded"
                     >
-                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
                   {newPassword && (
-                    <div className="flex flex-col gap-1 mt-1">
-                      <div className="flex gap-1">
+                    <div className="pt-1.5">
+                      <div className="flex gap-1 mb-1">
                         {[0, 1, 2, 3].map((i) => (
                           <div
                             key={i}
-                            className={`h-1 flex-1 rounded-full ${
-                              i < strength.filled ? "bg-current" : "bg-surface-container"
-                            } ${strength.color}`}
+                            className={`h-1 flex-1 rounded-full ${i < strength.filled ? "bg-current" : "bg-surface-container"} ${strength.color}`}
                           />
                         ))}
                       </div>
-                      <span className={`text-label-sm ${strength.color}`}>
+                      <span className={`text-[12px] font-medium ${strength.color}`}>
                         {strength.label}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="space-y-1.5">
                   <label
                     htmlFor="confirm_password"
-                    className="text-[13px] font-medium text-on-surface"
+                    className="text-[12px] font-semibold text-on-surface tracking-wide uppercase"
                   >
                     Confirm New Password
                   </label>
@@ -187,27 +227,27 @@ export default function ResetPassword() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="w-full h-11 px-4 border border-outline-variant rounded-lg bg-surface-container-lowest focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-all outline-none"
+                    className="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-white focus:border-brass focus:ring-[3px] focus:ring-brass-light outline-none transition-all text-[15px]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full h-12 bg-primary-container text-white font-bold rounded-lg hover:bg-primary transition-all shadow-sm active:scale-[0.98] mt-2 disabled:opacity-60"
+                  className="w-full h-11 bg-primary text-on-primary font-semibold rounded-md hover:bg-primary-container active:scale-[0.99] transition-all text-[15px] disabled:opacity-60 mt-1"
                 >
-                  {submitting ? "Resetting..." : "Reset Password"}
+                  {submitting ? "Resetting…" : "Reset password"}
                 </button>
               </form>
             </>
           )}
 
-          <div className="text-center">
+          <div className="text-center mt-8">
             <Link
               to="/login"
-              className="inline-flex items-center justify-center gap-1 text-secondary text-label-md hover:text-primary transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 text-[13px] font-medium text-secondary hover:text-primary transition-colors"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={15} />
               Back to login
             </Link>
           </div>

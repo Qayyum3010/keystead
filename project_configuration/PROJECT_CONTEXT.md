@@ -346,33 +346,56 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 5.3.3, 5.4.1, 5.4.2, 5.4.3, 5.5.1, 5.5.2, 5.5.3, 5.5.4, 5.5.5, 5.6.1, 5.6.2, 5.7.1, 5.7.2,
 5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1, 6.3.1, 6.4.1, 6.5.1, 7.1.1, 7.1.2, 7.2.1, 7.2.2,
 7.3.1, 7.3.2, 7.3.3, 7.4.1, 7.4.2, 7.4.3, 7.5.1, 7.5.2, 7.5.3, 7.6.1, 7.6.2, 7.6.3, 7.7.1,
-7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3
+7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3, 7.9.1, 7.9.2, 7.9.3
 
 Current subtask:
-ID: 7.9.1
-Title: Build Onboarding Wizard desktop layout
-Goal: 3-step wizard (Add Property, Add Unit, Invite Tenant) with step
-indicator and skip link — Files: /frontend/src/pages/Onboarding.tsx,
-/frontend/src/components/onboarding/StepProperty.tsx,
-/frontend/src/components/onboarding/StepUnit.tsx,
-/frontend/src/components/onboarding/StepInvite.tsx — Done when: all 3 steps
-render and navigate correctly
-Files involved: /frontend/src/pages/Onboarding.tsx,
-/frontend/src/components/onboarding/StepProperty.tsx,
-/frontend/src/components/onboarding/StepUnit.tsx,
-/frontend/src/components/onboarding/StepInvite.tsx
-Dependency: 5.5.2, 6.1.1
+ID: 7.10.1
+Title: Build Landlord Dashboard desktop layout
+Goal: Stat cards row, upcoming leases panel, recent activity panel, open
+tickets table, empty state — Files: /frontend/src/pages/LandlordDashboard.tsx
+— Done when: matches Stitch design with static/mock data
+Files involved: /frontend/src/pages/LandlordDashboard.tsx
+Dependency: 5.3.3, 5.9.1
 
 Next subtask:
-ID: 7.9.2
-Title: Wire Onboarding to backend
-Goal: Wire each step to POST /properties, POST /units, invite tenant call —
-Files: /frontend/src/pages/Onboarding.tsx — Done when: completing wizard
-creates real property/unit/invite and redirects to dashboard
-Files involved: /frontend/src/pages/Onboarding.tsx
-Dependency: 7.9.1, 4.1.1, 4.2.1, 3.7.2
+ID: 7.10.2
+Title: Wire Landlord Dashboard to backend
+Goal: Connect stat cards, panels, table to GET /dashboard/landlord — Files:
+/frontend/src/pages/LandlordDashboard.tsx, /frontend/src/lib/api/dashboard.ts
+— Done when: real seeded data renders correctly, loading skeletons show
+while fetching
+Files involved: /frontend/src/pages/LandlordDashboard.tsx,
+/frontend/src/lib/api/dashboard.ts
+Dependency: 7.10.1, 4.11.1, 5.10.2
 
 ## 14. ACTIVE CODEBASE
+
+[Everything previously listed remains unchanged and live. New/changed in 7.9.1–7.9.3 batch:]
+
+- `frontend/src/lib/api/properties.ts` — new file. Typed client for
+  `GET/POST /properties`, `PATCH/DELETE /properties/:id`,
+  `POST /properties/:id/archive`, `POST /properties/:id/invite-manager`.
+- `frontend/src/lib/api/units.ts` — new file. Typed client for
+  `GET/POST /units`, `PATCH/DELETE /units/:id`.
+- `frontend/src/components/onboarding/StepProperty.tsx` — new file. Step 1
+  form (name, address, city/state/zip) with `isStepPropertyValid` validity
+  helper exported for the wizard shell.
+- `frontend/src/components/onboarding/StepUnit.tsx` — new file. Step 2 form
+  (unit number, bedrooms, bathrooms, sqft, base rent) with
+  `isStepUnitValid` helper.
+- `frontend/src/components/onboarding/StepInvite.tsx` — new file. Step 3
+  form (tenant name/email) — see Known Issues below re: no standalone
+  invite-tenant endpoint.
+- `frontend/src/pages/Onboarding.tsx` — rewritten from placeholder. Full
+  3-step wizard: Step 1 calls `createProperty`, Step 2 calls `createUnit`
+  against the new property, Step 3 either hands off to
+  `/leases/new?unitId=...&tenantEmail=...&tenantFullName=...` (real invite
+  fires there) or finishes straight to `/dashboard`. "Skip for now" available
+  on every step. Step indicator collapses to "Step X of 3" text below `sm`.
+- `frontend/src/routes/landlordRoutes.tsx` — added `/onboarding` route
+  rendering `Onboarding` directly inside `ProtectedRoute` (sibling to the
+  `LandlordLayout`-wrapped routes, not inside it, since onboarding has no
+  sidebar chrome).
 
 [Everything previously listed remains unchanged and live. New/changed in 7.7.2–7.8.3 batch:]
 
@@ -3103,6 +3126,15 @@ export function PublicRoutes() {
 
 ## 15. SESSION LOG
 
+- **2026-07-26 (cont'd):** Completed 7.9.1–7.9.3 (Onboarding Wizard: Add
+  Property → Add Unit → Invite Tenant, wired to real `createProperty`/
+  `createUnit` calls, responsive step indicator). Discovered mid-build that
+  no standalone tenant-invite endpoint exists — documented as a Known Issue
+  and routed Step 3 to Create Lease instead of faking success. Also fixed a
+  `useToast()` API mismatch from the previous batch (real shape is
+  `{ success, error, info }`, not a generic `showToast({...})`) in
+  `VerifyEmail.tsx` and `AcceptInvite.tsx`. Next up: Landlord Dashboard
+  (7.10.x) and Properties List (7.11.x).
 - **2026-07-26:** Completed 7.7.2/7.7.3 (Verify Email wired to a new
   `/auth/verify-email/resend` backend endpoint, status polling, responsive
   pass) and 7.8.1–7.8.3 (Accept Invite screen built, wired to the existing
@@ -3198,6 +3230,19 @@ allowedRoles? }`; the real routing pattern is plain functions returning
   deriving from the primitive at all — see Section 14 for the working code.
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
+
+- **No standalone "invite tenant" endpoint exists**: `generateTenantInvite`
+  (creates/reuses a Supabase Auth + Prisma user for a tenant email) is only
+  ever called internally from `createLease` — there's no route that just
+  invites a tenant without also creating a full lease with rent/dates/etc.
+  The Onboarding Wizard's Step 3 (7.9.1–7.9.3) and its underlying design
+  both assume a lightweight tenant invite is possible on its own. Worked
+  around by having Step 3 hand off to `/leases/new` with the tenant's
+  name/email pre-filled via query params rather than fabricating an
+  endpoint or faking a success state. A real fix would either expose
+  `generateTenantInvite` via its own route (accepting just email+fullName,
+  no lease yet) or accept that "invite tenant" always implies "create a
+  lease" and update the onboarding design/copy to match.
 
 - **No invite-context lookup endpoint exists**: the Stitch design for Accept
   Invite shows a context card naming the specific property/unit/inviter, but

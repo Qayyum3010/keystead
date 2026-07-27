@@ -1,7 +1,33 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { forgotPassword } from "@/lib/api/auth";
+
+function KeyMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 100" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M60 50a30 30 0 1 1 30 30 29.7 29.7 0 0 1-14-3.5L64 88l-12-12 8-8-8-8 10-10-9-9 12-12 12 12A29.9 29.9 0 0 1 60 50Z"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        style={{ strokeDasharray: 340, animation: "draw-key 1.1s ease-out" }}
+      />
+      <circle cx="75" cy="50" r="7" stroke="var(--color-brass)" strokeWidth="2.5" />
+      <path
+        d="M105 50h95M170 50v14M186 50v10M200 50v14"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        style={{
+          strokeDasharray: 200,
+          animation: "draw-key 1.1s ease-out 0.15s backwards",
+        }}
+      />
+    </svg>
+  );
+}
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -22,105 +48,112 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="min-h-screen w-full flex flex-col md:flex-row bg-surface">
-      {/* Left: branding panel */}
-      <section className="hidden md:flex md:w-[45%] bg-primary-container relative items-center justify-center p-12 text-center overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-secondary-container opacity-10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-primary opacity-10 rounded-full blur-[120px]" />
-        <div className="relative z-10 flex flex-col items-center max-w-sm">
-          <div className="mb-8 w-24 h-24 rounded-2xl bg-on-primary/10 flex items-center justify-center">
-            <KeyRound className="text-white" size={48} />
-          </div>
-          <h2 className="text-headline-md text-white mb-2">Forgot your password?</h2>
-          <p className="text-body-md text-on-primary-container/90">
-            No worries, we'll help you reset it
+    <main className="min-h-screen w-full flex flex-col md:flex-row bg-surface-container-lowest">
+      {/* Left: brand panel */}
+      <section className="hidden md:flex md:w-[44%] bg-primary relative items-center overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)",
+            backgroundSize: "100% 64px",
+          }}
+        />
+        <div className="relative z-10 px-14 max-w-lg">
+          <span className="text-[12px] font-semibold tracking-[0.2em] uppercase text-brass mb-8 block">
+            Account Recovery
+          </span>
+          <KeyMark className="w-44 h-20 mb-10 motion-reduce:hidden" />
+          <h1 className="text-[36px] leading-[1.1] font-bold text-white mb-5 tracking-tight">
+            Lost your key?
+            <br />
+            We'll cut a new one.
+          </h1>
+          <p className="text-body-md text-white/65 leading-relaxed max-w-sm">
+            Tell us the email on your account and we'll send a secure link to set a new
+            password.
           </p>
+        </div>
+        <div className="absolute bottom-8 left-14 text-[12px] text-white/35 tracking-wide">
+          Keystead Property Management © 2026
         </div>
       </section>
 
       {/* Right: form panel */}
-      <section className="w-full md:w-[55%] bg-surface-container-lowest flex items-center justify-center px-4 md:px-6 py-12">
-        <div className="w-full max-w-[440px] flex flex-col gap-8">
-          <div className="flex flex-col gap-4">
-            <Link
-              to="/login"
-              className="group inline-flex items-center gap-1 text-surface-on-surface-variant text-label-md hover:text-primary transition-colors w-fit"
-            >
-              <ArrowLeft
-                size={20}
-                className="group-hover:-translate-x-1 transition-transform"
-              />
-              Back to login
-            </Link>
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
-                <KeyRound className="text-white" size={20} />
-              </div>
-              <span className="text-headline-sm text-primary tracking-tight">
-                Keystead
-              </span>
+      <section className="w-full md:w-[56%] flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-[380px]">
+          <Link
+            to="/login"
+            className="group inline-flex items-center gap-1.5 text-surface-on-surface-variant text-[13px] font-medium hover:text-primary transition-colors mb-8"
+          >
+            <ArrowLeft
+              size={16}
+              className="group-hover:-translate-x-0.5 transition-transform"
+            />
+            Back to login
+          </Link>
+
+          <div className="mb-8 md:hidden flex items-center gap-2">
+            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
+              <span className="text-brass font-bold text-[13px]">K</span>
             </div>
+            <span className="text-headline-sm font-bold text-primary tracking-tight">
+              Keystead
+            </span>
           </div>
 
           {!submitted ? (
-            <div className="flex flex-col gap-8">
-              <div>
-                <h1 className="text-headline-md text-primary mb-2">
-                  Reset your password
-                </h1>
-                <p className="text-body-sm text-surface-on-surface-variant max-w-[340px]">
-                  Enter the email associated with your account and we'll send you a link
-                  to reset your password
-                </p>
-              </div>
-              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className="text-label-md text-on-surface">
+            <>
+              <h1 className="text-[26px] font-bold text-primary leading-tight mb-1.5 tracking-tight">
+                Reset your password
+              </h1>
+              <p className="text-body-sm text-surface-on-surface-variant mb-8 max-w-[340px]">
+                Enter the email associated with your account and we'll send you a link to
+                reset your password.
+              </p>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="email"
+                    className="text-[12px] font-semibold text-on-surface tracking-wide uppercase"
+                  >
                     Email
                   </label>
                   <input
                     id="email"
                     type="email"
                     required
+                    autoFocus
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="h-12 px-4 border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all text-[15px]"
+                    className="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-white focus:border-brass focus:ring-[3px] focus:ring-brass-light outline-none transition-all text-[15px]"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-12 w-full bg-primary text-on-primary font-semibold rounded-lg shadow-sm hover:bg-primary-container active:scale-[0.98] transition-all disabled:opacity-60"
+                  className="w-full h-11 bg-primary text-on-primary font-semibold rounded-md hover:bg-primary-container active:scale-[0.99] transition-all text-[15px] disabled:opacity-60"
                 >
-                  {submitting ? "Sending..." : "Send Reset Link"}
+                  {submitting ? "Sending…" : "Send reset link"}
                 </button>
               </form>
-            </div>
+            </>
           ) : (
-            <div className="flex flex-col items-center text-center gap-8">
-              <div className="w-14 h-14 bg-tertiary-fixed rounded-full flex items-center justify-center">
-                <CheckCircle2 className="text-on-tertiary-fixed-variant" size={32} />
+            <div className="flex flex-col items-center text-center py-4">
+              <div className="w-14 h-14 rounded-full bg-brass-light flex items-center justify-center mb-6">
+                <Mail className="text-brass" size={26} />
               </div>
-              <div>
-                <h2 className="text-headline-sm text-primary mb-2">Check your email</h2>
-                <p className="text-body-sm text-surface-on-surface-variant max-w-[320px] mx-auto">
-                  If an account exists for <span className="font-semibold">{email}</span>,
-                  we've sent a password reset link. It may take a few minutes to arrive.
-                </p>
-              </div>
+              <h2 className="text-[22px] font-bold text-primary mb-2 tracking-tight">
+                Check your email
+              </h2>
+              <p className="text-body-sm text-surface-on-surface-variant max-w-[300px]">
+                If an account exists for{" "}
+                <span className="font-semibold text-on-surface">{email}</span>, we've sent
+                a password reset link. It may take a few minutes to arrive.
+              </p>
             </div>
           )}
-
-          <div className="flex justify-center pt-2">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1 text-primary text-label-md hover:underline"
-            >
-              <ArrowLeft size={18} />
-              Back to log in
-            </Link>
-          </div>
         </div>
       </section>
     </main>

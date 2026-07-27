@@ -1,17 +1,35 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import {
-  Eye,
-  EyeOff,
-  Lock,
-  Building2,
-  ShieldCheck,
-  ArrowRight,
-  CheckCircle2,
-} from "lucide-react";
+import { Eye, EyeOff, Lock, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
 import { acceptInvite, ApiError } from "@/lib/api/auth";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/useToast";
+
+function KeyMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 100" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M60 50a30 30 0 1 1 30 30 29.7 29.7 0 0 1-14-3.5L64 88l-12-12 8-8-8-8 10-10-9-9 12-12 12 12A29.9 29.9 0 0 1 60 50Z"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        style={{ strokeDasharray: 340, animation: "draw-key 1.1s ease-out" }}
+      />
+      <circle cx="75" cy="50" r="7" stroke="var(--color-brass)" strokeWidth="2.5" />
+      <path
+        d="M105 50h95M170 50v14M186 50v10M200 50v14"
+        stroke="var(--color-brass)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        style={{
+          strokeDasharray: 200,
+          animation: "draw-key 1.1s ease-out 0.15s backwards",
+        }}
+      />
+    </svg>
+  );
+}
 
 export default function AcceptInvite() {
   const [searchParams] = useSearchParams();
@@ -37,9 +55,6 @@ export default function AcceptInvite() {
     setError(null);
     try {
       const result = await acceptInvite({ email, password });
-
-      // Backend activates the account via Supabase Admin and returns tokens directly;
-      // sync them into the frontend Supabase client so AuthContext picks up the session.
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: result.accessToken,
         refresh_token: result.refreshToken,
@@ -53,7 +68,9 @@ export default function AcceptInvite() {
         setStatus("invalid");
       } else {
         const message =
-          err instanceof ApiError ? err.message : "Couldn't activate your account — try again.";
+          err instanceof ApiError
+            ? err.message
+            : "Couldn't activate your account — try again.";
         setError(message);
         toast.error(message);
       }
@@ -64,25 +81,25 @@ export default function AcceptInvite() {
 
   if (status === "invalid") {
     return (
-      <main className="min-h-screen w-full flex items-center justify-center bg-surface p-4">
-        <div className="w-full max-w-[400px] text-center">
+      <main className="min-h-screen w-full flex items-center justify-center bg-surface-container-lowest p-4">
+        <div className="w-full max-w-[380px] text-center">
           <div className="mb-6 flex justify-center">
-            <div className="w-16 h-16 rounded-full bg-error-container flex items-center justify-center">
-              <Lock className="text-error" size={28} />
+            <div className="w-14 h-14 rounded-full bg-error-container/40 flex items-center justify-center">
+              <Lock className="text-error" size={24} />
             </div>
           </div>
-          <h1 className="text-headline-sm text-on-surface font-bold mb-2">
+          <h1 className="text-[22px] font-bold text-primary tracking-tight mb-2">
             This invite is no longer valid
           </h1>
-          <p className="text-body-sm text-surface-on-surface-variant mb-6">
+          <p className="text-body-sm text-surface-on-surface-variant mb-7">
             The invite link has expired or was already used. Ask whoever invited you to
             send a new one, or log in if you've already activated your account.
           </p>
           <Link
             to="/login"
-            className="inline-flex h-11 min-h-[44px] items-center justify-center px-6 rounded-lg bg-primary text-on-primary font-semibold text-label-md hover:bg-primary-container transition-colors"
+            className="inline-flex h-11 items-center justify-center px-6 rounded-md bg-primary text-on-primary font-semibold text-[15px] hover:bg-primary-container transition-colors"
           >
-            Go to Login
+            Go to login
           </Link>
         </div>
       </main>
@@ -91,76 +108,78 @@ export default function AcceptInvite() {
 
   return (
     <main className="flex min-h-screen w-full">
-      {/* Left Panel: brand identity — hidden below lg */}
-      <section className="hidden lg:flex lg:w-1/2 bg-primary items-center justify-center relative overflow-hidden">
+      {/* Left: brand panel */}
+      <section className="hidden lg:flex lg:w-[44%] bg-primary relative items-center overflow-hidden">
         <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)",
-            backgroundSize: "40px 40px",
+              "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)",
+            backgroundSize: "100% 64px",
           }}
         />
-        <div className="z-10 text-center flex flex-col items-center px-8">
-          <div className="mb-6 bg-white/10 p-8 rounded-full backdrop-blur-sm">
-            <Building2 className="text-white" size={64} />
-          </div>
-          <h1 className="text-headline-md text-white mb-2">You're invited</h1>
-          <p className="text-body-md text-white/80">
-            Someone has invited you to Keystead
+        <div className="relative z-10 px-14 max-w-lg">
+          <span className="text-[12px] font-semibold tracking-[0.2em] uppercase text-brass mb-8 block">
+            You're Invited
+          </span>
+          <KeyMark className="w-44 h-20 mb-10 motion-reduce:hidden" />
+          <h1 className="text-[40px] leading-[1.08] font-bold text-white mb-5 tracking-tight">
+            Someone handed you the keys.
+          </h1>
+          <p className="text-body-md text-white/65 leading-relaxed max-w-sm">
+            Activate your account to get access to the properties and units you've been
+            added to.
           </p>
         </div>
-        <div className="absolute bottom-6 left-6 flex items-center gap-2">
-          <ShieldCheck className="text-white/50" size={16} />
-          <span className="text-label-sm text-white/50 uppercase tracking-widest">
+        <div className="absolute bottom-8 left-14 flex items-center gap-2">
+          <ShieldCheck className="text-white/40" size={15} />
+          <span className="text-[11px] text-white/40 uppercase tracking-widest">
             Secured by Keystead
           </span>
         </div>
       </section>
 
-      {/* Right Panel: form */}
-      <section className="w-full lg:w-1/2 bg-surface-container-lowest flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto">
-        <div className="w-full max-w-[400px] flex flex-col py-8">
-          <div className="mb-8 flex justify-center lg:justify-start">
-            <span className="text-headline-sm font-bold text-primary">Keystead</span>
-          </div>
-
-          <div className="bg-brand-navy-light rounded-lg p-4 mb-6 flex items-start gap-3">
-            <div className="mt-0.5 bg-primary/10 p-1.5 rounded flex items-center justify-center shrink-0">
-              <Building2 className="text-primary" size={18} />
+      {/* Right: form panel */}
+      <section className="w-full lg:w-[56%] bg-surface-container-lowest flex flex-col items-center justify-center px-6 py-10 overflow-y-auto">
+        <div className="w-full max-w-[380px]">
+          <div className="mb-8 flex justify-center lg:justify-start lg:hidden">
+            <div className="w-8 h-8 rounded bg-primary flex items-center justify-center mr-2">
+              <span className="text-brass font-bold text-[13px]">K</span>
             </div>
-            <p className="text-body-sm text-on-surface leading-relaxed">
-              You've been invited to join Keystead. Activate your account below to get
-              started.
-            </p>
+            <span className="text-headline-sm font-bold text-primary tracking-tight">
+              Keystead
+            </span>
           </div>
 
-          <h2 className="text-headline-sm text-primary font-bold mb-6">
+          <h2 className="text-[26px] font-bold text-primary leading-tight mb-1.5 tracking-tight">
             Activate your account
           </h2>
+          <p className="text-body-sm text-surface-on-surface-variant mb-7">
+            Set a password to finish setting up your account.
+          </p>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-1">
-              <label className="block text-[13px] font-semibold text-surface-on-surface-variant">
+            <div className="space-y-1.5">
+              <label className="text-[12px] font-semibold text-on-surface tracking-wide uppercase">
                 Email
               </label>
               <div className="relative">
                 <input
-                  className="w-full h-12 bg-surface-container border border-outline-variant text-surface-on-surface-variant rounded-lg px-4 cursor-not-allowed"
+                  className="w-full h-11 bg-surface-container border border-outline-variant text-surface-on-surface-variant rounded-md px-3.5 cursor-not-allowed text-[15px]"
                   readOnly
                   type="email"
                   value={email}
                 />
                 <Lock
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-outline-variant"
-                  size={18}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline-variant"
+                  size={16}
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label
-                className="block text-[13px] font-semibold text-on-surface"
+                className="text-[12px] font-semibold text-on-surface tracking-wide uppercase"
                 htmlFor="password"
               >
                 Create Password
@@ -168,7 +187,7 @@ export default function AcceptInvite() {
               <div className="relative">
                 <input
                   id="password"
-                  className="w-full h-12 min-h-[44px] border border-outline-variant rounded-lg px-4 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-body-md"
+                  className="w-full h-11 border border-outline-variant bg-white rounded-md px-3.5 pr-11 focus:ring-[3px] focus:ring-brass-light focus:border-brass transition-all outline-none text-[15px]"
                   placeholder="Choose a password"
                   type={showPassword ? "text" : "password"}
                   value={password}
@@ -179,9 +198,9 @@ export default function AcceptInvite() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 min-h-[44px] flex items-center text-outline hover:text-primary transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-outline hover:text-primary transition-colors rounded"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
               <p className="text-[12px] text-surface-on-surface-variant">
@@ -189,19 +208,19 @@ export default function AcceptInvite() {
               </p>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label
-                className="block text-[13px] font-semibold text-on-surface"
+                className="text-[12px] font-semibold text-on-surface tracking-wide uppercase"
                 htmlFor="confirm_password"
               >
                 Confirm Password
               </label>
               <input
                 id="confirm_password"
-                className={`w-full h-12 min-h-[44px] border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 transition-all outline-none text-body-md ${
+                className={`w-full h-11 bg-white border rounded-md px-3.5 focus:ring-[3px] transition-all outline-none text-[15px] ${
                   confirmPassword && !passwordsMatch
-                    ? "border-error focus:border-error"
-                    : "border-outline-variant focus:border-primary"
+                    ? "border-error focus:border-error focus:ring-error/15"
+                    : "border-outline-variant focus:border-brass focus:ring-brass-light"
                 }`}
                 placeholder="Re-enter your password"
                 type={showPassword ? "text" : "password"}
@@ -216,41 +235,37 @@ export default function AcceptInvite() {
 
             {error && <p className="text-[13px] text-error">{error}</p>}
 
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={!canSubmit || status === "success"}
-                className={`w-full h-12 min-h-[44px] rounded-lg font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
-                  status === "success"
-                    ? "bg-success text-on-primary"
-                    : canSubmit
-                      ? "bg-primary text-on-primary hover:bg-primary-container active:scale-[0.98]"
-                      : "bg-surface-container text-surface-on-surface-variant cursor-not-allowed"
-                }`}
-              >
-                {status === "success" ? (
-                  <>
-                    <CheckCircle2 size={20} />
-                    <span>Welcome to Keystead</span>
-                  </>
-                ) : isSubmitting ? (
-                  <span>Activating…</span>
-                ) : (
-                  <>
-                    <span>Activate Account</span>
-                    <ArrowRight size={20} />
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={!canSubmit || status === "success"}
+              className={`w-full h-11 rounded-md font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-[15px] mt-2 ${
+                status === "success"
+                  ? "bg-success text-on-primary"
+                  : canSubmit
+                    ? "bg-primary text-on-primary hover:bg-primary-container active:scale-[0.99]"
+                    : "bg-surface-container text-surface-on-surface-variant cursor-not-allowed"
+              }`}
+            >
+              {status === "success" ? (
+                <>
+                  <CheckCircle2 size={18} />
+                  <span>Welcome to Keystead</span>
+                </>
+              ) : isSubmitting ? (
+                <span>Activating…</span>
+              ) : (
+                <>
+                  <span>Activate account</span>
+                  <ArrowRight size={18} />
+                </>
+              )}
+            </button>
           </form>
 
-          <footer className="mt-6">
-            <p className="text-[12px] text-center text-surface-on-surface-variant leading-relaxed">
-              By activating your account, you agree to Keystead's Terms of Service and
-              Privacy Policy.
-            </p>
-          </footer>
+          <p className="mt-8 text-[12px] text-center text-surface-on-surface-variant leading-relaxed">
+            By activating your account, you agree to Keystead's Terms of Service and
+            Privacy Policy.
+          </p>
         </div>
       </section>
     </main>

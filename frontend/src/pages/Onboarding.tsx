@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check, ArrowRight } from "lucide-react";
-import StepProperty, {
+import StepProperty from "@/components/onboarding/StepProperty";
+import StepUnit from "@/components/onboarding/StepUnit";
+import StepInvite from "@/components/onboarding/StepInvite";
+import {
   isStepPropertyValid,
-  type PropertyFormData,
-} from "@/components/onboarding/StepProperty";
-import StepUnit, {
   isStepUnitValid,
+  type PropertyFormData,
   type UnitFormData,
-} from "@/components/onboarding/StepUnit";
-import StepInvite, { type InviteFormData } from "@/components/onboarding/StepInvite";
+  type InviteFormData,
+} from "@/lib/onboardingValidation";
 import { createProperty, ApiError as PropertyApiError } from "@/lib/api/properties";
 import { createUnit, ApiError as UnitApiError } from "@/lib/api/units";
 import { useToast } from "@/hooks/useToast";

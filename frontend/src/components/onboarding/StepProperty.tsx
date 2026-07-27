@@ -1,13 +1,5 @@
 import { Camera } from "lucide-react";
-
-export interface PropertyFormData {
-  name: string;
-  addressLine1: string;
-  addressLine2: string;
-  city: string;
-  state: string;
-  postalCode: string;
-}
+import type { PropertyFormData } from "@/lib/onboardingValidation";
 
 interface StepPropertyProps {
   data: PropertyFormData;
@@ -28,16 +20,6 @@ const US_STATES = [
   "TX",
   "WA",
 ];
-
-export function isStepPropertyValid(data: PropertyFormData): boolean {
-  return Boolean(
-    data.name.trim() &&
-    data.addressLine1.trim() &&
-    data.city.trim() &&
-    data.state.trim() &&
-    data.postalCode.trim(),
-  );
-}
 
 export default function StepProperty({ data, onChange }: StepPropertyProps) {
   function set<K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) {
