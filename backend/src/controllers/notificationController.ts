@@ -51,15 +51,27 @@ export async function markAllNotificationsRead(req: Request, res: Response) {
 // Stored as a JSON blob on the user row rather than a separate table —
 // it's a small fixed set of booleans read/written as a whole, so a
 // dedicated table would be unnecessary overhead.
+//
+// NOTE: if you're seeing "notificationPreferences does not exist on type
+// UserSelect" here, it means `npx prisma generate` hasn't been re-run
+// since the `notificationPreferences` field was added to schema.prisma —
+// run that first. This file's code is correct against the schema as
+// written; the error is a stale generated-client issue, not a bug here.
 
-export const NOTIFICATION_PREFERENCE_KEYS = [
-  "masterEmail",
-  "rentReminders",
-  "paymentReceipts",
-  "maintenanceUpdates",
-  "leaseExpiry",
-  "teamInvites",
-] as const;
+const DEFAULT_NOTIFICATION_PREFERENCES = {
+  masterEmail: true,
+  rentReminders: true,
+  paymentReceipts: true,
+  maintenanceUpdates: true,
+  leaseExpiry: true,
+  teamInvites: true,
+};
+
+export type NotificationPreferences = typeof DEFAULT_NOTIFICATION_PREFERENCES;
+
+export const NOTIFICATION_PREFERENCE_KEYS = Object.keys(
+  DEFAULT_NOTIFICATION_PREFERENCES,
+) as (keyof NotificationPreferences)[];
 
 export const updateNotificationPreferencesSchema = z.object({
   masterEmail: z.boolean().optional(),
@@ -72,11 +84,18 @@ export const updateNotificationPreferencesSchema = z.object({
 
 export async function getNotificationPreferences(req: Request, res: Response) {
   const userId = req.user!.id;
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { notificationPreferences: true },
   });
-  res.json({ preferences: user?.notificationPreferences ?? {} });
+
+  const stored =
+    (user?.notificationPreferences as Partial<NotificationPreferences>) ?? {};
+
+  res.json({
+    preferences: { ...DEFAULT_NOTIFICATION_PREFERENCES, ...stored },
+  });
 }
 
 export async function updateNotificationPreferences(req: Request, res: Response) {
@@ -88,8 +107,13 @@ export async function updateNotificationPreferences(req: Request, res: Response)
     select: { notificationPreferences: true },
   });
 
-  const current = (existing?.notificationPreferences as Record<string, boolean>) ?? {};
-  const merged = { ...current, ...patch };
+  const current =
+    (existing?.notificationPreferences as Partial<NotificationPreferences>) ?? {};
+  const merged: NotificationPreferences = {
+    ...DEFAULT_NOTIFICATION_PREFERENCES,
+    ...current,
+    ...patch,
+  };
 
   const updated = await prisma.user.update({
     where: { id: userId },

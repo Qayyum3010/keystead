@@ -1,6 +1,8 @@
 import { Route } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import TenantLayout from "@/layouts/TenantLayout";
+import TenantDashboard from "@/pages/TenantDashboard";
+import TenantLeaseView from "@/pages/TenantLeaseView";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -23,8 +25,8 @@ export function TenantRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route path="/portal" element={<Placeholder label="Home" />} />
-        <Route path="/portal/lease" element={<Placeholder label="Lease" />} />
+        <Route path="/portal" element={<TenantDashboard />} />
+        <Route path="/portal/lease" element={<TenantLeaseView />} />
         <Route path="/portal/payments" element={<Placeholder label="Payments" />} />
         <Route path="/portal/payments/pay" element={<Placeholder label="Pay Rent" />} />
         <Route path="/portal/maintenance" element={<Placeholder label="Maintenance" />} />

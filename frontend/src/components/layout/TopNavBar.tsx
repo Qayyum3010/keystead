@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Bell, Search, ChevronDown } from "lucide-react";
+import { Search, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import NotificationsPanel from "@/components/layout/NotificationsPanel";
 
 export default function TopNavBar() {
   const { user, logout } = useAuth();
@@ -36,13 +37,7 @@ export default function TopNavBar() {
       <div className="flex items-center gap-2 md:gap-4 ml-auto">
         <ThemeToggle />
 
-        <button
-          aria-label="Notifications"
-          className="relative w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container"
-        >
-          <Bell size={20} />
-          <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error" />
-        </button>
+        <NotificationsPanel />
 
         <div className="relative">
           <button

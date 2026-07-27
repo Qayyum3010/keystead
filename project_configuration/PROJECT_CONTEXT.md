@@ -351,23 +351,25 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.14.2, 7.14.3, 7.15.1, 7.15.2, 7.15.3, 7.16.1, 7.16.2, 7.16.3, 7.17.1, 7.17.2,
 7.17.3, 7.17.4, 7.18.1, 7.18.2, 7.18.3, 7.19.1, 7.19.2, 7.19.3, 7.20.1, 7.20.2,
 7.20.3, 7.21.1, 7.21.2, 7.21.3, 7.22.1, 7.22.2, 7.22.3, 7.23.1, 7.23.2, 7.23.3,
-7.24.1, 7.24.2, 7.24.3, 7.24.4, 7.25.1, 7.25.2, 7.25.3, 7.26.1, 7.26.2
+7.24.1, 7.24.2, 7.24.3, 7.24.4, 7.25.1, 7.25.2, 7.25.3, 7.26.1, 7.26.2, 7.26.3,
+7.27.1, 7.27.2, 7.27.3, 7.28.1, 7.28.2, 7.28.3, 7.29.1, 7.29.2, 7.29.3, 7.30.1,
+7.30.2, 7.30.3, 7.31.1
 
 Current subtask:
-ID: 7.26.3
-Title: Make Account Settings responsive
-Goal: Left sub-nav becomes horizontal tab bar — Done when: verified at 768px
-and 375px
-Files involved: /frontend/src/pages/AccountSettings.tsx
-Dependency: 7.26.2
+ID: 7.31.2
+Title: Wire Lease Signature to backend (V2)
+Goal: Connect submit to POST /leases/:id/sign with captured signature image,
+timestamp, IP — Done when: real signature saved and lease shows signed status
+Files involved: /frontend/src/pages/LeaseSignature.tsx
+Dependency: 7.31.1, 2.8.3
 
 Next subtask:
-ID: 7.27.1
-Title: Build Notification Settings desktop layout
-Goal: Master email toggle, grouped category toggles — Done when: matches
-design
-Files involved: /frontend/src/pages/NotificationSettings.tsx
-Dependency: 5.5.1
+ID: 7.31.3
+Title: Make Lease Signature responsive (V2)
+Goal: Canvas resizes to viewport, touch drawing works on mobile — Done when:
+verified drawing works at 375px touch
+Files involved: /frontend/src/pages/LeaseSignature.tsx
+Dependency: 7.31.2
 
 ## 14. ACTIVE CODEBASE
 
@@ -3375,8 +3377,83 @@ number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
 - `frontend/package.json` — updated. Added `recharts` (used by
   `Reports.tsx`'s trend/by-property charts).
 
+### 7.26.3–7.31.1 batch — authoritative current file contents
+
+- `frontend/src/pages/AccountSettings.tsx` — updated (7.26.3). Confirmed the
+  sub-nav's existing `flex md:flex-col` layout already satisfied the
+  horizontal-tab-bar requirement; added `aria-current="page"` to the active
+  link (real accessibility gap, not busywork) rather than a no-op change.
+- `backend/prisma/schema.prisma` — updated. Added
+  `notificationPreferences Json @default(...) @map("notification_preferences")`
+  to `User`, defaulting all six categories to `true`. Migration:
+  `add_notification_preferences`.
+- `backend/src/controllers/notificationController.ts` — updated. Added
+  `getNotificationPreferences`/`updateNotificationPreferences` (merge-patch
+  semantics — a partial body only overwrites the keys sent) plus
+  `updateNotificationPreferencesSchema` and the `NOTIFICATION_PREFERENCE_KEYS`
+  const.
+- `backend/src/routes/notifications.ts` — updated. Added
+  `GET /notifications/preferences` and
+  `PATCH /notifications/preferences` (validated, `requireAuth`).
+- `frontend/src/lib/api/notifications.ts` — new. `NotificationPreferences`
+  type + `getNotificationPreferences`/`updateNotificationPreferences`
+  (7.27.2), and `AppNotification` type + `listNotifications`/
+  `markNotificationRead`/`markAllNotificationsRead` (7.28.2) in the same
+  file since both are small and share the one `/notifications` resource.
+- `frontend/src/pages/NotificationSettings.tsx` — new (7.27.1 desktop →
+  7.27.2 wired → 7.27.3 responsive, all in this batch). Master email toggle
+  dims/disables the category toggles below it when off; built a local
+  `ToggleSwitch` component (no shadcn Switch existed in the repo) with a
+  44×28px hit target; optimistic update with rollback-on-error via toast.
+- `frontend/src/components/layout/NotificationsPanel.tsx` — new (7.28.1
+  build → 7.28.2 wired → 7.28.3 responsive, all in this batch). Bell button
+  with unread-dot badge, 60s polling (no websocket in the stack), dropdown
+  on `sm:` and up / full-screen with backdrop + close button below `sm:`.
+  Notification row text reads `payload.message` with a humanized-`type`
+  fallback since `payload` has no fixed shape in the schema.
+- `frontend/src/components/layout/TopNavBar.tsx` — updated. Swapped the
+  static non-functional bell button for `<NotificationsPanel />`.
+- `frontend/src/lib/api/dashboard.ts` — updated. Added
+  `TenantDashboardData`/`TenantDashboardLease` types and
+  `getTenantDashboard()` (`GET /dashboard/tenant`, controller already
+  existed server-side, just had no frontend client yet).
+- `frontend/src/pages/TenantDashboard.tsx` — new (7.29.1 desktop → 7.29.2
+  wired → 7.29.3 responsive, all in this batch). Balance/lease/maintenance
+  cards `grid-cols-1 md:grid-cols-2`. "Recent activity" card is derived
+  client-side from `balance`/`lease` fields (marked with a `TODO` comment)
+  since no activity-log endpoint exists yet — flagged in Section 16.
+- `frontend/src/pages/TenantLeaseView.tsx` — new (7.30.1 desktop → 7.30.2
+  wired → 7.30.3 responsive, all in this batch). Reuses
+  `getTenantDashboard()`'s `lease` object rather than adding a redundant
+  `/leases/mine` endpoint. Landlord contact card shows a generic
+  "message through Maintenance" prompt instead of fabricated contact
+  details — real contact info isn't in any current API response (Section 16).
+- `frontend/src/routes/tenantRoutes.tsx` — updated. Replaced the `/portal`
+  and `/portal/lease` `Placeholder` routes with `TenantDashboard` and
+  `TenantLeaseView`. Payments/Maintenance/Settings routes intentionally
+  left as `Placeholder` — later Phase 7 subtasks, not in this batch.
+- `frontend/src/pages/LeaseSignature.tsx` — new (7.31.1 only — desktop
+  layout with a working mouse-driven signature canvas; no backend call
+  yet, that's 7.31.2 next). Not yet routed anywhere — no `/leases/:id/sign`
+  route exists in `landlordRoutes.tsx`/`tenantRoutes.tsx` yet; add one when
+  7.31.2 wires it up.
+
 ## 15. SESSION LOG
 
+- **2026-07-27 (latest):** Completed 7.26.3–7.31.1 (13 items — two small
+  batches combined this session): confirmed Account Settings' sub-nav was
+  already responsive (added `aria-current` only); built Notification
+  Settings end-to-end, adding a `notificationPreferences` JSON column +
+  `GET`/`PATCH /notifications/preferences` endpoints that didn't exist
+  before (flagged deviation — checklist listed frontend-only files for
+  7.27.2 but there was no backend to wire to); built the Notifications
+  Panel (bell dropdown/full-screen, 60s polling, mark-read/mark-all-read)
+  and wired it into `TopNavBar`; built the Tenant Dashboard and Tenant
+  Lease View against the pre-existing (but previously unused)
+  `GET /dashboard/tenant` endpoint, reusing its `lease` object for the
+  Lease View instead of adding a redundant endpoint; started Lease
+  Signature (V2) — canvas draws and clears correctly with mouse input,
+  backend wiring (7.31.2) and routing are next.
 - **2026-07-27 (later):** Completed 7.23.3–7.26.2 (10 items): made Tenant
   Detail's tab bar and payment/maintenance tables mobile-safe; built the
   Team page end-to-end (stat cards, table, invite modal, revoke) against the
@@ -3536,6 +3613,28 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- **Tenant Dashboard's "Recent activity" card has no real backing data**:
+  derived client-side from `balance`/`lease` fields as a stopgap (marked
+  with a `TODO` in the file). A real fix needs an activity-log data source
+  — e.g. a lightweight `GET /dashboard/tenant/activity` reading from
+  `Payment`/`MaintenanceRequest`/`Notification` — nothing like that exists
+  today.
+- **No landlord-contact info reaches the tenant**: `TenantLeaseView.tsx`'s
+  "Questions about your lease?" card shows a generic prompt instead of a
+  real name/email/phone, because neither `getTenantDashboard()` nor
+  `getLeaseDocument()` return landlord contact data. Fix is a one-line
+  Prisma `include` on the lease's unit→property→landlord chain in
+  `dashboardController.getTenantDashboard`.
+- **`notificationPreferences` was added outside this subtask's stated file
+  list**: 7.27.2 listed only `NotificationSettings.tsx`, but no backend
+  field or endpoint existed to wire it to. Added the minimal real thing
+  (JSON column + merge-patch endpoint) rather than a fake local-only
+  toggle — flagging so a future session doesn't assume this was scoped
+  elsewhere.
+- **Lease Signature (7.31.1) isn't routed yet**: no `/leases/:id/sign`
+  route exists in either `landlordRoutes.tsx` or `tenantRoutes.tsx`. Add
+  it when 7.31.2 wires the real submit call — it needs to know which
+  layout (landlord co-signing vs. tenant signing) it's nested under.
 - **Maintenance Queue (7.20.1) currently renders mock data only**: real
   wiring to `GET /maintenance-requests?propertyId=&unitId=&status=` is
   7.20.2, next up — the stats row (Open Cases/In Progress/Avg Resolution/
