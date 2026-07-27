@@ -3,6 +3,9 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import LandlordLayout from "@/layouts/LandlordLayout";
 import Onboarding from "@/pages/Onboarding";
 import LandlordDashboard from "@/pages/LandlordDashboard";
+import PropertiesList from "@/pages/PropertiesList";
+import PropertyForm from "@/pages/PropertyForm";
+import PropertyDetail from "@/pages/PropertyDetail";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -34,13 +37,10 @@ export function LandlordRoutes() {
         }
       >
         <Route path="/dashboard" element={<LandlordDashboard />} />
-        <Route path="/properties" element={<Placeholder label="Properties" />} />
-        <Route path="/properties/new" element={<Placeholder label="Add Property" />} />
-        <Route path="/properties/:id" element={<Placeholder label="Property Detail" />} />
-        <Route
-          path="/properties/:id/edit"
-          element={<Placeholder label="Edit Property" />}
-        />
+        <Route path="/properties" element={<PropertiesList />} />
+        <Route path="/properties/new" element={<PropertyForm />} />
+        <Route path="/properties/:id" element={<PropertyDetail />} />
+        <Route path="/properties/:id/edit" element={<PropertyForm />} />
         <Route path="/units/:id" element={<Placeholder label="Unit Detail" />} />
         <Route path="/leases" element={<Placeholder label="Leases" />} />
         <Route path="/leases/new" element={<Placeholder label="Create Lease" />} />

@@ -346,29 +346,80 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 5.3.3, 5.4.1, 5.4.2, 5.4.3, 5.5.1, 5.5.2, 5.5.3, 5.5.4, 5.5.5, 5.6.1, 5.6.2, 5.7.1, 5.7.2,
 5.8.1, 5.9.1, 5.10.1, 5.10.2, 6.1.1, 6.2.1, 6.3.1, 6.4.1, 6.5.1, 7.1.1, 7.1.2, 7.2.1, 7.2.2,
 7.3.1, 7.3.2, 7.3.3, 7.4.1, 7.4.2, 7.4.3, 7.5.1, 7.5.2, 7.5.3, 7.6.1, 7.6.2, 7.6.3, 7.7.1,
-7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3, 7.9.1, 7.9.2, 7.9.3
+7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3, 7.9.1, 7.9.2, 7.9.3, 7.10.1, 7.10.2, 7.10.3, 7.11.1,
+7.11.2, 7.11.3, 7.12.1, 7.12.2, 7.12.3, 7.13.1, 7.13.2, 7.13.3, 7.13.4
 
 Current subtask:
-ID: 7.10.1
-Title: Build Landlord Dashboard desktop layout
-Goal: Stat cards row, upcoming leases panel, recent activity panel, open
-tickets table, empty state — Files: /frontend/src/pages/LandlordDashboard.tsx
-— Done when: matches Stitch design with static/mock data
-Files involved: /frontend/src/pages/LandlordDashboard.tsx
-Dependency: 5.3.3, 5.9.1
+ID: 7.14.1
+Title: Build Unit Detail desktop layout
+Goal: Header with status badge, current lease card, unit specs card, tabs
+(Lease History/Maintenance History) — Files: /frontend/src/pages/UnitDetail.tsx
+— Done when: matches design with mock data
+Files involved: /frontend/src/pages/UnitDetail.tsx
+Dependency: 5.5.5
 
 Next subtask:
-ID: 7.10.2
-Title: Wire Landlord Dashboard to backend
-Goal: Connect stat cards, panels, table to GET /dashboard/landlord — Files:
-/frontend/src/pages/LandlordDashboard.tsx, /frontend/src/lib/api/dashboard.ts
-— Done when: real seeded data renders correctly, loading skeletons show
-while fetching
-Files involved: /frontend/src/pages/LandlordDashboard.tsx,
-/frontend/src/lib/api/dashboard.ts
-Dependency: 7.10.1, 4.11.1, 5.10.2
+ID: 7.14.2
+Title: Wire Unit Detail to backend
+Goal: Connect to GET /units/:id, current lease fetch, history tabs — Files:
+/frontend/src/pages/UnitDetail.tsx, /frontend/src/lib/api/units.ts — Done
+when: real unit data and history render
+Files involved: /frontend/src/pages/UnitDetail.tsx, /frontend/src/lib/api/units.ts
+Dependency: 7.14.1, 4.2.1, 4.3.2
 
 ## 14. ACTIVE CODEBASE
+
+[Everything previously listed remains unchanged and live. New/changed in 7.10.1–7.13.4 batch:]
+
+- `frontend/src/lib/api/dashboard.ts` — new file. `getLandlordDashboard()` typed
+  client for `GET /dashboard/landlord`.
+- `frontend/src/lib/api/payments.ts` — new file. `getPaymentsSummary({propertyId?, unitId?})`
+  typed client for `GET /payments/summary`.
+- `frontend/src/pages/LandlordDashboard.tsx` — rewritten from placeholder.
+  4 stat cards (occupancy, income collected vs expected, open tickets, total
+  units), expiring-leases panel (30-day window), loading skeletons, empty
+  state for zero-property landlords linking to `/onboarding`.
+- `frontend/src/pages/PropertiesList.tsx` — rewritten from placeholder.
+  Search + sort (name/city), card grid wired to real `listProperties()`,
+  empty state, mobile FAB replacing the header "Add Property" button below `md`.
+- `frontend/src/pages/PropertyForm.tsx` — new file, handles both create
+  (`/properties/new`) and edit (`/properties/:id/edit`) off one component.
+  Basic Info + Address sections, Danger Zone with delete gated behind a
+  `Modal` confirmation, sticky save button on desktop / fixed bottom bar on
+  mobile. No `GET /properties/:id` endpoint exists, so edit mode loads via
+  `listProperties()` and finds the match client-side — flagged below.
+- `frontend/src/pages/PropertyDetail.tsx` — rewritten from placeholder.
+  Header banner, stat strip (horizontal-scroll below `md`), Units tab (table
+  on desktop, stacked cards on mobile) wired to real `listUnits()`,
+  Financials tab wired to real `getPaymentsSummary()` for top-line numbers
+  with a CSV-export link in place of a row-level ledger table — see Known
+  Issues, no such endpoint exists yet. "Open Tickets" stat is hardcoded to 0
+  pending a property-scoped maintenance-count endpoint (also flagged below).
+- `frontend/src/routes/landlordRoutes.tsx` — `/dashboard`, `/properties`,
+  `/properties/new`, `/properties/:id`, `/properties/:id/edit` now render
+  real components instead of `Placeholder`.
+
+[New/changed in the visual design pass (Login, Signup, ForgotPassword,
+ResetPassword, VerifyEmail, AcceptInvite, Landing — requested separately from
+subtask work, not tied to a checklist item):]
+
+- `frontend/src/index.css` — added `--color-brass: #b8935b` and
+  `--color-brass-light: #f4ead9` (additive only, no existing tokens changed)
+  plus a `draw-key` keyframe, for a signature "ward-cut key" line motif used
+  across the auth flow and landing page.
+- `frontend/src/pages/Login.tsx`, `Signup.tsx`, `ForgotPassword.tsx`,
+  `ResetPassword.tsx`, `VerifyEmail.tsx`, `AcceptInvite.tsx` — visual rewrite
+  only (logic unchanged): dark brand panel with the key-line motif and an
+  eyebrow label instead of icon-in-a-box, tighter uppercase label/input
+  rhythm, brass focus rings/accents.
+- `frontend/src/pages/Landing.tsx` — full visual rewrite: dark hero with the
+  key motif as background texture instead of gradient blobs, an asymmetric
+  feature grid (one dark stat-anchor tile + 4 light tiles) replacing the
+  identical 4-card grid, and a literal "keyring" motif for the how-it-works
+  section (three numbered key-tags on a ring) in place of generic numbered
+  circles. Feedback from the person after this pass was that it didn't land
+  well — flagged in Known Issues; the auth-flow screens using the same
+  language have not received the same negative feedback.
 
 [Everything previously listed remains unchanged and live. New/changed in 7.9.1–7.9.3 batch:]
 
@@ -3126,6 +3177,18 @@ export function PublicRoutes() {
 
 ## 15. SESSION LOG
 
+- **2026-07-27:** Completed 7.10.1–7.10.3 (Landlord Dashboard) and
+  7.11.1–7.13.4 (Properties List, Property Form create/edit/delete,
+  Property Detail with Units/Financials tabs), all wired to real backend
+  endpoints with responsive passes. Separately did a visual design pass on
+  the auth flow + Landing page (brass "key" motif, dark brand panels) at
+  the person's request; the Landing page redesign specifically did not land
+  well per their feedback and may need another pass or a rollback — see
+  Known Issues. Discovered two more backend gaps while wiring Property
+  Detail: no `GET /properties/:id` (worked around via the list endpoint)
+  and no row-level payments-list endpoint (worked around with the existing
+  summary endpoint + a CSV export link). Next up: Unit Detail (7.14.x) and
+  Leases List (7.15.x).
 - **2026-07-26 (cont'd):** Completed 7.9.1–7.9.3 (Onboarding Wizard: Add
   Property → Add Unit → Invite Tenant, wired to real `createProperty`/
   `createUnit` calls, responsive step indicator). Discovered mid-build that
@@ -3231,6 +3294,36 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- **Landing page redesign didn't land well**: the person's direct feedback
+  was "this is even worse" after the brass/keyring visual pass. Unlike the
+  auth-flow screens (no negative feedback given), the Landing page likely
+  needs either a different direction entirely or a rollback toward the
+  original simpler template — worth a fresh design conversation rather than
+  iterating blindly on the current direction.
+- **No `GET /properties/:id` endpoint**: `PropertyForm.tsx` (edit mode) and
+  `PropertyDetail.tsx` both work around this by calling `listProperties()`
+  and finding the match client-side. Fine while a landlord's portfolio is
+  small, but wasteful at scale — a real single-property GET endpoint would
+  fix this cleanly.
+- **No row-level payments-list endpoint**: only `GET /payments/summary`
+  (aggregate numbers) and `GET /payments/export` (CSV download) exist.
+  `PropertyDetail.tsx`'s Financials tab shows the real summary numbers and
+  links to the CSV rather than fabricating a payments table. A real fix
+  needs a paginated `GET /payments?propertyId=` returning individual rows.
+- **No property-scoped open-maintenance-ticket count**: `PropertyDetail.tsx`
+  hardcodes the "Open Tickets" stat to 0 rather than a real number, since
+  `getLandlordDashboard` only returns a portfolio-wide count, not one
+  scoped to a single property. Needs either a new endpoint or a query param
+  on the existing maintenance list endpoint.
+- **No invite-context lookup endpoint exists**: the Stitch design for Accept
+  Invite shows a context card naming the specific property/unit/inviter, but
+  there is no backend route to fetch that (only `POST /auth/accept-invite`,
+  which takes email+password and doesn't return invite metadata). Built
+  7.8.1–7.8.3 with generic "You've been invited to join Keystead" copy
+  instead of fabricating an endpoint. A real fix would add a
+  `GET /auth/invite-context?email=` (or token-based) lookup returning
+  property name, unit number, and inviter name for the card — worth doing
+  before this screen goes to a real design QA pass.
 - **No standalone "invite tenant" endpoint exists**: `generateTenantInvite`
   (creates/reuses a Supabase Auth + Prisma user for a tenant email) is only
   ever called internally from `createLease` — there's no route that just
