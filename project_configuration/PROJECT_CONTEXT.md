@@ -349,23 +349,24 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.7.2, 7.7.3, 7.8.1, 7.8.2, 7.8.3, 7.9.1, 7.9.2, 7.9.3, 7.10.1, 7.10.2, 7.10.3, 7.11.1,
 7.11.2, 7.11.3, 7.12.1, 7.12.2, 7.12.3, 7.13.1, 7.13.2, 7.13.3, 7.13.4, 7.14.1,
 7.14.2, 7.14.3, 7.15.1, 7.15.2, 7.15.3, 7.16.1, 7.16.2, 7.16.3, 7.17.1, 7.17.2,
-7.17.3, 7.17.4, 7.18.1, 7.18.2, 7.18.3, 7.19.1, 7.19.2, 7.19.3, 7.20.1
+7.17.3, 7.17.4, 7.18.1, 7.18.2, 7.18.3, 7.19.1, 7.19.2, 7.19.3, 7.20.1, 7.20.2,
+7.20.3, 7.21.1, 7.21.2, 7.21.3, 7.22.1, 7.22.2, 7.22.3, 7.23.1, 7.23.2
 
 Current subtask:
-ID: 7.20.2
-Title: Wire Maintenance Queue to backend
-Goal: Connect table to GET /maintenance-requests with filters — Done when:
-real tickets render, filters work
-Files involved: /frontend/src/pages/MaintenanceQueue.tsx, /frontend/src/lib/api/maintenance.ts
-Dependency: 7.20.1, 4.9.1
+ID: 7.23.3
+Title: Make Tenant Detail responsive
+Goal: Two-column to single column, tabs to scroll pills — Done when: verified
+at 768px and 375px
+Files involved: /frontend/src/pages/TenantDetail.tsx
+Dependency: 7.23.2
 
 Next subtask:
-ID: 7.20.3
-Title: Make Maintenance Queue responsive
-Goal: Table to stacked cards with prominent badges — Done when: verified at
-768px and 375px
-Files involved: /frontend/src/pages/MaintenanceQueue.tsx
-Dependency: 7.20.2
+ID: 7.24.1
+Title: Build Team desktop layout
+Goal: Header with Invite Manager button, table (name/email/properties/status)
+— Done when: matches design with mock data
+Files involved: /frontend/src/pages/Team.tsx
+Dependency: 5.5.5
 
 ## 14. ACTIVE CODEBASE
 
@@ -3254,8 +3255,85 @@ export function PublicRoutes() {
 - `frontend/src/routes/landlordRoutes.tsx` — `/payments` and `/maintenance`
   now render `PaymentsOverview` and `MaintenanceQueue` instead of `Placeholder`.
 
+[New/changed in 7.20.2–7.23.2 batch, plus the two render-error fixes reported at session start:]
+
+- `frontend/src/components/modals/RecordPaymentModal.tsx` — bug fix. The
+  "reset form on open" logic previously read `ref.current` during render
+  (React now flags this even for the documented "derive state from a prop
+  transition" pattern). Replaced the `useRef`-based `wasOpen` with a
+  `useState`-based `wasOpen`/`setWasOpen` pair — same behavior, but the
+  comparison/write happens through state instead of a ref during render.
+- `frontend/src/pages/LeaseDetail.tsx` — bug fix. The effect previously
+  called an unguarded async `load()` whose `setState` calls could resolve
+  after being superseded, triggering React's "setState synchronously within
+  an effect" warning. Refactored into a `reload(id, cancelledRef)` helper
+  guarded by a `cancelled` flag (same pattern already used in
+  `LeasesList.tsx`), called from the effect on `id` change and reused by the
+  manual `load()` wrapper that terminate/renew/record-payment actions call.
+- `backend/src/controllers/maintenanceController.ts` — `listMaintenanceRequests`
+  now `include`s `unit` (with `property`), `tenant`, `assignedToUser`, and a
+  `_count.photos`, via a shared `maintenanceListInclude` const — previously
+  returned bare rows with no joined data, which the Maintenance Queue table
+  needs. Added `getMaintenanceRequest` (GET single ticket, includes photos +
+  comments with author) for the new Maintenance Detail page. Status/assign
+  updates now also return the same included shape.
+- `backend/src/routes/maintenance.ts` — added `router.get("/:id", requireAuth, getMaintenanceRequest)`.
+- `frontend/src/lib/api/maintenance.ts` — new file. `MaintenanceRequest`/
+  `MaintenanceComment`/`MaintenancePhoto` types, `listMaintenanceRequests`,
+  `getMaintenanceRequest`, `updateMaintenanceStatus`, `addMaintenanceComment`
+  typed clients.
+- `frontend/src/pages/MaintenanceQueue.tsx` — rewritten (7.20.2 wiring +
+  7.20.3 responsive in this batch). Property/priority dropdown filters +
+  status pill tabs, wired to real `listMaintenanceRequests`; row click
+  navigates to `/maintenance/:id`. Desktop table / mobile stacked cards with
+  priority+status badges up top. Stats row's Open Cases/In Progress are now
+  computed from real data; Avg Resolution Time/Tenant Satisfaction remain
+  `—` placeholders (no backing metric yet — see Known Issues).
+- `frontend/src/pages/MaintenanceDetailLandlord.tsx` — new file (7.21.1
+  desktop mock → 7.21.2 wired → 7.21.3 responsive, all in this batch).
+  Ticket header with priority/status badges, photo gallery (horizontal
+  scroll), comment thread, status dropdown (PATCH, notifies tenant per
+  4.10.1), comment composer (POST, appends to thread without reload). Mobile:
+  sidebar (status/tenant) moves above the ticket body, comment input becomes
+  a sticky bottom bar.
+- `frontend/src/routes/landlordRoutes.tsx` — `/maintenance/:id` now renders
+  `MaintenanceDetailLandlord` instead of the `Placeholder`; `/tenants` now
+  renders `TenantDirectory`; `/tenants/:id` now renders `TenantDetail`.
+- `backend/src/controllers/tenantController.ts` — `listTenants` now also
+  selects each lease's `PENDING` payments and returns a computed `balance`
+  field (needed for Tenant Directory's balance column, which had no backing
+  data before). Added `getTenantDetail` (GET single tenant — profile, active
+  lease, full payment history, maintenance history — scoped to the caller's
+  accessible properties) for the new Tenant Detail page.
+- `backend/src/routes/tenants.ts` — added `router.get("/:id", requireAuth, getTenantDetail)`.
+- `frontend/src/lib/api/tenants.ts` — `Tenant` interface gains `balance:
+  number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
+  types and `getTenantDetail(id)` typed client.
+- `frontend/src/pages/TenantDirectory.tsx` — new file (7.22.1 desktop mock →
+  7.22.2 wired → 7.22.3 responsive, all in this batch). Debounced name
+  search, wired to real `listTenants`; balance cell shows real computed
+  value (amber if outstanding, green "Paid" if zero). Desktop table / mobile
+  avatar+name+unit+balance cards.
+- `frontend/src/pages/TenantDetail.tsx` — new file (7.23.1 desktop mock →
+  7.23.2 wired, in this batch; 7.23.3 responsive pass is next up). Profile/
+  contact/current-lease sidebar, Payment History / Maintenance History tabs,
+  wired to real `getTenantDetail`.
+
 ## 15. SESSION LOG
 
+- **2026-07-27:** Fixed two render-time bugs reported at session start:
+  `RecordPaymentModal`'s ref-read-during-render (moved the "reset on open"
+  comparison to state) and `LeaseDetail`'s unguarded async effect (added the
+  same `cancelled`-flag pattern already used in `LeasesList`). Then completed
+  7.20.2–7.23.2 (10 items): wired + made responsive Maintenance Queue; built,
+  wired, and made responsive Maintenance Detail (Landlord/PM), including a
+  new `GET /maintenance-requests/:id` endpoint and richer `include`s on the
+  list/status/assign endpoints so unit/tenant/photo-count data actually
+  renders; built, wired, and made responsive Tenant Directory, adding a
+  computed `balance` field to `GET /tenants` since the design's balance
+  column had no backing data; built and wired Tenant Detail (responsive
+  pass, 7.23.3, is next), adding a new `GET /tenants/:id` endpoint for
+  profile + lease + payment history + maintenance history.
 - **2026-07-27:** Completed 7.17.2–7.20.1 (10 items): finished Lease Detail
   (real data, Terminate/Renew actions, responsive), Record Payment modal
   (build/wire/responsive in one file), Payments Overview (build/wire/
@@ -3522,5 +3600,27 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 - **`ServerError.tsx` illustration is a placeholder**: Stitch's `keystead_500_server_error_2` export references a hosted Google-image URL for its gear+cloud illustration, which isn't a committed project asset. Swapped for an inline emoji (⚙️) until a real SVG/illustration asset is produced.
 - **`index.css` now has a `float` keyframe** (added for 5.7.1's NotFound illustration) — appended after the `@theme` block; harmless but worth knowing it's there if `index.css` is fully rewritten in a future subtask.
 - **`Button.tsx` already includes `active:scale-95`**: per PROJECT_DUMP.txt, the existing Button wrapper (5.5.1) already applies `active:scale-95 transition-transform`. 6.4.1 (next-next subtask) should verify this against Card.tsx's hover-lift requirement rather than assume Button needs new work — likely only Card.tsx needs the hover-lift utility added.
+- **The unguarded-async-effect pattern likely exists in other pages too**:
+  `LeaseDetail.tsx` had `useEffect(() => { load(); }, [id])` calling an
+  unguarded async function — now fixed with a `cancelled` guard — but this
+  was the pattern used before `LeasesList.tsx` introduced the safer version,
+  so `PropertyDetail.tsx`, `UnitDetail.tsx`, and possibly others from
+  Phase 7.10–7.17 may have the same shape and could throw the same warning.
+  Worth a dedicated audit/fix-sweep subtask rather than fixing opportunistically.
+- **Maintenance Queue's "Avg Resolution Time" and "Tenant Satisfaction" stats
+  have no backing data**: shown as `—` rather than fabricated numbers. A real
+  fix needs either a new aggregate endpoint (average of `resolvedAt - createdAt`
+  for resolved tickets) or a product decision to drop/replace the satisfaction
+  metric entirely (no rating mechanism exists anywhere in the schema).
+- **Maintenance ticket photos have no upload UI yet**: `addMaintenancePhoto`
+  (4.9.3) expects an already-hosted `photoUrl`; Maintenance Detail's photo
+  gallery renders real photos if present but there's no way to add one from
+  the landlord/PM side yet (tenant-side photo capture during ticket
+  submission is also not built). Depends on the Phase 10 file-upload/storage
+  integration.
+- **Tenant Detail has no "Edit"/"Message tenant" actions yet**: the page is
+  read-only (profile, lease, payment/maintenance history). Messaging is a
+  deferred V2 feature per Section 1's scope boundaries, so this is expected,
+  not a gap — noting so it isn't mistaken for missed scope later.
 
 ━━━ END OF PROJECT_CONTEXT.md ━━━

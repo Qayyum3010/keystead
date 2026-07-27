@@ -12,6 +12,12 @@ import CreateLease from "@/pages/CreateLease";
 import LeaseDetail from "@/pages/LeaseDetail";
 import PaymentsOverview from "@/pages/PaymentsOverview";
 import MaintenanceQueue from "@/pages/MaintenanceQueue";
+import MaintenanceDetailLandlord from "@/pages/MaintenanceDetailLandlord";
+import TenantDirectory from "@/pages/TenantDirectory";
+import TenantDetail from "@/pages/TenantDetail";
+import Team from "@/pages/Team";
+import Reports from "@/pages/Reports";
+import AccountSettings from "@/pages/AccountSettings";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -53,18 +59,12 @@ export function LandlordRoutes() {
         <Route path="/leases/:id" element={<LeaseDetail />} />
         <Route path="/payments" element={<PaymentsOverview />} />
         <Route path="/maintenance" element={<MaintenanceQueue />} />
-        <Route
-          path="/maintenance/:id"
-          element={<Placeholder label="Maintenance Detail" />}
-        />
-        <Route path="/tenants" element={<Placeholder label="Tenants" />} />
-        <Route path="/tenants/:id" element={<Placeholder label="Tenant Detail" />} />
-        <Route path="/team" element={<Placeholder label="Team" />} />
-        <Route path="/reports" element={<Placeholder label="Reports" />} />
-        <Route
-          path="/settings/profile"
-          element={<Placeholder label="Settings — Profile" />}
-        />
+        <Route path="/maintenance/:id" element={<MaintenanceDetailLandlord />} />
+        <Route path="/tenants" element={<TenantDirectory />} />
+        <Route path="/tenants/:id" element={<TenantDetail />} />
+        <Route path="/team" element={<Team />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/settings/profile" element={<AccountSettings />} />
         <Route
           path="/settings/notifications"
           element={<Placeholder label="Settings — Notifications" />}

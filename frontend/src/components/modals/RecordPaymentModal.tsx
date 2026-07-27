@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { createManualPayment, type CreateManualPaymentPayload } from "@/lib/api/payments";
 import { ApiError } from "@/lib/apiClient";
@@ -32,20 +32,23 @@ export function RecordPaymentModal({
 
   // Reset the form each time the modal transitions from closed → open, so a
   // second payment on the same lease doesn't start pre-filled with the
-  // previous one's notes. Adjusted during render (per React's guidance on
-  // resetting state when a prop changes) instead of in an effect, since this
-  // is deriving state from a prop transition, not synchronizing with an
-  // external system.
-  const wasOpen = useRef(open);
-  if (open && !wasOpen.current) {
-    setAmount(defaultAmount ? String(defaultAmount) : "");
-    setMethod("CASH");
-    setType("RENT");
-    setDatePaid(todayIso());
-    setNotes("");
-    setError(null);
+  // previous one's notes. Compared against a *state* value (not a ref) per
+  // React's guidance on resetting state on a prop transition — reading a
+  // ref's .current during render is disallowed even for this pattern, but
+  // comparing/writing plain state during render is fine and won't cause
+  // extra renders since React bails out when the value doesn't change.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setAmount(defaultAmount ? String(defaultAmount) : "");
+      setMethod("CASH");
+      setType("RENT");
+      setDatePaid(todayIso());
+      setNotes("");
+      setError(null);
+    }
   }
-  wasOpen.current = open;
 
   if (!open) return null;
 

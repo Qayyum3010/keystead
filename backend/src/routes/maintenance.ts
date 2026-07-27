@@ -5,6 +5,7 @@ import {
   createMaintenanceRequest,
   createMaintenanceRequestSchema,
   listMaintenanceRequests,
+  getMaintenanceRequest,
   updateMaintenanceStatus,
   updateMaintenanceStatusSchema,
   assignMaintenanceRequest,
@@ -18,6 +19,7 @@ import {
 const router = Router();
 
 router.get("/", requireAuth, listMaintenanceRequests);
+router.get("/:id", requireAuth, getMaintenanceRequest);
 router.post(
   "/",
   requireAuth,

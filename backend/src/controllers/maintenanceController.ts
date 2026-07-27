@@ -21,6 +21,22 @@ async function userHasMaintenanceAccess(
   return userHasPropertyAccess(user, unit.propertyId);
 }
 
+// Shared include shape so list/get return the same shape the frontend needs
+// (unit/property for the "Unit / Property" column, tenant for the "Tenant"
+// column, photo count for the badge on Maintenance Queue rows).
+const maintenanceListInclude = {
+  unit: {
+    select: {
+      id: true,
+      unitNumber: true,
+      property: { select: { id: true, name: true } },
+    },
+  },
+  tenant: { select: { id: true, fullName: true } },
+  assignedToUser: { select: { id: true, fullName: true } },
+  _count: { select: { photos: true } },
+} as const;
+
 // ── Create (4.9.1) — POST /maintenance-requests ──────────────────────
 // Tenants submit for their own active lease's unit. Landlord/PM may submit
 // on a tenant's behalf (e.g. reported by phone) by supplying tenantId, but
@@ -83,12 +99,13 @@ export async function createMaintenanceRequest(req: Request, res: Response) {
   return res.status(201).json({ maintenanceRequest });
 }
 
-// ── List (4.9.1) — GET /maintenance-requests?propertyId=&unitId=&status= ──
+// ── List (4.9.1 / wired 7.20.2) — GET /maintenance-requests?propertyId=&unitId=&status= ──
 
 export const listMaintenanceRequestsQuerySchema = z.object({
   propertyId: z.string().optional(),
   unitId: z.string().optional(),
   status: z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]).optional(),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
 });
 
 export async function listMaintenanceRequests(req: Request, res: Response) {
@@ -100,7 +117,9 @@ export async function listMaintenanceRequests(req: Request, res: Response) {
       where: {
         tenantId: user.id,
         ...(query.status && { status: query.status }),
+        ...(query.priority && { priority: query.priority }),
       },
+      include: maintenanceListInclude,
       orderBy: { createdAt: "desc" },
     });
     return res.json({ maintenanceRequests: requests });
@@ -130,11 +149,45 @@ export async function listMaintenanceRequests(req: Request, res: Response) {
     where: {
       unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
       ...(query.status && { status: query.status }),
+      ...(query.priority && { priority: query.priority }),
     },
+    include: maintenanceListInclude,
     orderBy: { createdAt: "desc" },
   });
 
   return res.json({ maintenanceRequests: requests });
+}
+
+// ── Get single (7.21.2) — GET /maintenance-requests/:id ──────────────
+// Returns the ticket plus its comment thread (with author names) and
+// photos, for the Maintenance Detail page.
+
+export async function getMaintenanceRequest(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const request = await prisma.maintenanceRequest.findUnique({
+    where: { id },
+    include: {
+      ...maintenanceListInclude,
+      photos: { orderBy: { uploadedAt: "asc" } },
+      comments: {
+        include: { author: { select: { id: true, fullName: true, role: true } } },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  if (!request) {
+    return res.status(404).json({ error: "Maintenance request not found" });
+  }
+
+  const hasAccess = await userHasMaintenanceAccess(user, request);
+  if (!hasAccess) {
+    return res.status(403).json({ error: "You do not have access to this ticket" });
+  }
+
+  return res.json({ maintenanceRequest: request });
 }
 
 // ── Update status (4.9.2) — PATCH /maintenance-requests/:id/status ──────
@@ -172,6 +225,7 @@ export async function updateMaintenanceStatus(req: Request, res: Response) {
       status,
       resolvedAt: isResolving ? (request.resolvedAt ?? new Date()) : null,
     },
+    include: maintenanceListInclude,
   });
 
   return res.json({ maintenanceRequest: updated });
@@ -215,6 +269,7 @@ export async function assignMaintenanceRequest(req: Request, res: Response) {
       assignedTo,
       status: request.status === "OPEN" ? "IN_PROGRESS" : request.status,
     },
+    include: maintenanceListInclude,
   });
 
   return res.json({ maintenanceRequest: updated });
@@ -282,6 +337,7 @@ export async function addMaintenanceComment(req: Request, res: Response) {
       authorId: user.id,
       comment,
     },
+    include: { author: { select: { id: true, fullName: true, role: true } } },
   });
 
   return res.status(201).json({ comment: created });

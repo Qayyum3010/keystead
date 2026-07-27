@@ -62,7 +62,13 @@ export default function LeaseDetail() {
   const [lease, setLease] = useState<Lease | null>(null);
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // `isLoading` is derived by comparing `loadedId` (what we last successfully
+  // loaded) against `id` (what we currently want) — no explicit
+  // setIsLoading(true) anywhere. The only setState calls in reload() happen
+  // after the awaits, inside the async continuation, which is what satisfies
+  // the "no synchronous setState in an effect" check.
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const isLoading = loadedId !== id;
   const [menuOpen, setMenuOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
@@ -75,29 +81,45 @@ export default function LeaseDetail() {
   const [pendingAction, setPendingAction] = useState<"terminate" | "renew" | null>(null);
   const [isActionSaving, setIsActionSaving] = useState(false);
 
-  async function load() {
-    if (!id) return;
+  async function reload(idToLoad: string, cancelledRef: { current: boolean }) {
     try {
-      const { lease: fetchedLease } = await getLease(id);
-      setLease(fetchedLease);
-
+      const { lease: fetchedLease } = await getLease(idToLoad);
       const [{ payments: leasePayments }, { tenants }] = await Promise.all([
-        getLeasePayments(id),
+        getLeasePayments(idToLoad),
         listTenants(),
       ]);
+      if (cancelledRef.current) return;
+      setLease(fetchedLease);
       setPayments(leasePayments);
       setTenant(tenants.find((t) => t.leaseId === fetchedLease.id) ?? null);
+      setLoadedId(idToLoad);
     } catch {
-      toast.error("Couldn't load this lease.");
-    } finally {
-      setIsLoading(false);
+      if (!cancelledRef.current) toast.error("Couldn't load this lease.");
     }
   }
 
   useEffect(() => {
-    load();
+    if (!id) return;
+    const cancelledRef = { current: false };
+
+    (async () => {
+      await reload(id, cancelledRef);
+    })();
+
+    return () => {
+      cancelledRef.current = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Manual re-fetch after a mutating action (terminate/renew/record payment).
+  // Since `id` hasn't changed, `loadedId === id` stays true throughout, so
+  // this correctly does NOT flip the full-page loading skeleton back on —
+  // it's a background refresh, which is what we want here.
+  async function load() {
+    if (!id) return;
+    await reload(id, { current: false });
+  }
 
   async function handleDownload() {
     if (!id) return;

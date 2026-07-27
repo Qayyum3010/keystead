@@ -16,6 +16,10 @@ import {
   acceptInviteSchema,
   checkVerificationStatus,
   resendVerification,
+  updateProfile,
+  updateProfileSchema,
+  changePassword,
+  changePasswordSchema,
 } from "../controllers/authController";
 
 const router = Router();
@@ -29,5 +33,12 @@ router.post("/reset-password", validate(resetPasswordSchema), resetPassword);
 router.post("/accept-invite", validate(acceptInviteSchema), acceptInvite);
 router.get("/verify-email/status", requireAuth, checkVerificationStatus);
 router.post("/verify-email/resend", requireAuth, resendVerification);
+router.patch("/me", requireAuth, validate(updateProfileSchema), updateProfile);
+router.post(
+  "/change-password",
+  requireAuth,
+  validate(changePasswordSchema),
+  changePassword,
+);
 
 export default router;

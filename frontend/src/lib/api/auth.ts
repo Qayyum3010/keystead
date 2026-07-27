@@ -66,4 +66,27 @@ export function acceptInvite(payload: AcceptInvitePayload) {
   return apiClient.post<AcceptInviteResponse>("/auth/accept-invite", payload);
 }
 
+export interface UpdateProfilePayload {
+  fullName?: string;
+  phone?: string;
+}
+
+export interface UpdateProfileResponse {
+  user: {
+    id: string;
+    email: string;
+    fullName: string;
+    phone: string | null;
+    role: string;
+  };
+}
+
+export function updateProfile(payload: UpdateProfilePayload) {
+  return apiClient.patch<UpdateProfileResponse>("/auth/me", payload);
+}
+
+export function changePassword(newPassword: string) {
+  return apiClient.post<{ message: string }>("/auth/change-password", { newPassword });
+}
+
 export { ApiError };

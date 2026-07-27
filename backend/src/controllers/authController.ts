@@ -235,7 +235,6 @@ export async function checkVerificationStatus(req: Request, res: Response) {
   return res.status(200).json({ emailVerified: isVerified });
 }
 
-
 export async function resendVerification(req: Request, res: Response) {
   if (!req.user) {
     return res.status(401).json({ error: "Not authenticated" });
@@ -247,7 +246,9 @@ export async function resendVerification(req: Request, res: Response) {
   }
 
   if (data.user.email_confirmed_at) {
-    return res.status(200).json({ message: "Email is already verified", alreadyVerified: true });
+    return res
+      .status(200)
+      .json({ message: "Email is already verified", alreadyVerified: true });
   }
 
   if (!data.user.email) {
@@ -268,4 +269,48 @@ export async function resendVerification(req: Request, res: Response) {
   }
 
   return res.status(200).json({ message: "Verification email resent." });
+}
+
+export const updateProfileSchema = z.object({
+  fullName: z.string().min(1).optional(),
+  phone: z.string().optional(),
+});
+
+export async function updateProfile(req: Request, res: Response) {
+  if (!req.user) return res.status(401).json({ error: "Not authenticated" });
+  const data = req.body as z.infer<typeof updateProfileSchema>;
+
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data,
+  });
+
+  return res.status(200).json({
+    user: {
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      phone: user.phone,
+      role: user.role,
+    },
+  });
+}
+
+export const changePasswordSchema = z.object({
+  newPassword: z.string().min(8),
+});
+
+export async function changePassword(req: Request, res: Response) {
+  if (!req.user) return res.status(401).json({ error: "Not authenticated" });
+  const { newPassword } = req.body as z.infer<typeof changePasswordSchema>;
+
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(req.user.id, {
+    password: newPassword,
+  });
+
+  if (error) {
+    return res.status(400).json({ error: error.message });
+  }
+
+  return res.status(200).json({ message: "Password updated successfully" });
 }
