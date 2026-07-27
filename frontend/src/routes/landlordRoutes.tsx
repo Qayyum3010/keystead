@@ -2,6 +2,7 @@ import { Route } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import LandlordLayout from "@/layouts/LandlordLayout";
 import Onboarding from "@/pages/Onboarding";
+import LandlordDashboard from "@/pages/LandlordDashboard";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -32,7 +33,7 @@ export function LandlordRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route path="/dashboard" element={<Placeholder label="Dashboard" />} />
+        <Route path="/dashboard" element={<LandlordDashboard />} />
         <Route path="/properties" element={<Placeholder label="Properties" />} />
         <Route path="/properties/new" element={<Placeholder label="Add Property" />} />
         <Route path="/properties/:id" element={<Placeholder label="Property Detail" />} />
