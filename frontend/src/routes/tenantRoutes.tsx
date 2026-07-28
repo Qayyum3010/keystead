@@ -7,17 +7,10 @@ import TenantPayments from "@/pages/TenantPayments";
 import MakePayment from "@/pages/MakePayment";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 import LeaseSignature from "@/pages/LeaseSignature";
-
-function Placeholder({ label }: { label: string }) {
-  return (
-    <div className="p-4">
-      <h1 className="text-headline-sm font-bold text-on-surface">{label}</h1>
-      <p className="text-surface-on-surface-variant mt-2">
-        Placeholder — built out in Phase 7.
-      </p>
-    </div>
-  );
-}
+import TenantMaintenanceList from "@/pages/TenantMaintenanceList";
+import SubmitMaintenanceRequest from "@/pages/SubmitMaintenanceRequest";
+import MaintenanceDetailTenant from "@/pages/MaintenanceDetailTenant";
+import TenantAccountSettings from "@/pages/TenantAccountSettings";
 
 export function TenantRoutes() {
   return (
@@ -35,16 +28,10 @@ export function TenantRoutes() {
         <Route path="/portal/payments" element={<TenantPayments />} />
         <Route path="/portal/payments/pay" element={<MakePayment />} />
         <Route path="/portal/payments/success" element={<PaymentSuccess />} />
-        <Route path="/portal/maintenance" element={<Placeholder label="Maintenance" />} />
-        <Route
-          path="/portal/maintenance/new"
-          element={<Placeholder label="New Request" />}
-        />
-        <Route
-          path="/portal/maintenance/:id"
-          element={<Placeholder label="Request Detail" />}
-        />
-        <Route path="/portal/settings" element={<Placeholder label="Settings" />} />
+        <Route path="/portal/maintenance" element={<TenantMaintenanceList />} />
+        <Route path="/portal/maintenance/new" element={<SubmitMaintenanceRequest />} />
+        <Route path="/portal/maintenance/:id" element={<MaintenanceDetailTenant />} />
+        <Route path="/portal/settings" element={<TenantAccountSettings />} />
       </Route>
     </>
   );

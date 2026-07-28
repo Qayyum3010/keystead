@@ -74,3 +74,22 @@ export function addMaintenanceComment(id: string, comment: string) {
     { comment },
   );
 }
+
+export function createMaintenanceRequest(payload: {
+  unitId: string;
+  title: string;
+  description: string;
+  priority: MaintenancePriority;
+}) {
+  return apiClient.post<{ maintenanceRequest: MaintenanceRequest }>(
+    "/maintenance-requests",
+    payload,
+  );
+}
+
+export function addMaintenancePhoto(id: string, photoUrl: string) {
+  return apiClient.post<{ photo: MaintenancePhoto }>(
+    `/maintenance-requests/${id}/photos`,
+    { photoUrl },
+  );
+}

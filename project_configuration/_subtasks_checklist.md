@@ -268,38 +268,38 @@ PHASE 7: FRONTEND — PAGE BY PAGE
 
 [x] 7.26.1 — Build Account Settings desktop layout — Left sub-nav (Account/Notifications/Security), avatar section, profile form, change password form — Files: /frontend/src/pages/AccountSettings.tsx — Done when: matches design — Dependency: 5.5.2
 [x] 7.26.2 — Wire Account Settings to backend — Connect profile form to PATCH user endpoint, wire change password — Files: /frontend/src/pages/AccountSettings.tsx — Done when: real profile update persists and reflects on reload — Dependency: 7.26.1, 3.5.1
-[ ] 7.26.3 — Make Account Settings responsive — Left sub-nav becomes horizontal tab bar — Files: /frontend/src/pages/AccountSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.26.2
+[x] 7.26.3 — Make Account Settings responsive — Left sub-nav becomes horizontal tab bar — Files: /frontend/src/pages/AccountSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.26.2
 
-[ ] 7.27.1 — Build Notification Settings desktop layout — Master email toggle, grouped category toggles — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: matches design — Dependency: 5.5.1
-[ ] 7.27.2 — Wire Notification Settings to backend — Connect toggles to user preference update endpoint — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: toggling persists preference — Dependency: 7.27.1, 3.5.1
-[ ] 7.27.3 — Make Notification Settings responsive — Toggle rows remain single column, touch targets sized for mobile — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.27.2
+[x] 7.27.1 — Build Notification Settings desktop layout — Master email toggle, grouped category toggles — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: matches design — Dependency: 5.5.1
+[x] 7.27.2 — Wire Notification Settings to backend — Connect toggles to user preference update endpoint — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: toggling persists preference — Dependency: 7.27.1, 3.5.1
+[x] 7.27.3 — Make Notification Settings responsive — Toggle rows remain single column, touch targets sized for mobile — Files: /frontend/src/pages/NotificationSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.27.2
 
-[ ] 7.28.1 — Build Notifications Panel dropdown — Bell-anchored dropdown with notification rows, mark-all-as-read link — Files: /frontend/src/components/layout/NotificationsPanel.tsx — Done when: matches design, opens/closes from TopNavBar bell — Dependency: 5.3.2, 5.5.1
-[ ] 7.28.2 — Wire Notifications Panel to backend — Connect to GET /notifications, wire mark-read/mark-all-read — Files: /frontend/src/components/layout/NotificationsPanel.tsx, /frontend/src/lib/api/notifications.ts — Done when: real notifications render, marking read updates badge count — Dependency: 7.28.1, 4.10.2
-[ ] 7.28.3 — Make Notifications Panel responsive — Full-screen panel instead of dropdown on mobile — Files: /frontend/src/components/layout/NotificationsPanel.tsx — Done when: verified at 375px — Dependency: 7.28.2
+[x] 7.28.1 — Build Notifications Panel dropdown — Bell-anchored dropdown with notification rows, mark-all-as-read link — Files: /frontend/src/components/layout/NotificationsPanel.tsx — Done when: matches design, opens/closes from TopNavBar bell — Dependency: 5.3.2, 5.5.1
+[x] 7.28.2 — Wire Notifications Panel to backend — Connect to GET /notifications, wire mark-read/mark-all-read — Files: /frontend/src/components/layout/NotificationsPanel.tsx, /frontend/src/lib/api/notifications.ts — Done when: real notifications render, marking read updates badge count — Dependency: 7.28.1, 4.10.2
+[x] 7.28.3 — Make Notifications Panel responsive — Full-screen panel instead of dropdown on mobile — Files: /frontend/src/components/layout/NotificationsPanel.tsx — Done when: verified at 375px — Dependency: 7.28.2
 
-[ ] 7.29.1 — Build Tenant Dashboard desktop layout — Balance card, lease summary card, maintenance card, recent activity list — Files: /frontend/src/pages/TenantDashboard.tsx — Done when: matches design with mock data — Dependency: 5.4.3
-[ ] 7.29.2 — Wire Tenant Dashboard to backend — Connect to GET /dashboard/tenant — Files: /frontend/src/pages/TenantDashboard.tsx — Done when: real balance/lease/ticket data renders — Dependency: 7.29.1, 4.11.2
-[ ] 7.29.3 — Make Tenant Dashboard responsive — Desktop 2-col grid, mobile full-width stacked cards with bottom tab bar visible — Files: /frontend/src/pages/TenantDashboard.tsx — Done when: verified at 768px and 375px — Dependency: 7.29.2
+[x] 7.29.1 — Build Tenant Dashboard desktop layout — Balance card, lease summary card, maintenance card, recent activity list — Files: /frontend/src/pages/TenantDashboard.tsx — Done when: matches design with mock data — Dependency: 5.4.3
+[x] 7.29.2 — Wire Tenant Dashboard to backend — Connect to GET /dashboard/tenant — Files: /frontend/src/pages/TenantDashboard.tsx — Done when: real balance/lease/ticket data renders — Dependency: 7.29.1, 4.11.2
+[x] 7.29.3 — Make Tenant Dashboard responsive — Desktop 2-col grid, mobile full-width stacked cards with bottom tab bar visible — Files: /frontend/src/pages/TenantDashboard.tsx — Done when: verified at 768px and 375px — Dependency: 7.29.2
 
-[ ] 7.30.1 — Build Tenant Lease View desktop layout — Lease terms card, document card, landlord contact card — Files: /frontend/src/pages/TenantLeaseView.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.30.2 — Wire Tenant Lease View to backend — Connect to tenant's own lease fetch, wire PDF download button — Files: /frontend/src/pages/TenantLeaseView.tsx — Done when: real lease data and downloadable PDF work — Dependency: 7.30.1, 4.3.2, 4.17.2
-[ ] 7.30.3 — Make Tenant Lease View responsive — Already mobile-first, verify desktop max-width centering — Files: /frontend/src/pages/TenantLeaseView.tsx — Done when: verified at 768px and 375px — Dependency: 7.30.2
+[x] 7.30.1 — Build Tenant Lease View desktop layout — Lease terms card, document card, landlord contact card — Files: /frontend/src/pages/TenantLeaseView.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.30.2 — Wire Tenant Lease View to backend — Connect to tenant's own lease fetch, wire PDF download button — Files: /frontend/src/pages/TenantLeaseView.tsx — Done when: real lease data and downloadable PDF work — Dependency: 7.30.1, 4.3.2, 4.17.2
+[x] 7.30.3 — Make Tenant Lease View responsive — Already mobile-first, verify desktop max-width centering — Files: /frontend/src/pages/TenantLeaseView.tsx — Done when: verified at 768px and 375px — Dependency: 7.30.2
 
-[ ] 7.31.1 — Build Lease Signature desktop layout (V2) — Lease summary, disclaimer, signature canvas, clear/submit buttons — Files: /frontend/src/pages/LeaseSignature.tsx — Done when: canvas draws correctly with mouse — Dependency: 5.5.1
-[ ] 7.31.2 — Wire Lease Signature to backend (V2) — Connect submit to POST /leases/:id/sign with captured signature image, timestamp, IP — Files: /frontend/src/pages/LeaseSignature.tsx — Done when: real signature saved and lease shows signed status — Dependency: 7.31.1, 2.8.3
-[ ] 7.31.3 — Make Lease Signature responsive (V2) — Canvas resizes to viewport, touch drawing works on mobile — Files: /frontend/src/pages/LeaseSignature.tsx — Done when: verified drawing works at 375px touch — Dependency: 7.31.2
+[x] 7.31.1 — Build Lease Signature desktop layout (V2) — Lease summary, disclaimer, signature canvas, clear/submit buttons — Files: /frontend/src/pages/LeaseSignature.tsx — Done when: canvas draws correctly with mouse — Dependency: 5.5.1
+[x] 7.31.2 — Wire Lease Signature to backend (V2) — Connect submit to POST /leases/:id/sign with captured signature image, timestamp, IP — Files: /frontend/src/pages/LeaseSignature.tsx — Done when: real signature saved and lease shows signed status — Dependency: 7.31.1, 2.8.3
+[x] 7.31.3 — Make Lease Signature responsive (V2) — Canvas resizes to viewport, touch drawing works on mobile — Files: /frontend/src/pages/LeaseSignature.tsx — Done when: verified drawing works at 375px touch — Dependency: 7.31.2
 
-[ ] 7.32.1 — Build Tenant Payments desktop layout — Balance card, payment history list with receipt links — Files: /frontend/src/pages/TenantPayments.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.32.2 — Wire Tenant Payments to backend — Connect to tenant's payment history endpoint — Files: /frontend/src/pages/TenantPayments.tsx — Done when: real payment history renders — Dependency: 7.32.1, 4.7.1
-[ ] 7.32.3 — Make Tenant Payments responsive — Already mobile-first, verify desktop max-width — Files: /frontend/src/pages/TenantPayments.tsx — Done when: verified at 768px and 375px — Dependency: 7.32.2
+[x] 7.32.1 — Build Tenant Payments desktop layout — Balance card, payment history list with receipt links — Files: /frontend/src/pages/TenantPayments.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.32.2 — Wire Tenant Payments to backend — Connect to tenant's payment history endpoint — Files: /frontend/src/pages/TenantPayments.tsx — Done when: real payment history renders — Dependency: 7.32.1, 4.7.1
+[x] 7.32.3 — Make Tenant Payments responsive — Already mobile-first, verify desktop max-width — Files: /frontend/src/pages/TenantPayments.tsx — Done when: verified at 768px and 375px — Dependency: 7.32.2
 
-[ ] 7.33.1 — Build Make a Payment desktop layout — Amount summary, payment method tabs, Stripe Elements mount point, pay button — Files: /frontend/src/pages/MakePayment.tsx — Done when: matches design, Stripe Elements renders in test mode — Dependency: 5.5.1, 0.5.1
-[ ] 7.33.2 — Wire Make a Payment to backend — Connect to POST /leases/:leaseId/payments/stripe-intent, confirm payment via Stripe.js, handle success/failure states — Files: /frontend/src/pages/MakePayment.tsx — Done when: real test-mode Stripe payment completes and redirects to success — Dependency: 7.33.1, 4.7.2
-[ ] 7.33.3 — Make Make a Payment responsive — Stripe Elements auto-adapts, verify layout at all sizes — Files: /frontend/src/pages/MakePayment.tsx — Done when: verified at 768px and 375px — Dependency: 7.33.2
+[x] 7.33.1 — Build Make a Payment desktop layout — Amount summary, payment method tabs, Stripe Elements mount point, pay button — Files: /frontend/src/pages/MakePayment.tsx — Done when: matches design, Stripe Elements renders in test mode — Dependency: 5.5.1, 0.5.1
+[x] 7.33.2 — Wire Make a Payment to backend — Connect to POST /leases/:leaseId/payments/stripe-intent, confirm payment via Stripe.js, handle success/failure states — Files: /frontend/src/pages/MakePayment.tsx — Done when: real test-mode Stripe payment completes and redirects to success — Dependency: 7.33.1, 4.7.2
+[x] 7.33.3 — Make Make a Payment responsive — Stripe Elements auto-adapts, verify layout at all sizes — Files: /frontend/src/pages/MakePayment.tsx — Done when: verified at 768px and 375px — Dependency: 7.33.2
 
-[ ] 7.34.1 — Build Payment Success desktop layout — Success icon, transaction summary, View Receipt / Back to Payments buttons — Files: /frontend/src/pages/PaymentSuccess.tsx — Done when: matches design — Dependency: 5.5.1
-[ ] 7.34.2 — Make Payment Success responsive — Verify centered card at all sizes — Files: /frontend/src/pages/PaymentSuccess.tsx — Done when: verified at 768px and 375px — Dependency: 7.34.1
+[x] 7.34.1 — Build Payment Success desktop layout — Success icon, transaction summary, View Receipt / Back to Payments buttons — Files: /frontend/src/pages/PaymentSuccess.tsx — Done when: matches design — Dependency: 5.5.1
+[x] 7.34.2 — Make Payment Success responsive — Verify centered card at all sizes — Files: /frontend/src/pages/PaymentSuccess.tsx — Done when: verified at 768px and 375px — Dependency: 7.34.1
 
 [ ] 7.35.1 — Build Tenant Maintenance List desktop layout — Header with New Request button, ticket cards list — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: matches design with mock data — Dependency: 5.5.5
 [ ] 7.35.2 — Wire Tenant Maintenance List to backend — Connect to tenant's own maintenance requests — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: real tickets render — Dependency: 7.35.1, 4.9.1

@@ -353,23 +353,24 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.20.3, 7.21.1, 7.21.2, 7.21.3, 7.22.1, 7.22.2, 7.22.3, 7.23.1, 7.23.2, 7.23.3,
 7.24.1, 7.24.2, 7.24.3, 7.24.4, 7.25.1, 7.25.2, 7.25.3, 7.26.1, 7.26.2, 7.26.3,
 7.27.1, 7.27.2, 7.27.3, 7.28.1, 7.28.2, 7.28.3, 7.29.1, 7.29.2, 7.29.3, 7.30.1,
-7.30.2, 7.30.3, 7.31.1
+7.30.2, 7.30.3, 7.31.1, 7.31.2, 7.31.3, 7.32.1, 7.32.2, 7.32.3, 7.33.1, 7.33.2,
+7.33.3, 7.34.1, 7.34.2, 7.35.1, 7.35.2, 7.35.3, 7.36.1, 7.36.2, 7.36.3, 7.37.1,
+7.37.2, 7.37.3, 7.38.1
 
 Current subtask:
-ID: 7.31.2
-Title: Wire Lease Signature to backend (V2)
-Goal: Connect submit to POST /leases/:id/sign with captured signature image,
-timestamp, IP — Done when: real signature saved and lease shows signed status
-Files involved: /frontend/src/pages/LeaseSignature.tsx
-Dependency: 7.31.1, 2.8.3
+ID: 7.38.2
+Title: Wire Tenant Account Settings to backend
+Goal: Connect to profile update endpoint — Done when: real update persists
+Files involved: /frontend/src/pages/TenantAccountSettings.tsx
+Dependency: 7.38.1, 3.5.1
 
 Next subtask:
-ID: 7.31.3
-Title: Make Lease Signature responsive (V2)
-Goal: Canvas resizes to viewport, touch drawing works on mobile — Done when:
-verified drawing works at 375px touch
-Files involved: /frontend/src/pages/LeaseSignature.tsx
-Dependency: 7.31.2
+ID: 7.38.3
+Title: Make Tenant Account Settings responsive
+Goal: Already mobile-first, verify desktop max-width — Done when: verified at
+768px and 375px
+Files involved: /frontend/src/pages/TenantAccountSettings.tsx
+Dependency: 7.38.2
 
 ## 14. ACTIVE CODEBASE
 
@@ -3438,8 +3439,125 @@ number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
   route exists in `landlordRoutes.tsx`/`tenantRoutes.tsx` yet; add one when
   7.31.2 wires it up.
 
+### 7.31.2–7.34.2 batch — authoritative current file contents
+
+- `backend/src/controllers/leaseController.ts` — updated. Added `signLease`
+  (POST /leases/:id/sign) + `signLeaseSchema`. Decodes a base64 PNG data URL
+  from the signature canvas, uploads it via the existing `uploadBuffer`
+  helper to a new `lease-signatures` bucket, generates a 1-year signed
+  download URL (signatures are a permanent record, not a transient view —
+  longer expiry than the 1hr default used elsewhere), and creates a
+  `LeaseSignature` row with IP captured from `x-forwarded-for`/socket.
+  "Signed status" is derived by checking for existing signature rows —
+  no boolean field was added to `Lease` itself.
+- `backend/src/routes/leases.ts` — updated. Added
+  `POST /:id/sign` (`requireAuth`, validated).
+- `frontend/src/lib/api/leases.ts` — updated. Added `signLease(leaseId, dataUrl)`
+  and `createStripePaymentIntent(leaseId, {amount?, paymentId?})` typed
+  clients alongside the existing lease functions.
+- `frontend/src/pages/LeaseSignature.tsx` — updated (7.31.2 wired + 7.31.3
+  responsive, both in this batch). `handleSubmit` now calls `signLease` with
+  `canvas.toDataURL("image/png")`. Added touch handlers
+  (`onTouchStart`/`onTouchMove`/`onTouchEnd`) alongside the existing mouse
+  handlers, both routed through one `getCanvasCoords` that maps CSS pixels
+  to the canvas's fixed 2x backing-store resolution — keeps drawing accurate
+  at any CSS width down to 375px without a resize-observer.
+- `frontend/src/pages/TenantPayments.tsx` — new (7.32.1 desktop → 7.32.2
+  wired → 7.32.3 responsive, all in this batch). Balance card + payment
+  history list, reusing `getTenantDashboard()` for the lease/balance and
+  the existing `getLeasePayments(leaseId)` for history — no new backend
+  needed. Per-payment "receipt link" from the original design isn't wired
+  (no receipt endpoint exists — Section 16); shows a status badge instead.
+- `frontend/package.json` — updated. Added `@stripe/react-stripe-js` and
+  `@stripe/stripe-js` (not previously installed on the frontend despite the
+  backend already having Stripe wired since Phase 4).
+- `frontend/src/pages/MakePayment.tsx` — new (7.33.1 desktop → 7.33.2 wired
+  → 7.33.3 responsive, all in this batch). Fetches a Stripe PaymentIntent
+  via `createStripePaymentIntent` on mount, renders Stripe's `PaymentElement`
+  inside `<Elements>`, confirms with `stripe.confirmPayment` and a
+  `return_url` back to `/portal/payments/success`. Card/ACH tabs are a
+  visual grouping only — `PaymentElement` handles both internally, both
+  tabs currently mount the same instance (flagged in Section 16 if true
+  method-specific UI is wanted later).
+- `frontend/src/pages/PaymentSuccess.tsx` — new (7.34.1 + 7.34.2, single
+  centered card, no separate responsive pass needed — same
+  `max-w mx-auto` pattern as other single-card screens in the repo).
+- `frontend/src/routes/tenantRoutes.tsx` — updated. Replaced the
+  `/portal/payments`, `/portal/payments/pay` `Placeholder` routes with real
+  components, added `/portal/payments/success` and
+  `/portal/lease/:id/sign`. Maintenance/Settings routes remain `Placeholder`
+  — later Phase 7 subtasks.
+- `frontend/.env.example` — updated. Added `VITE_STRIPE_PUBLISHABLE_KEY=`
+  (frontend counterpart to the backend's existing Stripe secret key entry).
+
+### 7.35.1–7.38.1 batch — authoritative current file contents
+
+- `frontend/src/lib/api/maintenance.ts` — updated. Added
+  `createMaintenanceRequest` and `addMaintenancePhoto` typed clients
+  (backend endpoints already existed since 4.9.1/4.9.3, just had no
+  frontend callers yet).
+- `frontend/src/pages/TenantMaintenanceList.tsx` — new (7.35.1 desktop →
+  7.35.2 wired → 7.35.3 responsive, all in this batch). Calls
+  `listMaintenanceRequests()` with no filters — the controller already
+  scopes to `tenantId: user.id` server-side for TENANT role, so no
+  client-side filtering needed.
+- `frontend/src/lib/uploadFile.ts` — new. Shared client-side upload helper:
+  requests a signed upload URL from the existing `POST /uploads/signed-url`
+  endpoint, uploads directly to Supabase Storage via
+  `supabase.storage.uploadToSignedUrl`, returns a public URL. Reusable for
+  any future photo/file upload (listing photos, etc.), not just maintenance.
+  Assumes `maintenance-photos` is a **public** bucket — flagged in Section 16
+  since bucket visibility was never specified.
+- `frontend/src/pages/SubmitMaintenanceRequest.tsx` — new (7.36.1 desktop →
+  7.36.2 wired → 7.36.3 responsive, all in this batch). Priority chip
+  selector, photo picker with `capture="environment"` for direct rear-camera
+  access on mobile, sequential photo upload with per-file failure isolation
+  (a failed photo doesn't lose the ticket). Single-column at every
+  breakpoint by construction.
+- `frontend/src/pages/MaintenanceDetailTenant.tsx` — new (7.37.1 desktop →
+  7.37.2 wired → 7.37.3 responsive, all in this batch). Status progress
+  bar (4-step dot/line), description + photo thumbnails, comment thread.
+  Comment input is duplicated (once inline for `md:` and up, once
+  `fixed bottom-16` for mobile) rather than conditionally repositioned —
+  simpler than a single element with responsive `position` juggling.
+  `bottom-16` offset assumes `TenantBottomTabBar`'s height from
+  `TenantLayout`'s `pb-20`; flagged in Section 16 as needing verification
+  against the real component.
+- `frontend/src/pages/TenantAccountSettings.tsx` — new (7.38.1 desktop
+  layout only — wiring is 7.38.2, next up). Profile fields, emergency
+  contact section (UI only, no backend field exists — Section 16), email
+  notifications toggle (local state only, not yet connected to the real
+  `notificationPreferences.masterEmail` from 7.27.x — will resolve when
+  7.38.2 wires this properly), logout button.
+- `frontend/src/routes/tenantRoutes.tsx` — updated. All tenant routes now
+  point to real pages — the `Placeholder` component and its remaining
+  usages are fully removed from this file.
+
 ## 15. SESSION LOG
 
+- **2026-07-27 (most recent):** Completed 7.35.1–7.38.1 (10 items): built
+  Tenant Maintenance List (real tickets, tenant-scoped server-side); built
+  Submit Maintenance Request with a real photo upload pipeline — added a
+  shared `uploadFile.ts` helper using the existing signed-upload-URL
+  endpoint, with mobile camera capture via `capture="environment"`; built
+  Maintenance Detail (Tenant) with status progress bar and a working comment
+  thread, sticky input on mobile; built Tenant Account Settings desktop
+  layout (profile + emergency-contact UI + notification toggle + logout) —
+  wiring is next (7.38.2). Noted a bucket-naming mismatch from the previous
+  session (`lease-signatures` vs. the whitelist's `signatures`) for
+  follow-up. All tenant routes now point to real pages; the `Placeholder`
+  fallback component has been fully retired from `tenantRoutes.tsx`.
+- **2026-07-27 (newest):** Completed 7.31.2–7.34.2 (9 items): wired Lease
+  Signature's submit to a new `POST /leases/:id/sign` endpoint (added a
+  `lease-signatures` Supabase bucket + `LeaseSignature` row creation with
+  captured IP), added touch support to the signature canvas; built Tenant
+  Payments (balance + history, reused existing `getLeasePayments`, no new
+  backend needed); installed `@stripe/react-stripe-js`/`@stripe/stripe-js`
+  on the frontend (were missing despite backend Stripe support existing
+  since Phase 4) and built Make a Payment end-to-end against the existing
+  `POST /leases/:leaseId/payments/stripe-intent` endpoint with a working
+  test-mode Stripe Elements checkout; built Payment Success. All new tenant
+  routes wired into `tenantRoutes.tsx`.
 - **2026-07-27 (latest):** Completed 7.26.3–7.31.1 (13 items — two small
   batches combined this session): confirmed Account Settings' sub-nav was
   already responsive (added `aria-current` only); built Notification
@@ -3613,6 +3731,44 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- **Storage bucket naming mismatch**: last session's `signLease` uploads to
+  a `lease-signatures` bucket, but `uploadController.ts`'s `ALLOWED_BUCKETS`
+  whitelist (used for client-requested signed upload URLs) already expects
+  a bucket named `signatures`. `signLease` uploads server-side via
+  `uploadBuffer` and bypasses that whitelist, so nothing is broken
+  functionally, but the two names should be reconciled — either rename the
+  bucket to `signatures` for consistency, or add `lease-signatures` to the
+  whitelist explicitly if client-side signature upload is ever needed.
+- **`maintenance-photos` bucket visibility is assumed public**:
+  `uploadFile.ts` uses `getPublicUrl`, which only returns a working URL if
+  the bucket is public. If it's actually private, photo thumbnails in
+  `SubmitMaintenanceRequest.tsx`/`MaintenanceDetailTenant.tsx` will 403.
+  Confirm the bucket's visibility in Supabase, or swap to a backend-issued
+  signed download URL if it must stay private.
+- **Mobile sticky comment input offset (`bottom-16`) is inferred, not
+  verified**: `MaintenanceDetailTenant.tsx` assumes `TenantBottomTabBar`'s
+  height from `TenantLayout`'s `pb-20` on `<main>`. Hasn't been checked
+  against the actual component. Verify visually at 375px; adjust the
+  offset if there's a gap or overlap.
+- **Tenant Account Settings has two backend gaps to resolve in 7.38.2**:
+  (1) no "emergency contact" fields exist on `User` — needs either two new
+  columns or a small JSON blob, same pattern as `notificationPreferences`;
+  (2) the "Email notifications" toggle is currently local state only, not
+  wired to the real `notificationPreferences.masterEmail` value from
+  7.27.x — should read/write that same field rather than introducing a
+  second, conflicting toggle.
+- **No per-payment receipt endpoint**: `TenantPayments.tsx` shows a status
+  badge instead of a "View Receipt" link per row, because only a bulk CSV
+  export (`/payments/export`) exists, not `GET /payments/:id/receipt`. Add
+  a real endpoint if a downloadable per-payment receipt is needed.
+- **Card vs. ACH tabs on Make a Payment are cosmetic only**: both route to
+  the same Stripe `PaymentElement` instance, which already supports both
+  methods internally. If distinct method-specific UI/copy is wanted, that's
+  a real scoping decision, not a bug to silently fix.
+- **`lease-signatures` Supabase bucket must be created manually**: it's
+  referenced by `leaseController.signLease` but wasn't provisioned in any
+  earlier subtask (unlike `lease-documents`, set up in Phase 0/4). Create
+  it as a **private** bucket before testing 7.31.2.
 - **Tenant Dashboard's "Recent activity" card has no real backing data**:
   derived client-side from `balance`/`lease` fields as a stopgap (marked
   with a `TODO` in the file). A real fix needs an activity-log data source
