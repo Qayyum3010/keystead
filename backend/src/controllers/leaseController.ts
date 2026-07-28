@@ -215,6 +215,20 @@ export const listLeasesQuerySchema = z.object({
   status: z.enum(["ACTIVE", "EXPIRED", "TERMINATED"]).optional(),
 });
 
+// Shared include so list/get return what the frontend actually needs —
+// unit + property for display, tenant for name (only meaningful for
+// landlord/PM views; tenants already know who they are).
+const leaseInclude = {
+  unit: {
+    select: {
+      id: true,
+      unitNumber: true,
+      property: { select: { id: true, name: true, addressLine1: true, city: true, state: true } },
+    },
+  },
+  tenant: { select: { id: true, fullName: true } },
+} as const;
+
 export async function listLeases(req: Request, res: Response) {
   const user = req.user!;
   const query = listLeasesQuerySchema.parse(req.query);
@@ -225,6 +239,7 @@ export async function listLeases(req: Request, res: Response) {
         tenantId: user.id,
         ...(query.status && { status: query.status }),
       },
+      include: leaseInclude,
       orderBy: { createdAt: "desc" },
     });
     return res.json({ leases });
@@ -250,6 +265,7 @@ export async function listLeases(req: Request, res: Response) {
       unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
       ...(query.status && { status: query.status }),
     },
+    include: leaseInclude,
     orderBy: { createdAt: "desc" },
   });
 
@@ -271,7 +287,7 @@ export async function getLease(req: Request, res: Response) {
   const user = req.user!;
   const { id } = req.params;
 
-  const lease = await prisma.lease.findUnique({ where: { id } });
+  const lease = await prisma.lease.findUnique({ where: { id }, include: leaseInclude });
   if (!lease) {
     return res.status(404).json({ error: "Lease not found" });
   }

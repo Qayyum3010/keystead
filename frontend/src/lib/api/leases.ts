@@ -19,6 +19,12 @@ export interface Lease {
   leaseDocumentUrl: string | null;
   createdAt: string;
   updatedAt: string;
+  unit: {
+    id: string;
+    unitNumber: string;
+    property: { id: string; name: string; addressLine1: string; city: string; state: string };
+  };
+  tenant: { id: string; fullName: string };
 }
 
 export type PaymentType = "RENT" | "LATE_FEE" | "DEPOSIT" | "OTHER";

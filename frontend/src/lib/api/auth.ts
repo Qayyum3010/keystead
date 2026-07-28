@@ -81,8 +81,13 @@ export interface UpdateProfileResponse {
   };
 }
 
-export function updateProfile(payload: UpdateProfilePayload) {
-  return apiClient.patch<UpdateProfileResponse>("/auth/me", payload);
+export function updateProfile(payload: {
+  fullName?: string;
+  phone?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+}) {
+  return apiClient.patch<{ user: Record<string, unknown> }>("/auth/me", payload);
 }
 
 export function changePassword(newPassword: string) {

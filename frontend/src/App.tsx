@@ -5,6 +5,7 @@ import { ToastProvider } from "@/contexts/ToastContext";
 import { PublicRoutes } from "@/routes/publicRoutes";
 import { LandlordRoutes } from "@/routes/landlordRoutes";
 import { TenantRoutes } from "@/routes/tenantRoutes";
+import { MessagingRoutes } from "@/routes/messagingRoutes";
 import { queryClient } from "@/lib/queryClient";
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
             {PublicRoutes()}
             {LandlordRoutes()}
             {TenantRoutes()}
+            {MessagingRoutes()}
           </Routes>
         </ToastProvider>
       </ThemeProvider>

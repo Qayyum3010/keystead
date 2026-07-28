@@ -301,19 +301,19 @@ PHASE 7: FRONTEND — PAGE BY PAGE
 [x] 7.34.1 — Build Payment Success desktop layout — Success icon, transaction summary, View Receipt / Back to Payments buttons — Files: /frontend/src/pages/PaymentSuccess.tsx — Done when: matches design — Dependency: 5.5.1
 [x] 7.34.2 — Make Payment Success responsive — Verify centered card at all sizes — Files: /frontend/src/pages/PaymentSuccess.tsx — Done when: verified at 768px and 375px — Dependency: 7.34.1
 
-[ ] 7.35.1 — Build Tenant Maintenance List desktop layout — Header with New Request button, ticket cards list — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.35.2 — Wire Tenant Maintenance List to backend — Connect to tenant's own maintenance requests — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: real tickets render — Dependency: 7.35.1, 4.9.1
-[ ] 7.35.3 — Make Tenant Maintenance List responsive — Already mobile-first stacked list, verify desktop centering — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: verified at 768px and 375px — Dependency: 7.35.2
+[x] 7.35.1 — Build Tenant Maintenance List desktop layout — Header with New Request button, ticket cards list — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.35.2 — Wire Tenant Maintenance List to backend — Connect to tenant's own maintenance requests — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: real tickets render — Dependency: 7.35.1, 4.9.1
+[x] 7.35.3 — Make Tenant Maintenance List responsive — Already mobile-first stacked list, verify desktop centering — Files: /frontend/src/pages/TenantMaintenanceList.tsx — Done when: verified at 768px and 375px — Dependency: 7.35.2
 
-[ ] 7.36.1 — Build Submit Maintenance Request desktop layout — Title, description, priority chip selector, photo upload — Files: /frontend/src/pages/SubmitMaintenanceRequest.tsx — Done when: matches design — Dependency: 5.5.2
-[ ] 7.36.2 — Wire Submit Maintenance Request to backend — Connect to POST /maintenance-requests + photo upload via signed URL — Files: /frontend/src/pages/SubmitMaintenanceRequest.tsx — Done when: real ticket created with attached photos, landlord notified — Dependency: 7.36.1, 4.9.1, 4.16.2
-[ ] 7.36.3 — Make Submit Maintenance Request responsive — Native camera capture on mobile, form stays single column — Files: /frontend/src/pages/SubmitMaintenanceRequest.tsx — Done when: verified at 768px and 375px — Dependency: 7.36.2
+[x] 7.36.1 — Build Submit Maintenance Request desktop layout — Title, description, priority chip selector, photo upload — Files: /frontend/src/pages/SubmitMaintenanceRequest.tsx — Done when: matches design — Dependency: 5.5.2
+[x] 7.36.2 — Wire Submit Maintenance Request to backend — Connect to POST /maintenance-requests + photo upload via signed URL — Files: /frontend/src/pages/SubmitMaintenanceRequest.tsx — Done when: real ticket created with attached photos, landlord notified — Dependency: 7.36.1, 4.9.1, 4.16.2
+[x] 7.36.3 — Make Submit Maintenance Request responsive — Native camera capture on mobile, form stays single column — Files: /frontend/src/pages/SubmitMaintenanceRequest.tsx — Done when: verified at 768px and 375px — Dependency: 7.36.2
 
-[ ] 7.37.1 — Build Maintenance Detail (Tenant) desktop layout — Status progress bar, description, photos, comment thread — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.37.2 — Wire Maintenance Detail (Tenant) to backend — Connect to ticket fetch and comment posting — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: real ticket and comments render, posting works — Dependency: 7.37.1, 4.9.1, 4.9.3
-[ ] 7.37.3 — Make Maintenance Detail (Tenant) responsive — Comment input sticky bottom — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: verified at 768px and 375px — Dependency: 7.37.2
+[x] 7.37.1 — Build Maintenance Detail (Tenant) desktop layout — Status progress bar, description, photos, comment thread — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.37.2 — Wire Maintenance Detail (Tenant) to backend — Connect to ticket fetch and comment posting — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: real ticket and comments render, posting works — Dependency: 7.37.1, 4.9.1, 4.9.3
+[x] 7.37.3 — Make Maintenance Detail (Tenant) responsive — Comment input sticky bottom — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: verified at 768px and 375px — Dependency: 7.37.2
 
-[ ] 7.38.1 — Build Tenant Account Settings desktop layout — Profile fields, emergency contact section, notification toggle, logout — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: matches design — Dependency: 5.5.2
+[x] 7.38.1 — Build Tenant Account Settings desktop layout — Profile fields, emergency contact section, notification toggle, logout — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: matches design — Dependency: 5.5.2
 [ ] 7.38.2 — Wire Tenant Account Settings to backend — Connect to profile update endpoint — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: real update persists — Dependency: 7.38.1, 3.5.1
 [ ] 7.38.3 — Make Tenant Account Settings responsive — Already mobile-first, verify desktop max-width — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.38.2
 

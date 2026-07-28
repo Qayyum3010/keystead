@@ -203,3 +203,79 @@ export async function getListingLeads(req: Request, res: Response) {
 
   res.json({ leads });
 }
+
+// ── Get single listing (Landlord/PM) — GET /listings/:id ─────────────────
+// Was missing entirely — only the public getPublicListing existed, which
+// 404s anything unpublished. EditListing needs to load a draft too.
+
+export async function getListing(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const listing = await prisma.unitListing.findUnique({
+    where: { id },
+    include: {
+      photos: { orderBy: { sortOrder: "asc" } },
+      unit: {
+        select: {
+          id: true,
+          unitNumber: true,
+          bedrooms: true,
+          bathrooms: true,
+          sqft: true,
+          baseRent: true,
+          propertyId: true,
+          property: {
+            select: { name: true, addressLine1: true, city: true, state: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!listing) {
+    return res.status(404).json({ error: "Listing not found" });
+  }
+
+  const hasAccess = await userHasPropertyAccess(user, listing.unit.propertyId);
+  if (!hasAccess) {
+    return res.status(404).json({ error: "Listing not found" });
+  }
+
+  res.json({ listing });
+}
+
+// ── Add listing photo — POST /listings/:id/photos ────────────────────────
+// ListingPhoto is a real model with zero controller support before this.
+// sortOrder is appended (max existing + 1) rather than always 0, so photos
+// keep the order they were added in.
+
+export async function addListingPhoto(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+  const { photoUrl } = req.body as { photoUrl: string };
+
+  if (!photoUrl) {
+    return res.status(400).json({ error: "photoUrl is required" });
+  }
+
+  const { listing, hasAccess } = await getListingWithAccessCheck(id, user);
+  if (!listing || !hasAccess) {
+    return res.status(404).json({ error: "Listing not found" });
+  }
+
+  const maxSort = await prisma.listingPhoto.aggregate({
+    where: { unitListingId: id },
+    _max: { sortOrder: true },
+  });
+
+  const photo = await prisma.listingPhoto.create({
+    data: {
+      unitListingId: id,
+      photoUrl,
+      sortOrder: (maxSort._max.sortOrder ?? -1) + 1,
+    },
+  });
+
+  res.status(201).json({ photo });
+}

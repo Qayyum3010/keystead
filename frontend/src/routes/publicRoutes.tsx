@@ -7,6 +7,8 @@ import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import VerifyEmail from "@/pages/VerifyEmail";
 import AcceptInvite from "@/pages/AcceptInvite";
+import PublicListing from "@/pages/PublicListing";
+import RentalApplication from "@/pages/RentalApplication";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -26,9 +28,8 @@ export function PublicRoutes() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/accept-invite" element={<AcceptInvite />} />
-      {/* 5.1.4 additions */}
-      <Route path="/listings/:id" element={<Placeholder label="Listing" />} />
-      <Route path="/apply/:token" element={<Placeholder label="Apply" />} />
+      <Route path="/listings/:id" element={<PublicListing />} />
+      <Route path="/apply/:token" element={<RentalApplication />} />
       <Route path="*" element={<Placeholder label="404 — Not Found" />} />
     </>
   );

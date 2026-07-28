@@ -28,6 +28,8 @@ model User {
   passwordHash      String   @map("password_hash")
   fullName          String   @map("full_name")
   phone             String?
+  emergencyContactName  String?  @map("emergency_contact_name")
+  emergencyContactPhone String?  @map("emergency_contact_phone")
   role              UserRole
   preferredLanguage String   @default("en") @map("preferred_language")
   notificationPreferences Json     @default("{\"masterEmail\":true,\"rentReminders\":true,\"paymentReceipts\":true,\"maintenanceUpdates\":true,\"leaseExpiry\":true,\"teamInvites\":true}") @map("notification_preferences")

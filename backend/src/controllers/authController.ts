@@ -274,6 +274,8 @@ export async function resendVerification(req: Request, res: Response) {
 export const updateProfileSchema = z.object({
   fullName: z.string().min(1).optional(),
   phone: z.string().optional(),
+  emergencyContactName: z.string().optional(),
+  emergencyContactPhone: z.string().optional(),
 });
 
 export async function updateProfile(req: Request, res: Response) {
@@ -291,11 +293,12 @@ export async function updateProfile(req: Request, res: Response) {
       email: user.email,
       fullName: user.fullName,
       phone: user.phone,
+      emergencyContactName: user.emergencyContactName,
+      emergencyContactPhone: user.emergencyContactPhone,
       role: user.role,
     },
   });
 }
-
 export const changePasswordSchema = z.object({
   newPassword: z.string().min(8),
 });

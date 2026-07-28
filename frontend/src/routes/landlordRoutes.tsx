@@ -19,6 +19,8 @@ import Team from "@/pages/Team";
 import Reports from "@/pages/Reports";
 import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
+import EditListing from "@/pages/EditListing";
+import ListingLeads from "@/pages/ListingLeads";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -66,11 +68,14 @@ export function LandlordRoutes() {
         <Route path="/team" element={<Team />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/settings/profile" element={<AccountSettings />} />
-        <Route path="settings/notifications" element={<NotificationSettings />} />
+        <Route path="/settings/notifications" element={<NotificationSettings />} />
         <Route
           path="/settings/billing"
           element={<Placeholder label="Settings — Billing" />}
         />
+        <Route path="/listings/new" element={<EditListing />} />
+        <Route path="/listings/:id/edit" element={<EditListing />} />
+        <Route path="/listings/:id/leads" element={<ListingLeads />} />
       </Route>
     </>
   );
