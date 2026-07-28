@@ -9,6 +9,7 @@ import {
   submitApplication,
   submitApplicationSchema,
   listApplications,
+  getApplication,
   updateApplicationStatus,
   updateApplicationStatusSchema,
   convertApplicationToLease,
@@ -25,6 +26,7 @@ router.post(
   generateApplicationLink,
 );
 router.get("/", requireAuth, listApplications);
+router.get("/:id", requireAuth, getApplication);
 router.patch(
   "/:id/status",
   requireAuth,

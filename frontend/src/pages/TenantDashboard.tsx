@@ -74,7 +74,7 @@ export default function TenantDashboard() {
               Balance due
             </span>
             <DollarSign
-              className={data && data.balance > 0 ? "text-error" : "text-success"}
+              className={data && data.balance > 0 ? "text-error-red" : "text-success"}
               size={18}
             />
           </div>

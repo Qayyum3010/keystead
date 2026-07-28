@@ -355,22 +355,25 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.27.1, 7.27.2, 7.27.3, 7.28.1, 7.28.2, 7.28.3, 7.29.1, 7.29.2, 7.29.3, 7.30.1,
 7.30.2, 7.30.3, 7.31.1, 7.31.2, 7.31.3, 7.32.1, 7.32.2, 7.32.3, 7.33.1, 7.33.2,
 7.33.3, 7.34.1, 7.34.2, 7.35.1, 7.35.2, 7.35.3, 7.36.1, 7.36.2, 7.36.3, 7.37.1,
-7.37.2, 7.37.3, 7.38.1
+7.37.2, 7.37.3, 7.38.1, 7.38.2, 7.38.3, 7.39.1, 7.39.2, 7.39.3, 7.40.1, 7.40.2,
+7.40.3, 7.41.1, 7.41.2, 7.41.3, 7.42.1, 7.42.2, 7.42.3, 7.43.1, 7.43.2, 7.43.3,
+7.44.1, 7.44.2, 7.44.3
 
 Current subtask:
-ID: 7.38.2
-Title: Wire Tenant Account Settings to backend
-Goal: Connect to profile update endpoint — Done when: real update persists
-Files involved: /frontend/src/pages/TenantAccountSettings.tsx
-Dependency: 7.38.1, 3.5.1
+ID: 7.45.1
+Title: Build Applications Dashboard desktop layout (V2)
+Goal: Filter pills, stat cards, applications table — Done when: matches
+design with mock data
+Files involved: /frontend/src/pages/ApplicationsDashboard.tsx
+Dependency: 5.5.5
 
 Next subtask:
-ID: 7.38.3
-Title: Make Tenant Account Settings responsive
-Goal: Already mobile-first, verify desktop max-width — Done when: verified at
-768px and 375px
-Files involved: /frontend/src/pages/TenantAccountSettings.tsx
-Dependency: 7.38.2
+ID: 7.45.2
+Title: Wire Applications Dashboard to backend (V2)
+Goal: Connect to GET /applications — Done when: real applications render,
+filters work
+Files involved: /frontend/src/pages/ApplicationsDashboard.tsx
+Dependency: 7.45.1, 4.20.3
 
 ## 14. ACTIVE CODEBASE
 
@@ -3533,8 +3536,152 @@ number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
   point to real pages — the `Placeholder` component and its remaining
   usages are fully removed from this file.
 
+### 7.38.2–7.41.2 batch — authoritative current file contents
+
+- `backend/prisma/schema.prisma` — updated. Added
+  `emergencyContactName String? @map("emergency_contact_name")` and
+  `emergencyContactPhone String? @map("emergency_contact_phone")` to `User`.
+  Migration: `add_emergency_contact`.
+- `backend/src/controllers/authController.ts` — updated.
+  `updateProfileSchema`/`updateProfile` now accept and persist
+  `emergencyContactName`/`emergencyContactPhone` alongside the existing
+  `fullName`/`phone`.
+- `frontend/src/lib/api/auth.ts` — updated. `updateProfile`'s payload type
+  extended with the two emergency-contact fields.
+- `frontend/src/pages/TenantAccountSettings.tsx` — updated (7.38.2 wired +
+  7.38.3 responsive, both in this batch). Profile form now saves for real;
+  "Email notifications" toggle reads/writes the shared
+  `notificationPreferences.masterEmail` via the existing
+  `getNotificationPreferences`/`updateNotificationPreferences` clients
+  instead of the local-only state from last batch — resolves the
+  disconnected-toggle gap flagged previously. Already `max-w-[560px]
+  mx-auto` at every breakpoint, so 7.38.3 was verification-only.
+- `frontend/src/lib/api/messages.ts` — new. `Message` type,
+  `listMessages(leaseId)`, `sendMessage(leaseId, body)`,
+  `markMessageRead(id)` against the existing
+  `GET/POST /leases/:leaseId/messages` and `PATCH /messages/:id/read`.
+- `frontend/src/pages/MessagesInbox.tsx` — new (7.39.1 desktop → 7.39.2
+  wired → 7.39.3 responsive, all in this batch). Threads are derived
+  client-side: `listLeases()` then per-lease `listMessages()` for a last-
+  message preview + unread count — no "list threads" aggregate endpoint
+  exists (Section 16, real N+1 at landlord/PM scale). Full-bleed list on
+  mobile, bordered/rounded card list centered at `max-w-[720px]` on desktop;
+  no true split-pane (each thread still navigates to its own route).
+- `frontend/src/pages/MessageThread.tsx` — new (7.40.1 desktop → 7.40.2
+  wired → 7.40.3 responsive, all in this batch). `fixed inset-0` full-
+  screen takeover with back button below `md:`, reverts to an inline
+  centered column at `md:` and up. Auto-marks the other party's unread
+  messages read on open. Input bar respects
+  `env(safe-area-inset-bottom)` for the iOS home indicator/keyboard.
+- `backend/src/controllers/listingController.ts` — updated. Added
+  `getListing` (authenticated single-listing fetch — didn't exist, only
+  the public/published-only variant did) and `addListingPhoto` (the
+  `ListingPhoto` model had zero controller/route support before this;
+  `sortOrder` appends rather than defaulting to 0).
+- `backend/src/routes/listings.ts` — full rewrite. Added
+  `GET /:id` and `POST /:id/photos`.
+- `frontend/src/lib/api/listings.ts` — new. `Listing`/`ListingPhoto` types,
+  `getListing`, `createListing`, `updateListing`, `addListingPhoto`,
+  `publishListing`, `unpublishListing` typed clients.
+- `frontend/src/pages/EditListing.tsx` — new (7.41.1 desktop → 7.41.2
+  wired, both in this batch; 7.41.3 responsive next). Live preview panel
+  mirrors the public listing card shape. Photo upload reuses `uploadFile()`
+  but points at the `maintenance-photos` bucket as a stopgap (marked with a
+  `TODO` — Section 16) since no dedicated listing-photos bucket exists yet.
+
+### 7.41.3–7.44.3 batch — authoritative current file contents
+
+- `backend/src/controllers/leaseController.ts` — updated (bug fix). Added a
+  shared `leaseInclude` (unit → property, tenant) to `listLeases` and
+  `getLease` — the previous session's `MessagesInbox`/`MessageThread` had
+  assumed `lease.unit`/`lease.tenant` existed on these responses; they
+  didn't. Fixed at the source rather than patching around it in the
+  frontend.
+- `frontend/src/lib/api/leases.ts` — updated (bug fix). `Lease` interface
+  now includes the real `unit`/`tenant` shape matching the fixed backend
+  include.
+- `frontend/src/lib/uploadFile.ts` — updated (lint fix). Replaced the
+  `ALLOWED_BUCKETS` runtime array (used only for its type) with a plain
+  `UploadBucket` string-literal union; removed the unused destructured
+  `signedUrl`.
+- `frontend/src/routes/messagingRoutes.tsx` — new. `MessagingRoutes()`
+  following the same function-call convention as `PublicRoutes`/
+  `LandlordRoutes`/`TenantRoutes` (the real `App.tsx` calls each as a
+  function inside `<Routes>`, not as JSX components — corrected from an
+  earlier instruction that assumed component-style usage). Registers
+  `/messages` and `/messages/:leaseId` behind a bare `<ProtectedRoute>`
+  (both roles need messaging).
+- `frontend/src/App.tsx` — updated. Added `{MessagingRoutes()}` alongside
+  the other three route groups.
+- `frontend/src/pages/PublicListing.tsx` — new (7.42.1 desktop → 7.42.2
+  wired → 7.42.3 responsive, all in this batch). Photo carousel with
+  touch-swipe (via `useRef` for the swipe-start X coordinate — a plain
+  object literal was tried first and correctly flagged by
+  `react-hooks/immutability`, since it's recreated every render) and dot
+  indicators, lead capture form against `POST /public/listings/:id/leads`.
+- `frontend/src/lib/api/publicListings.ts` — new. `getPublicListing`,
+  `submitListingLead` typed clients (no auth).
+- `frontend/src/routes/publicRoutes.tsx` — updated. `/listings/:id` and
+  `/apply/:token` now point to real components instead of `Placeholder`.
+- `frontend/src/pages/ListingLeads.tsx` — new (7.43.1 desktop → 7.43.2
+  wired → 7.43.3 responsive, all in this batch). Table on `md:` and up,
+  stacked cards below it. "Grouped by unit" from the checklist doesn't
+  apply — `GET /listings/:id/leads` is already scoped to one listing = one
+  unit. "Convert to Application" button navigates to a placeholder route
+  with no backing page or endpoint — flagged in Section 16, not a working
+  feature yet.
+- `frontend/src/routes/landlordRoutes.tsx` — full rewrite (bug fix +
+  additions). Fixed `/settings/notifications`, which was still rendering
+  `Placeholder` despite `NotificationSettings.tsx` existing since the
+  7.27.x batch — an earlier session gave a route-merge instruction for
+  this file without ever verifying against the real one. Added
+  `/listings/new`, `/listings/:id/edit`, `/listings/:id/leads`.
+- `frontend/src/lib/api/publicApplications.ts` — new. `getPublicApplication`,
+  `submitApplication`, `ReferenceEntry` type (no auth).
+- `frontend/src/pages/RentalApplication.tsx` — new (7.44.1 desktop → 7.44.2
+  wired → 7.44.3 responsive, all in this batch). Multi-section form
+  (personal/employment/references) with a repeatable reference list
+  (add/remove rows). Confirmed against `applicationController.ts`'s own
+  comments that the "token" is really just the unit's UUID reused, not a
+  real single-use token — built against what exists, not what the
+  checklist implied.
+
 ## 15. SESSION LOG
 
+- **2026-07-27 (current):** Fixed two real bugs surfaced by TypeScript/lint
+  errors from the previous session: (1) `Lease.tenant`/`Lease.unit` didn't
+  exist — `listLeases`/`getLease` were returning flat rows with no
+  join; added a proper `include` server-side and matched the frontend type,
+  rather than just patching the type to paper over missing data; (2)
+  `uploadFile.ts`'s `ALLOWED_BUCKETS` runtime array and unused `signedUrl`
+  destructure, both real lint findings; (3) `PublicListing.tsx`'s swipe
+  tracker used a plain object literal instead of `useRef`, correctly
+  flagged by `react-hooks/immutability`. Also clarified `/messages` routing
+  — the real `App.tsx` calls each route group as a function
+  (`{TenantRoutes()}`), so messaging got its own `messagingRoutes.tsx` in
+  that same pattern rather than being merged into an existing file blind.
+  Then completed 7.41.3–7.44.3 (10 items): verified Edit Listing's
+  responsive tab toggle; built Public Listing Page with a working
+  touch-swipe carousel and lead capture; built Listing Leads (table/cards);
+  built the Rental Application Form with repeatable references, confirmed
+  against the backend's own code comments that "tokenized link" really
+  means the unit's UUID reused as a token, not a real token system. Also
+  fixed `landlordRoutes.tsx`'s `/settings/notifications`, discovered still
+  serving a `Placeholder` from a prior session's unverified route-merge
+  instruction, and added the new listing routes to that same file.
+- **2026-07-27 (newest):** Completed 7.38.2–7.41.2 (10 items) plus a lint
+  fix to `uploadFile.ts` from last session (removed an unused runtime
+  const kept only for its type, and a dead destructured variable). Added
+  emergency-contact fields to `User` and wired Tenant Account Settings for
+  real, including fixing the previous session's disconnected notification
+  toggle to read/write the actual shared preference. Built Messages/Inbox
+  and Message Thread (V2) against the existing per-lease message endpoints
+  — threads are derived client-side (N+1, flagged) since no thread-list
+  aggregate endpoint exists. Found and filled two real backend gaps for
+  Create/Edit Listing: added an authenticated `GET /listings/:id` and the
+  first-ever `POST /listings/:id/photos` endpoint (the `ListingPhoto` model
+  had no controller support at all before this), then built the listing
+  editor with a live preview panel.
 - **2026-07-27 (most recent):** Completed 7.35.1–7.38.1 (10 items): built
   Tenant Maintenance List (real tickets, tenant-scoped server-side); built
   Submit Maintenance Request with a real photo upload pipeline — added a
@@ -3731,6 +3878,29 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- **No "list threads" aggregate endpoint for Messages/Inbox**:
+  `MessagesInbox.tsx` calls `listLeases()` then `listMessages()` per lease
+  to derive a last-message preview + unread count. Cheap for a tenant (one
+  lease), but genuine N+1 for a landlord/PM with many leases. A real fix is
+  a backend endpoint that returns leases with their last message + unread
+  count in one query.
+- **"Convert to Application" on Listing Leads has no real destination**:
+  `ListingLeads.tsx`'s button navigates to `/applications/new?leadEmail=`,
+  which doesn't exist as a route or page, and there's no backend endpoint
+  that pre-fills an application from a lead (applications are only ever
+  created via the public `/apply/:token` self-serve flow). It's a gesture
+  toward that workflow, not a working feature — needs real scoping if
+  wanted.
+- **Rental application "tokens" are just unit UUIDs**: confirmed directly
+  in `applicationController.ts`'s own comments — no dedicated token table
+  exists, so `/apply/:unitId` links aren't single-use or expiring. Anyone
+  who gets the link (e.g. it leaks in a screenshot) can keep submitting
+  applications against that unit indefinitely. Real fix needs a proper
+  `ApplicationLink` table with expiry/single-use semantics.
+- **Listing photos upload to the wrong bucket**: `EditListing.tsx` reuses
+  `maintenance-photos` as a stopgap (marked with a `TODO`) since no
+  dedicated `listing-photos` bucket exists. Add one and extend
+  `uploadFile.ts`'s `UploadBucket` type before shipping listings for real.
 - **Storage bucket naming mismatch**: last session's `signLease` uploads to
   a `lease-signatures` bucket, but `uploadController.ts`'s `ALLOWED_BUCKETS`
   whitelist (used for client-requested signed upload URLs) already expects

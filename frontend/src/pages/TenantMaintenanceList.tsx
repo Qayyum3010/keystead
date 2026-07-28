@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/useToast";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const PRIORITY_STYLES: Record<string, string> = {
-  URGENT: "bg-error/10 text-error",
+  URGENT: "bg-error-red/10 text-error-red",
   HIGH: "bg-warning-amber/10 text-warning-amber",
   MEDIUM: "bg-warning-amber/10 text-warning-amber",
   LOW: "bg-surface-container text-surface-on-surface-variant",

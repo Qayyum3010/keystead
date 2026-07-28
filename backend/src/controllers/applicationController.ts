@@ -148,6 +148,15 @@ export async function listApplications(req: Request, res: Response) {
       unitId: query.unitId ? query.unitId : { in: allowedUnitIds },
       ...(query.status && { status: query.status }),
     },
+    include: {
+      unit: {
+        select: {
+          id: true,
+          unitNumber: true,
+          property: { select: { id: true, name: true } },
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -321,4 +330,34 @@ export async function convertApplicationToLease(req: Request, res: Response) {
     lease: documentPath ? { ...lease, leaseDocumentUrl: documentPath } : lease,
     applicationId: application.id,
   });
+}
+
+// ── Get single application (Landlord/PM) — GET /applications/:id ────────
+// Didn't exist — listApplications and the status/convert endpoints were
+// the only ways to touch an application. ApplicationDetail needs a direct
+// fetch (e.g. after a page refresh with only the id in the URL).
+
+export async function getApplication(req: Request, res: Response) {
+  const user = req.user!;
+  const { id } = req.params;
+
+  const { application, hasAccess } = await getApplicationWithAccessCheck(id, user);
+  if (!application || !hasAccess) {
+    return res.status(404).json({ error: "Application not found" });
+  }
+
+  const withUnit = await prisma.rentalApplication.findUnique({
+    where: { id },
+    include: {
+      unit: {
+        select: {
+          id: true,
+          unitNumber: true,
+          property: { select: { id: true, name: true } },
+        },
+      },
+    },
+  });
+
+  res.json({ application: withUnit });
 }

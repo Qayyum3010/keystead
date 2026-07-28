@@ -314,32 +314,32 @@ PHASE 7: FRONTEND — PAGE BY PAGE
 [x] 7.37.3 — Make Maintenance Detail (Tenant) responsive — Comment input sticky bottom — Files: /frontend/src/pages/MaintenanceDetailTenant.tsx — Done when: verified at 768px and 375px — Dependency: 7.37.2
 
 [x] 7.38.1 — Build Tenant Account Settings desktop layout — Profile fields, emergency contact section, notification toggle, logout — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: matches design — Dependency: 5.5.2
-[ ] 7.38.2 — Wire Tenant Account Settings to backend — Connect to profile update endpoint — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: real update persists — Dependency: 7.38.1, 3.5.1
-[ ] 7.38.3 — Make Tenant Account Settings responsive — Already mobile-first, verify desktop max-width — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.38.2
+[x] 7.38.2 — Wire Tenant Account Settings to backend — Connect to profile update endpoint — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: real update persists — Dependency: 7.38.1, 3.5.1
+[x] 7.38.3 — Make Tenant Account Settings responsive — Already mobile-first, verify desktop max-width — Files: /frontend/src/pages/TenantAccountSettings.tsx — Done when: verified at 768px and 375px — Dependency: 7.38.2
 
-[ ] 7.39.1 — Build Messages/Inbox desktop layout (V2) — Thread list with unread indicators — Files: /frontend/src/pages/MessagesInbox.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.39.2 — Wire Messages/Inbox to backend (V2) — Connect to GET /leases/:leaseId/messages list per thread — Files: /frontend/src/pages/MessagesInbox.tsx — Done when: real threads render — Dependency: 7.39.1, 4.20.5
-[ ] 7.39.3 — Make Messages/Inbox responsive (V2) — Full-screen list on mobile, optional split-pane desktop — Files: /frontend/src/pages/MessagesInbox.tsx — Done when: verified at 768px and 375px — Dependency: 7.39.2
+[x] 7.39.1 — Build Messages/Inbox desktop layout (V2) — Tread list with unread indicators — Files: /frontend/src/pages/MessagesInbox.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.39.2 — Wire Messages/Inbox to backend (V2) — Connect to GET /leases/:leaseId/messages list per thread — Files: /frontend/src/pages/MessagesInbox.tsx — Done when: real threads render — Dependency: 7.39.1, 4.20.5
+[x] 7.39.3 — Make Messages/Inbox responsive (V2) — Full-screen list on mobile, optional split-pane desktop — Files: /frontend/src/pages/MessagesInbox.tsx — Done when: verified at 768px and 375px — Dependency: 7.39.2
 
-[ ] 7.40.1 — Build Message Thread desktop layout (V2) — Header, message bubbles, input bar — Files: /frontend/src/pages/MessageThread.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.40.2 — Wire Message Thread to backend (V2) — Connect to send/list messages — Files: /frontend/src/pages/MessageThread.tsx — Done when: real messages send and display — Dependency: 7.40.1, 4.20.5
-[ ] 7.40.3 — Make Message Thread responsive (V2) — Full-screen on mobile with back button, input respects keyboard safe-area — Files: /frontend/src/pages/MessageThread.tsx — Done when: verified at 375px — Dependency: 7.40.2
+[x] 7.40.1 — Build Message Thread desktop layout (V2) — Header, message bubbles, input bar — Files: /frontend/src/pages/MessageThread.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.40.2 — Wire Message Thread to backend (V2) — Connect to send/list messages — Files: /frontend/src/pages/MessageThread.tsx — Done when: real messages send and display — Dependency: 7.40.1, 4.20.5
+[x] 7.40.3 — Make Message Thread responsive (V2) — Full-screen on mobile with back button, input respects keyboard safe-area — Files: /frontend/src/pages/MessageThread.tsx — Done when: verified at 375px — Dependency: 7.40.2
 
-[ ] 7.41.1 — Build Create/Edit Listing desktop layout (V2) — Description, photo upload, publish toggle, live preview panel — Files: /frontend/src/pages/EditListing.tsx — Done when: matches design — Dependency: 5.5.2
-[ ] 7.41.2 — Wire Create/Edit Listing to backend (V2) — Connect to listing CRUD + publish/unpublish endpoints — Files: /frontend/src/pages/EditListing.tsx — Done when: real listing publishes and generates public link — Dependency: 7.41.1, 4.20.1
-[ ] 7.41.3 — Make Create/Edit Listing responsive (V2) — Preview collapses to tab toggle on mobile — Files: /frontend/src/pages/EditListing.tsx — Done when: verified at 768px and 375px — Dependency: 7.41.2
+[x] 7.41.1 — Build Create/Edit Listing desktop layout (V2) — Description, photo upload, publish toggle, live preview panel — Files: /frontend/src/pages/EditListing.tsx — Done when: matches design — Dependency: 5.5.2
+[x] 7.41.2 — Wire Create/Edit Listing to backend (V2) — Connect to listing CRUD + publish/unpublish endpoints — Files: /frontend/src/pages/EditListing.tsx — Done when: real listing publishes and generates public link — Dependency: 7.41.1, 4.20.1
+[x] 7.41.3 — Make Create/Edit Listing responsive (V2) — Preview collapses to tab toggle on mobile — Files: /frontend/src/pages/EditListing.tsx — Done when: verified at 768px and 375px — Dependency: 7.41.2
 
-[ ] 7.42.1 — Build Public Listing Page desktop layout (V2) — Photo carousel, listing details, lead capture form — Files: /frontend/src/pages/PublicListing.tsx — Done when: matches design with mock data — Dependency: 5.5.2
-[ ] 7.42.2 — Wire Public Listing Page to backend (V2) — Connect to GET /public/listings/:id and POST leads (no auth) — Files: /frontend/src/pages/PublicListing.tsx — Done when: real listing renders, lead submission works — Dependency: 7.42.1, 4.20.2
-[ ] 7.42.3 — Make Public Listing Page responsive (V2) — Already mobile-first, verify carousel swipe — Files: /frontend/src/pages/PublicListing.tsx — Done when: verified at 768px and 375px — Dependency: 7.42.2
+[x] 7.42.1 — Build Public Listing Page desktop layout (V2) — Photo carousel, listing details, lead capture form — Files: /frontend/src/pages/PublicListing.tsx — Done when: matches design with mock data — Dependency: 5.5.2
+[x] 7.42.2 — Wire Public Listing Page to backend (V2) — Connect to GET /public/listings/:id and POST leads (no auth) — Files: /frontend/src/pages/PublicListing.tsx — Done when: real listing renders, lead submission works — Dependency: 7.42.1, 4.20.2
+[x] 7.42.3 — Make Public Listing Page responsive (V2) — Already mobile-first, verify carousel swipe — Files: /frontend/src/pages/PublicListing.tsx — Done when: verified at 768px and 375px — Dependency: 7.42.2
 
-[ ] 7.43.1 — Build Listing Leads desktop layout (V2) — Lead rows grouped by unit, convert-to-application action — Files: /frontend/src/pages/ListingLeads.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.43.2 — Wire Listing Leads to backend (V2) — Connect to GET /listings/:id/leads — Files: /frontend/src/pages/ListingLeads.tsx — Done when: real leads render — Dependency: 7.43.1, 4.20.2
-[ ] 7.43.3 — Make Listing Leads responsive (V2) — Table to stacked cards — Files: /frontend/src/pages/ListingLeads.tsx — Done when: verified at 768px and 375px — Dependency: 7.43.2
+[x] 7.43.1 — Build Listing Leads desktop layout (V2) — Lead rows grouped by unit, convert-to-application action — Files: /frontend/src/pages/ListingLeads.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.43.2 — Wire Listing Leads to backend (V2) — Connect to GET /listings/:id/leads — Files: /frontend/src/pages/ListingLeads.tsx — Done when: real leads render — Dependency: 7.43.1, 4.20.2
+[x] 7.43.3 — Make Listing Leads responsive (V2) — Table to stacked cards — Files: /frontend/src/pages/ListingLeads.tsx — Done when: verified at 768px and 375px — Dependency: 7.43.2
 
-[ ] 7.44.1 — Build Rental Application Form desktop layout (V2) — Multi-section form with repeatable references — Files: /frontend/src/pages/RentalApplication.tsx — Done when: matches design — Dependency: 5.5.2
-[ ] 7.44.2 — Wire Rental Application Form to backend (V2) — Connect to POST /public/apply/:token — Files: /frontend/src/pages/RentalApplication.tsx — Done when: real application submitted with tokenized link — Dependency: 7.44.1, 4.20.3
-[ ] 7.44.3 — Make Rental Application Form responsive (V2) — Single column at all sizes, reference fields full-width — Files: /frontend/src/pages/RentalApplication.tsx — Done when: verified at 768px and 375px — Dependency: 7.44.2
+[x] 7.44.1 — Build Rental Application Form desktop layout (V2) — Multi-section form with repeatable references — Files: /frontend/src/pages/RentalApplication.tsx — Done when: matches design — Dependency: 5.5.2
+[x] 7.44.2 — Wire Rental Application Form to backend (V2) — Connect to POST /public/apply/:token — Files: /frontend/src/pages/RentalApplication.tsx — Done when: real application submitted with tokenized link — Dependency: 7.44.1, 4.20.3
+[x] 7.44.3 — Make Rental Application Form responsive (V2) — Single column at all sizes, reference fields full-width — Files: /frontend/src/pages/RentalApplication.tsx — Done when: verified at 768px and 375px — Dependency: 7.44.2
 
 [ ] 7.45.1 — Build Applications Dashboard desktop layout (V2) — Filter pills, stat cards, applications table — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: matches design with mock data — Dependency: 5.5.5
 [ ] 7.45.2 — Wire Applications Dashboard to backend (V2) — Connect to GET /applications — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: real applications render, filters work — Dependency: 7.45.1, 4.20.3

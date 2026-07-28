@@ -21,6 +21,9 @@ import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
 import EditListing from "@/pages/EditListing";
 import ListingLeads from "@/pages/ListingLeads";
+import ApplicationsDashboard from "@/pages/ApplicationsDashboard";
+import ApplicationDetail from "@/pages/ApplicationDetail";
+import VendorDirectory from "@/pages/VendorDirectory";
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -58,6 +61,8 @@ export function LandlordRoutes() {
         <Route path="/properties/:id/edit" element={<PropertyForm />} />
         <Route path="/units/:id" element={<UnitDetail />} />
         <Route path="/leases" element={<LeasesList />} />
+        <Route path="/applications" element={<ApplicationsDashboard />} />
+        <Route path="/applications/:id" element={<ApplicationDetail />} />
         <Route path="/leases/new" element={<CreateLease />} />
         <Route path="/leases/:id" element={<LeaseDetail />} />
         <Route path="/payments" element={<PaymentsOverview />} />
@@ -66,6 +71,7 @@ export function LandlordRoutes() {
         <Route path="/tenants" element={<TenantDirectory />} />
         <Route path="/tenants/:id" element={<TenantDetail />} />
         <Route path="/team" element={<Team />} />
+        <Route path="/vendors" element={<VendorDirectory />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/settings/profile" element={<AccountSettings />} />
         <Route path="/settings/notifications" element={<NotificationSettings />} />

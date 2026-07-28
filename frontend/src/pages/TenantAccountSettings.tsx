@@ -191,7 +191,7 @@ export default function TenantAccountSettings() {
 
       <button
         onClick={handleLogout}
-        className="w-full h-11 rounded-lg border border-error/30 text-error font-semibold text-[13px] flex items-center justify-center gap-2 hover:bg-error/5 transition-colors"
+        className="w-full h-11 rounded-lg border border-error-red/30 text-error-red font-semibold text-[13px] flex items-center justify-center gap-2 hover:bg-error-red/5 transition-colors"
       >
         <LogOut size={16} />
         Log Out

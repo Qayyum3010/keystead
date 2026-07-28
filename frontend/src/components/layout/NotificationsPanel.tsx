@@ -118,7 +118,7 @@ export default function NotificationsPanel() {
       >
         <Bell size={20} />
         {unreadCount > 0 && (
-          <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error" />
+          <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error-red" />
         )}
       </button>
 
@@ -178,7 +178,7 @@ export default function NotificationsPanel() {
                     >
                       <span
                         className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                          n.readAt ? "bg-transparent" : "bg-error"
+                          n.readAt ? "bg-transparent" : "bg-error-red"
                         }`}
                       />
                       <div className="min-w-0">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Bed, Bath, Ruler, CheckCircle2 } from "lucide-react";
 import {
@@ -58,8 +58,11 @@ export default function PublicListing() {
     setPhotoIndex((i) => (i - 1 + listing.photos.length) % listing.photos.length);
   }
 
-  // Touch-swipe support for the carousel on mobile (7.42.3).
-  const touchStartX = { current: 0 };
+  // Touch-swipe support for the carousel on mobile (7.42.3). useRef instead
+  // of a plain object literal — a literal gets recreated every render, so
+  // mutating .current on it doesn't persist and trips React's
+  // immutability lint (it looks like a "hidden state mutation" otherwise).
+  const touchStartX = useRef(0);
   function handleTouchStart(e: React.TouchEvent) {
     touchStartX.current = e.touches[0].clientX;
   }

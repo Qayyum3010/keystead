@@ -126,7 +126,7 @@ export default function MessagesInbox() {
                 </p>
               </div>
               {unreadCount > 0 && (
-                <span className="w-2 h-2 rounded-full bg-error shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-error-red shrink-0" />
               )}
             </Link>
           ))}

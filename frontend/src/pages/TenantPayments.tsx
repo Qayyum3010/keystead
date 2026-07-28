@@ -25,7 +25,7 @@ function formatDate(iso: string) {
 const STATUS_STYLES: Record<Payment["status"], string> = {
   COMPLETED: "bg-success/10 text-success",
   PENDING: "bg-warning-amber/10 text-warning-amber",
-  FAILED: "bg-error/10 text-error",
+  FAILED: "bg-error-red/10 text-error-red",
   REFUNDED: "bg-outline-variant/40 text-surface-on-surface-variant",
 };
 
@@ -80,7 +80,7 @@ export default function TenantPayments() {
             Balance due
           </span>
           <DollarSign
-            className={dashboard && dashboard.balance > 0 ? "text-error" : "text-success"}
+            className={dashboard && dashboard.balance > 0 ? "text-error-red" : "text-success"}
             size={18}
           />
         </div>
