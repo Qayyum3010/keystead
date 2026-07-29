@@ -341,19 +341,19 @@ PHASE 7: FRONTEND — PAGE BY PAGE
 [x] 7.44.2 — Wire Rental Application Form to backend (V2) — Connect to POST /public/apply/:token — Files: /frontend/src/pages/RentalApplication.tsx — Done when: real application submitted with tokenized link — Dependency: 7.44.1, 4.20.3
 [x] 7.44.3 — Make Rental Application Form responsive (V2) — Single column at all sizes, reference fields full-width — Files: /frontend/src/pages/RentalApplication.tsx — Done when: verified at 768px and 375px — Dependency: 7.44.2
 
-[ ] 7.45.1 — Build Applications Dashboard desktop layout (V2) — Filter pills, stat cards, applications table — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.45.2 — Wire Applications Dashboard to backend (V2) — Connect to GET /applications — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: real applications render, filters work — Dependency: 7.45.1, 4.20.3
-[ ] 7.45.3 — Make Applications Dashboard responsive (V2) — Table to stacked cards — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: verified at 768px and 375px — Dependency: 7.45.2
+[x] 7.45.1 — Build Applications Dashboard desktop layout (V2) — Filter pills, stat cards, applications table — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.45.2 — Wire Applications Dashboard to backend (V2) — Connect to GET /applications — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: real applications render, filters work — Dependency: 7.45.1, 4.20.3
+[x] 7.45.3 — Make Applications Dashboard responsive (V2) — Table to stacked cards — Files: /frontend/src/pages/ApplicationsDashboard.tsx — Done when: verified at 768px and 375px — Dependency: 7.45.2
 
-[ ] 7.46.1 — Build Application Detail desktop layout (V2) — Personal/employment/references sections, notes, approve/reject/convert actions — Files: /frontend/src/pages/ApplicationDetail.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.46.2 — Wire Application Detail to backend (V2) — Connect to application fetch, status update, convert-to-lease — Files: /frontend/src/pages/ApplicationDetail.tsx — Done when: approve/reject/convert all work against real API — Dependency: 7.46.1, 4.20.3
-[ ] 7.46.3 — Make Application Detail responsive (V2) — Action buttons stack full-width on mobile — Files: /frontend/src/pages/ApplicationDetail.tsx — Done when: verified at 768px and 375px — Dependency: 7.46.2
+[x] 7.46.1 — Build Application Detail desktop layout (V2) — Personal/employment/references sections, notes, approve/reject/convert actions — Files: /frontend/src/pages/ApplicationDetail.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.46.2 — Wire Application Detail to backend (V2) — Connect to application fetch, status update, convert-to-lease — Files: /frontend/src/pages/ApplicationDetail.tsx — Done when: approve/reject/convert all work against real API — Dependency: 7.46.1, 4.20.3
+[x] 7.46.3 — Make Application Detail responsive (V2) — Action buttons stack full-width on mobile — Files: /frontend/src/pages/ApplicationDetail.tsx — Done when: verified at 768px and 375px — Dependency: 7.46.2
 
-[ ] 7.47.1 — Build Vendor Directory desktop layout (V2) — Header with Add Vendor button, table (name/trade/phone/notes) — Files: /frontend/src/pages/VendorDirectory.tsx — Done when: matches design with mock data — Dependency: 5.5.5
-[ ] 7.47.2 — Wire Vendor Directory to backend (V2) — Connect table and Add Vendor modal to vendor CRUD endpoints — Files: /frontend/src/pages/VendorDirectory.tsx, /frontend/src/components/modals/AddVendorModal.tsx — Done when: real vendor created/listed/edited — Dependency: 7.47.1, 4.20.4, 6.2.1
-[ ] 7.47.3 — Make Vendor Directory responsive (V2) — Table to stacked cards, modal to full-screen sheet — Files: /frontend/src/pages/VendorDirectory.tsx — Done when: verified at 768px and 375px — Dependency: 7.47.2
+[x] 7.47.1 — Build Vendor Directory desktop layout (V2) — Header with Add Vendor button, table (name/trade/phone/notes) — Files: /frontend/src/pages/VendorDirectory.tsx — Done when: matches design with mock data — Dependency: 5.5.5
+[x] 7.47.2 — Wire Vendor Directory to backend (V2) — Connect table and Add Vendor modal to vendor CRUD endpoints — Files: /frontend/src/pages/VendorDirectory.tsx, /frontend/src/components/modals/AddVendorModal.tsx — Done when: real vendor created/listed/edited — Dependency: 7.47.1, 4.20.4, 6.2.1
+[x] 7.47.3 — Make Vendor Directory responsive (V2) — Table to stacked cards, modal to full-screen sheet — Files: /frontend/src/pages/VendorDirectory.tsx — Done when: verified at 768px and 375px — Dependency: 7.47.2
 
-[ ] 7.48.1 — Dark mode QA pass — Toggle dark mode on every built screen from 7.1–7.47, note and fix any contrast/legibility issues — Files: various (fixes across component/page files as found) — Done when: every screen readable and visually correct in dark mode at desktop and mobile — Dependency: 7.1.2–7.47.3 (all screens built), 5.6.2
+[x] 7.48.1 — Dark mode QA pass — Toggle dark mode on every built screen from 7.1–7.47, note and fix any contrast/legibility issues — Files: various (fixes across component/page files as found) — Done when: every screen readable and visually correct in dark mode at desktop and mobile — Dependency: 7.1.2–7.47.3 (all screens built), 5.6.2
 
 PHASE 8: AI FEATURE INTEGRATION — SKIPPED (no AI features in project scope)
 

@@ -12,18 +12,26 @@ export default function VendorDirectory() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
 
-  function load() {
-    setIsLoading(true);
-    listVendors()
-      .then(({ vendors: list }) => setVendors(list))
-      .catch(() => toast.error("Couldn't load vendors."))
-      .finally(() => setIsLoading(false));
-  }
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    load();
+    let cancelled = false;
+    (async () => {
+      setIsLoading(true);
+      try {
+        const { vendors: list } = await listVendors();
+        if (!cancelled) setVendors(list);
+      } catch {
+        if (!cancelled) toast.error("Couldn't load vendors.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reloadKey]);
 
   async function handleDelete(vendor: Vendor) {
     if (!confirm(`Remove ${vendor.name}?`)) return;
@@ -172,7 +180,7 @@ export default function VendorDirectory() {
         open={modalOpen}
         onOpenChange={setModalOpen}
         editingVendor={editingVendor}
-        onSaved={load}
+        onSaved={() => setReloadKey((k) => k + 1)}
       />
     </div>
   );

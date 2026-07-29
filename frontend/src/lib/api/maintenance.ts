@@ -93,3 +93,11 @@ export function addMaintenancePhoto(id: string, photoUrl: string) {
     { photoUrl },
   );
 }
+
+
+export function assignMaintenanceRequest(id: string, assignedTo: string) {
+  return apiClient.post<{ maintenanceRequest: MaintenanceRequest }>(
+    `/maintenance-requests/${id}/assign`,
+    { assignedTo },
+  );
+}

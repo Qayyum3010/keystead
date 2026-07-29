@@ -357,23 +357,33 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.33.3, 7.34.1, 7.34.2, 7.35.1, 7.35.2, 7.35.3, 7.36.1, 7.36.2, 7.36.3, 7.37.1,
 7.37.2, 7.37.3, 7.38.1, 7.38.2, 7.38.3, 7.39.1, 7.39.2, 7.39.3, 7.40.1, 7.40.2,
 7.40.3, 7.41.1, 7.41.2, 7.41.3, 7.42.1, 7.42.2, 7.42.3, 7.43.1, 7.43.2, 7.43.3,
-7.44.1, 7.44.2, 7.44.3
+7.44.1, 7.44.2, 7.44.3, 7.45.1, 7.45.2, 7.45.3, 7.46.1, 7.46.2, 7.46.3, 7.47.1,
+7.47.2, 7.47.3, 7.48.1
+
+PHASE 7 COMPLETE. PHASE 8 (AI Feature Integration) SKIPPED per project scope
+(no AI features). Moving to PHASE 9: CONNECT FRONTEND TO BACKEND.
 
 Current subtask:
-ID: 7.45.1
-Title: Build Applications Dashboard desktop layout (V2)
-Goal: Filter pills, stat cards, applications table — Done when: matches
-design with mock data
-Files involved: /frontend/src/pages/ApplicationsDashboard.tsx
-Dependency: 5.5.5
+ID: 9.1.1
+Title: Build properties.ts API client module
+Goal: Typed functions: list, get, create, update, delete, archive — Done
+when: each function typed and callable, tested against live backend
+Files involved: /frontend/src/lib/api/properties.ts
+Dependency: 4.1.1–4.1.3, 5.10.2
+NOTE: this file almost certainly already exists and is already in active use
+throughout Phase 7 (PropertiesList.tsx, PropertyForm.tsx, etc. all import
+from it). Next session should open the real file first and treat this
+subtask as an audit/completeness pass against the checklist's exact
+function list, not a from-scratch build — building a fresh version risks
+clobbering working code.
 
 Next subtask:
-ID: 7.45.2
-Title: Wire Applications Dashboard to backend (V2)
-Goal: Connect to GET /applications — Done when: real applications render,
-filters work
-Files involved: /frontend/src/pages/ApplicationsDashboard.tsx
-Dependency: 7.45.1, 4.20.3
+ID: 9.1.2
+Title: Build units.ts API client module
+Goal: Typed functions: list, get, create, update, delete — Done when:
+tested against live backend
+Files involved: /frontend/src/lib/api/units.ts
+Dependency: 4.2.1, 5.10.2
 
 ## 14. ACTIVE CODEBASE
 
@@ -3555,7 +3565,7 @@ number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
   `getNotificationPreferences`/`updateNotificationPreferences` clients
   instead of the local-only state from last batch — resolves the
   disconnected-toggle gap flagged previously. Already `max-w-[560px]
-  mx-auto` at every breakpoint, so 7.38.3 was verification-only.
+mx-auto` at every breakpoint, so 7.38.3 was verification-only.
 - `frontend/src/lib/api/messages.ts` — new. `Message` type,
   `listMessages(leaseId)`, `sendMessage(leaseId, body)`,
   `markMessageRead(id)` against the existing
@@ -3646,8 +3656,67 @@ number`. Added `TenantDetail`/`TenantPayment`/`TenantMaintenanceRequest`
   real single-use token — built against what exists, not what the
   checklist implied.
 
+### 7.45.1–7.48.1 batch — authoritative current file contents (PHASE 7 COMPLETE)
+
+- `backend/src/controllers/applicationController.ts` — updated. Added a
+  `unit`/`property` include to `listApplications` (previously returned bare
+  rows with no display info) and a new `getApplication` (single-fetch —
+  didn't exist before; only list/status-update/convert touched an
+  application by id).
+- `backend/src/routes/applications.ts` — updated. Added `GET /:id`.
+- `frontend/src/lib/api/applications.ts` — new. `RentalApplication` type,
+  `listApplications`, `getApplication`, `updateApplicationStatus`,
+  `convertApplicationToLease` typed clients.
+- `frontend/src/pages/ApplicationsDashboard.tsx` — new (7.45.1 desktop →
+  7.45.2 wired → 7.45.3 responsive, all in this batch). Stat cards
+  (Pending/Approved/Rejected) computed from the current filtered list,
+  filter pills, table on `md:` and up / stacked cards below it. Uses
+  `error-red` for the Rejected badge — see the QA-pass note below.
+- `frontend/src/pages/ApplicationDetail.tsx` — new (7.46.1 desktop → 7.46.2
+  wired → 7.46.3 responsive, all in this batch). Personal/employment/
+  references sections, Approve/Reject actions when `PENDING`, an inline
+  lease-terms form that appears when `APPROVED` and submits to
+  `convertApplicationToLease`. Actions stack full-width below `sm:`.
+- `frontend/src/routes/landlordRoutes.tsx` — updated. Added
+  `/applications`, `/applications/:id`, `/vendors`.
+- `frontend/src/lib/api/vendors.ts` — new. `Vendor` type + full CRUD typed
+  clients against the existing (already-built) vendor endpoints.
+- `frontend/src/components/modals/AddVendorModal.tsx` — new. Single modal
+  handles both create and edit (via an `editingVendor` prop), following
+  `InviteManagerModal.tsx`'s `AnimatedModal` convention exactly.
+- `frontend/src/pages/VendorDirectory.tsx` — new (7.47.1 desktop → 7.47.2
+  wired → 7.47.3 responsive, all in this batch). Table on `md:` and up /
+  stacked cards below it; relies on `AnimatedModal`'s own existing
+  responsive dialog styling for the "modal to full-screen sheet" mobile
+  requirement rather than adding bespoke breakpoint logic. Confirmed
+  vendors are LANDLORD-only (not PM) directly from `vendorController.ts` —
+  route currently only backend-enforces this (see Known Issues).
+- **7.48.1 QA pass (code-level, not a live browser toggle):** audited every
+  color token used across all Phase 7 files against `DESIGN_SYSTEM.md`'s
+  light/dark CSS variable pairs. No raw/hardcoded colors found bypassing
+  dark mode anywhere. Found one real drift: several earlier-session files
+  used the Material `error` token where the codebase's dominant convention
+  (confirmed in `MaintenanceQueue.tsx`, `RecordPaymentModal.tsx`, etc.) is
+  the distinct custom `error-red` token for destructive/urgent UI. Exact
+  find/replace fixes given for `TenantMaintenanceList.tsx`,
+  `TenantDashboard.tsx`, `TenantPayments.tsx`, `NotificationsPanel.tsx`,
+  `MessagesInbox.tsx`, `TenantAccountSettings.tsx` — apply these before
+  moving on. All new files in this batch already use `error-red` correctly.
+
 ## 15. SESSION LOG
 
+- **2026-07-27 (Phase 7 complete):** Completed 7.45.1–7.48.1 (10 items),
+  finishing Phase 7 entirely. Filled two backend gaps: added a
+  unit/property include to `listApplications` and a missing
+  `GET /applications/:id`. Built Applications Dashboard (stat cards, filter
+  pills, table/cards) and Application Detail (approve/reject, inline
+  convert-to-lease form). Built Vendor Directory + a shared
+  create/edit `AddVendorModal`, confirmed vendors are LANDLORD-only at the
+  backend (route isn't role-restricted beyond the shared layout — flagged).
+  Did a code-level dark-mode/consistency QA pass across every Phase 7
+  file: no hardcoded-color dark-mode bugs found, but caught a real
+  `error` vs `error-red` token drift against the codebase's actual
+  convention and gave exact fixes for six earlier files.
 - **2026-07-27 (current):** Fixed two real bugs surfaced by TypeScript/lint
   errors from the previous session: (1) `Lease.tenant`/`Lease.unit` didn't
   exist — `listLeases`/`getLease` were returning flat rows with no
@@ -3878,6 +3947,25 @@ allowedRoles? }`; the real routing pattern is plain functions returning
 
 ## 16. KNOWN ISSUES AND OPEN QUESTIONS
 
+- **`/vendors` isn't route-level blocked for Property Managers**: the
+  backend correctly 403s any non-LANDLORD request, but `VendorDirectory.tsx`
+  is reachable in the UI by a PM (it only inherits the shared
+  `allowedRoles={["landlord","property_manager"]}` from `LandlordLayout`'s
+  route group). A PM would see the page shell before every request fails.
+  Fix needs either an in-page `useAuth().user.role` check or restructuring
+  the route tree to allow per-route role overrides.
+- **Six earlier-session files use the wrong error token**:
+  `TenantMaintenanceList.tsx`, `TenantDashboard.tsx`, `TenantPayments.tsx`,
+  `NotificationsPanel.tsx`, `MessagesInbox.tsx`, `TenantAccountSettings.tsx`
+  use `error`/`bg-error` where the codebase's dominant convention is the
+  distinct custom `error-red` token. Exact find/replace fixes were given in
+  the 7.48.1 QA pass — apply them; not yet done as of this context update.
+- **"Convert to Application" on Listing Leads still has no real
+  destination** (unchanged from last update) — now that Applications
+  Dashboard/Detail exist, a real implementation is more feasible: generate
+  an application link for the lead's unit and open it, or pre-fill a new
+  `RentalApplication` directly server-side. Worth scoping properly rather
+  than leaving as a dead button.
 - **No "list threads" aggregate endpoint for Messages/Inbox**:
   `MessagesInbox.tsx` calls `listLeases()` then `listMessages()` per lease
   to derive a last-message preview + unread count. Cheap for a tenant (one

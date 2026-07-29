@@ -188,3 +188,4 @@ export async function archiveProperty(req: Request, res: Response) {
 
   return res.json({ property });
 }
+

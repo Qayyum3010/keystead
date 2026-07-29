@@ -38,17 +38,19 @@ export default function ApplicationsDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    setIsLoading(true);
-    listApplications({ status: tab === "All" ? undefined : tab })
-      .then(({ applications: list }) => {
+    (async () => {
+      setIsLoading(true);
+      try {
+        const { applications: list } = await listApplications({
+          status: tab === "All" ? undefined : tab,
+        });
         if (!cancelled) setApplications(list);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) toast.error("Couldn't load applications.");
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setIsLoading(false);
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };

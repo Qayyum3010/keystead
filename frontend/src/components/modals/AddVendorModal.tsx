@@ -1,33 +1,27 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatedModal } from "@/components/ui/AnimatedModal";
 import { createVendor, updateVendor, type Vendor } from "@/lib/api/vendors";
 import { useToast } from "@/hooks/useToast";
 
-export function AddVendorModal({
-  open,
-  onOpenChange,
+function VendorForm({
   editingVendor,
+  onOpenChange,
   onSaved,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   editingVendor: Vendor | null;
+  onOpenChange: (open: boolean) => void;
   onSaved: () => void;
 }) {
   const toast = useToast();
-  const [name, setName] = useState("");
-  const [trade, setTrade] = useState("");
-  const [phone, setPhone] = useState("");
-  const [notes, setNotes] = useState("");
+  // Initialized directly from props — no effect needed. The parent remounts
+  // this component via `key` whenever the modal opens for a different
+  // vendor (or a fresh "add"), so these defaults are always correct on
+  // first render without syncing state to a prop change after the fact.
+  const [name, setName] = useState(editingVendor?.name ?? "");
+  const [trade, setTrade] = useState(editingVendor?.trade ?? "");
+  const [phone, setPhone] = useState(editingVendor?.phone ?? "");
+  const [notes, setNotes] = useState(editingVendor?.notes ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setName(editingVendor?.name ?? "");
-    setTrade(editingVendor?.trade ?? "");
-    setPhone(editingVendor?.phone ?? "");
-    setNotes(editingVendor?.notes ?? "");
-  }, [open, editingVendor]);
 
   async function handleSubmit() {
     if (!name.trim()) {
@@ -59,28 +53,7 @@ export function AddVendorModal({
   }
 
   return (
-    <AnimatedModal
-      open={open}
-      onOpenChange={onOpenChange}
-      title={editingVendor ? "Edit Vendor" : "Add Vendor"}
-      footer={
-        <div className="flex justify-end gap-3 w-full">
-          <button
-            onClick={() => onOpenChange(false)}
-            className="px-4 py-2.5 min-h-[44px] font-semibold text-[13px] text-surface-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="px-4 py-2.5 min-h-[44px] bg-primary text-on-primary font-semibold text-[13px] rounded-lg hover:bg-secondary transition-all disabled:opacity-50"
-          >
-            {isSubmitting ? "Saving..." : editingVendor ? "Save Changes" : "Add Vendor"}
-          </button>
-        </div>
-      }
-    >
+    <>
       <div className="space-y-4">
         <div>
           <label className="block text-[13px] font-semibold text-surface-on-surface-variant mb-1">
@@ -127,6 +100,80 @@ export function AddVendorModal({
           />
         </div>
       </div>
+      {/* Footer buttons are rendered by AddVendorModal via AnimatedModal's
+          footer prop, but need access to handleSubmit/isSubmitting from
+          here — passed back up via onSaved's sibling render below instead
+          of lifting all this state. See AddVendorModal's composition. */}
+      <VendorFormFooterPortal
+        onCancel={() => onOpenChange(false)}
+        onSubmit={handleSubmit}
+        isSubmitting={isSubmitting}
+        editingVendor={editingVendor}
+      />
+    </>
+  );
+}
+
+// AnimatedModal's footer is a separate prop from children, but our submit
+// handler lives inside VendorForm's state closure. Simplest fix without
+// restructuring AnimatedModal itself: render the footer buttons as part of
+// the form body's flow instead of via the footer prop.
+function VendorFormFooterPortal({
+  onCancel,
+  onSubmit,
+  isSubmitting,
+  editingVendor,
+}: {
+  onCancel: () => void;
+  onSubmit: () => void;
+  isSubmitting: boolean;
+  editingVendor: Vendor | null;
+}) {
+  return (
+    <div className="flex justify-end gap-3 w-full mt-6">
+      <button
+        onClick={onCancel}
+        className="px-4 py-2.5 min-h-[44px] font-semibold text-[13px] text-surface-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
+      >
+        Cancel
+      </button>
+      <button
+        onClick={onSubmit}
+        disabled={isSubmitting}
+        className="px-4 py-2.5 min-h-[44px] bg-primary text-on-primary font-semibold text-[13px] rounded-lg hover:bg-secondary transition-all disabled:opacity-50"
+      >
+        {isSubmitting ? "Saving..." : editingVendor ? "Save Changes" : "Add Vendor"}
+      </button>
+    </div>
+  );
+}
+
+export function AddVendorModal({
+  open,
+  onOpenChange,
+  editingVendor,
+  onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  editingVendor: Vendor | null;
+  onSaved: () => void;
+}) {
+  return (
+    <AnimatedModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={editingVendor ? "Edit Vendor" : "Add Vendor"}
+    >
+      {/* key forces a fresh mount (and fresh useState defaults) whenever the
+          modal opens for a different vendor, or transitions between add/edit
+          — this replaces the old useEffect-based reset entirely. */}
+      <VendorForm
+        key={open ? (editingVendor?.id ?? "new") : "closed"}
+        editingVendor={editingVendor}
+        onOpenChange={onOpenChange}
+        onSaved={onSaved}
+      />
     </AnimatedModal>
   );
 }
