@@ -1,9 +1,18 @@
 import Stripe from "stripe";
 
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+// NODE_ENV=production loads the live key; anything else (development, test)
+// loads the test key. Keeps test/live fully separated by env var name
+// rather than relying on someone remembering to swap a single
+// STRIPE_SECRET_KEY value by hand before a deploy.
+const isProd = process.env.NODE_ENV === "production";
+const stripeSecretKey = isProd
+  ? process.env.STRIPE_SECRET_KEY_LIVE
+  : process.env.STRIPE_SECRET_KEY_TEST;
 
 if (!stripeSecretKey) {
-  throw new Error("Missing STRIPE_SECRET_KEY in backend/.env");
+  throw new Error(
+    `Missing ${isProd ? "STRIPE_SECRET_KEY_LIVE" : "STRIPE_SECRET_KEY_TEST"} in backend/.env`,
+  );
 }
 
 export const stripe = new Stripe(stripeSecretKey);

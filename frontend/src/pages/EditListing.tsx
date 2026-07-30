@@ -89,7 +89,7 @@ export default function EditListing() {
     e.target.value = "";
     for (const file of files) {
       try {
-        const url = await uploadFile("maintenance-photos", file); // TODO: dedicated listing-photos bucket, see Section 16
+        const url = await uploadFile("listing-photos", file) 
         const { photo } = await addListingPhoto(listing.id, url);
         setListing((prev) =>
           prev ? { ...prev, photos: [...prev.photos, photo] } : prev,

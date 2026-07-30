@@ -1,7 +1,12 @@
 import { supabase } from "@/lib/supabase";
 import { apiClient } from "@/lib/apiClient";
 
-export type UploadBucket = "maintenance-photos" | "lease-documents" | "signatures";
+export type UploadBucket =
+  | "maintenance-photos"
+  | "lease-documents"
+  | "signatures"
+  | "property-photos"
+  | "listing-photos";
 
 /**
  * Uploads a File directly to Supabase Storage via a backend-issued signed
@@ -18,7 +23,9 @@ export async function uploadFile(bucket: UploadBucket, file: File): Promise<stri
     token: string;
   }>("/uploads/signed-url", { bucket, path });
 
-  const { error } = await supabase.storage.from(bucket).uploadToSignedUrl(path, token, file);
+  const { error } = await supabase.storage
+    .from(bucket)
+    .uploadToSignedUrl(path, token, file);
 
   if (error) {
     throw new Error(`Upload failed: ${error.message}`);

@@ -139,10 +139,18 @@ export default function PropertiesList() {
                 className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden hover:shadow-md transition-all group"
               >
                 <div className="aspect-video bg-brand-navy-light flex items-center justify-center relative overflow-hidden">
-                  <Building2
-                    className="text-primary/30 group-hover:scale-105 transition-transform duration-500"
-                    size={40}
-                  />
+                  {property.photoUrl ? (
+                    <img
+                      src={property.photoUrl}
+                      alt=""
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <Building2
+                      className="text-primary/30 group-hover:scale-105 transition-transform duration-500"
+                      size={40}
+                    />
+                  )}
                 </div>
                 <div className="p-4">
                   <h3 className="text-[15px] font-bold text-primary mb-1 truncate">

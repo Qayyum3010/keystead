@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, X } from "lucide-react";
 import {
   createProperty,
   updateProperty,
@@ -9,6 +9,7 @@ import {
   ApiError,
   type Property,
 } from "@/lib/api/properties";
+import { uploadFile } from "@/lib/uploadFile";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/hooks/useToast";
 
@@ -43,6 +44,14 @@ export default function PropertyForm() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Photo state: existingPhotoUrl is what's already saved (edit mode);
+  // photoFile is a newly picked file pending upload; preview is whichever
+  // of those two should currently render.
+  const [existingPhotoUrl, setExistingPhotoUrl] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
   useEffect(() => {
     if (!isEdit || !id) return;
     // No GET /properties/:id exists — list is small per landlord, so find it
@@ -65,6 +74,7 @@ export default function PropertyForm() {
             state: found.state,
             postalCode: found.postalCode,
           });
+          setExistingPhotoUrl(found.photoUrl);
         }
       } catch {
         if (!cancelled) toast.error("Couldn't load this property.");
@@ -80,6 +90,21 @@ export default function PropertyForm() {
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+    e.target.value = "";
+  }
+
+  function removePhoto() {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setExistingPhotoUrl(null);
   }
 
   const isValid = Boolean(
@@ -104,13 +129,36 @@ export default function PropertyForm() {
       postalCode: form.postalCode,
     };
     try {
+      let propertyId = id;
+
       if (isEdit && id) {
         await updateProperty(id, payload);
         toast.success("Property updated.");
       } else {
         const { property } = await createProperty(payload);
+        propertyId = property.id;
         toast.success("Property created.");
-        navigate(`/properties/${property.id}`, { replace: true });
+      }
+
+      // Photo upload happens after the property exists (new) or in-place
+      // (edit) — same "create/update ticket first, attach photo after"
+      // pattern SubmitMaintenanceRequest.tsx already uses.
+      if (propertyId && (photoFile || existingPhotoUrl === null)) {
+        setIsUploadingPhoto(true);
+        try {
+          const photoUrl = photoFile
+            ? await uploadFile("property-photos", photoFile)
+            : null;
+          await updateProperty(propertyId, { photoUrl });
+        } catch {
+          toast.error("Property saved, but the photo couldn't be uploaded.");
+        } finally {
+          setIsUploadingPhoto(false);
+        }
+      }
+
+      if (!isEdit && propertyId) {
+        navigate(`/properties/${propertyId}`, { replace: true });
         return;
       }
       navigate(`/properties/${id}`, { replace: true });
@@ -150,6 +198,8 @@ export default function PropertyForm() {
     );
   }
 
+  const displayedPhoto = photoPreview ?? existingPhotoUrl;
+
   return (
     <div className="p-4 sm:p-6 md:p-8 max-w-2xl mx-auto pb-28 md:pb-8">
       <Link
@@ -180,6 +230,38 @@ export default function PropertyForm() {
               className="w-full h-11 px-4 rounded-lg border border-outline-variant focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none transition-all text-[15px]"
               placeholder="e.g. Maple Ridge Apartments"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-on-surface">
+              Property Photo (Optional)
+            </label>
+            {displayedPhoto ? (
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-outline-variant">
+                <img src={displayedPhoto} alt="" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={removePhoto}
+                  aria-label="Remove photo"
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            ) : (
+              <label className="w-full aspect-video rounded-lg border-2 border-dashed border-outline-variant flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-surface-container transition-colors">
+                <Camera size={22} className="text-surface-on-surface-variant" />
+                <span className="text-[13px] text-surface-on-surface-variant">
+                  Add a photo
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelect}
+                  className="hidden"
+                />
+              </label>
+            )}
           </div>
         </div>
 
@@ -264,19 +346,27 @@ export default function PropertyForm() {
         <div className="hidden md:flex justify-end gap-3 sticky bottom-6">
           <button
             type="submit"
-            disabled={!isValid || isSaving}
+            disabled={!isValid || isSaving || isUploadingPhoto}
             className="h-11 px-6 rounded-lg bg-primary text-on-primary font-semibold text-[15px] hover:bg-primary-container active:scale-[0.98] transition-all disabled:opacity-60"
           >
-            {isSaving ? "Saving…" : isEdit ? "Save changes" : "Create property"}
+            {isSaving || isUploadingPhoto
+              ? "Saving…"
+              : isEdit
+                ? "Save changes"
+                : "Create property"}
           </button>
         </div>
         <div className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-container-lowest border-t border-outline-variant p-4 z-30">
           <button
             type="submit"
-            disabled={!isValid || isSaving}
+            disabled={!isValid || isSaving || isUploadingPhoto}
             className="w-full h-12 rounded-lg bg-primary text-on-primary font-semibold text-[15px] disabled:opacity-60"
           >
-            {isSaving ? "Saving…" : isEdit ? "Save changes" : "Create property"}
+            {isSaving || isUploadingPhoto
+              ? "Saving…"
+              : isEdit
+                ? "Save changes"
+                : "Create property"}
           </button>
         </div>
 

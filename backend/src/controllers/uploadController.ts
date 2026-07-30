@@ -3,7 +3,13 @@ import { z } from "zod";
 import { createSignedUploadUrl } from "../services/storageService";
 
 // Whitelisted buckets only — never let the caller name an arbitrary bucket.
-const ALLOWED_BUCKETS = ["maintenance-photos", "lease-documents", "signatures"] as const;
+const ALLOWED_BUCKETS = [
+  "maintenance-photos",
+  "lease-documents",
+  "signatures",
+  "property-photos",
+  "listing-photos",
+] as const;
 
 export const createSignedUploadUrlSchema = z.object({
   bucket: z.enum(ALLOWED_BUCKETS),

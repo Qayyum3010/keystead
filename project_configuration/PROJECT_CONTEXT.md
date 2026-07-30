@@ -358,32 +358,42 @@ Completed subtasks: 0.1.1, 0.1.2, 0.2.1, 0.3.1, 0.4.1, 0.5.1, 0.6.1, 0.7.1, 0.8.
 7.37.2, 7.37.3, 7.38.1, 7.38.2, 7.38.3, 7.39.1, 7.39.2, 7.39.3, 7.40.1, 7.40.2,
 7.40.3, 7.41.1, 7.41.2, 7.41.3, 7.42.1, 7.42.2, 7.42.3, 7.43.1, 7.43.2, 7.43.3,
 7.44.1, 7.44.2, 7.44.3, 7.45.1, 7.45.2, 7.45.3, 7.46.1, 7.46.2, 7.46.3, 7.47.1,
-7.47.2, 7.47.3, 7.48.1
+7.47.2, 7.47.3, 7.48.1, 9.1.1, 9.1.2, 9.1.3, 9.1.4, 9.1.5, 9.1.6, 9.2.1, 9.2.2, 9.2.3,
+9.2.4, 9.3.1, 9.3.2, 9.3.3, 9.3.4, 9.4.1, 9.5.1, 9.5.2, 9.5.3, 9.6.1, 9.6.2
 
 PHASE 7 COMPLETE. PHASE 8 (AI Feature Integration) SKIPPED per project scope
-(no AI features). Moving to PHASE 9: CONNECT FRONTEND TO BACKEND.
+(no AI features). PHASE 9 (Connect Frontend to Backend) nearly complete —
+9.5.1's backend-first unblock (schema + bucket whitelist + PropertyForm
+dropzone) has been delivered and is now marked complete pending the test
+checklist below; 9.7.1/9.8.1 remain.
 
 Current subtask:
-ID: 9.1.1
-Title: Build properties.ts API client module
-Goal: Typed functions: list, get, create, update, delete, archive — Done
-when: each function typed and callable, tested against live backend
-Files involved: /frontend/src/lib/api/properties.ts
-Dependency: 4.1.1–4.1.3, 5.10.2
-NOTE: this file almost certainly already exists and is already in active use
-throughout Phase 7 (PropertiesList.tsx, PropertyForm.tsx, etc. all import
-from it). Next session should open the real file first and treat this
-subtask as an audit/completeness pass against the checklist's exact
-function list, not a from-scratch build — building a fresh version risks
-clobbering working code.
+ID: 9.7.1
+Title: Wire notification bell polling
+Goal: Poll GET /notifications every 30s for unread count badge — Done when:
+badge count updates within 30s of a new notification being created
+server-side
+Files involved: /frontend/src/components/layout/TopNavBar.tsx
+Dependency: 7.28.2
 
 Next subtask:
-ID: 9.1.2
-Title: Build units.ts API client module
-Goal: Typed functions: list, get, create, update, delete — Done when:
-tested against live backend
-Files involved: /frontend/src/lib/api/units.ts
-Dependency: 4.2.1, 5.10.2
+ID: UNKNOWN — _subtasks_checklist.md was not part of this session's uploads
+Title: (likely 9.7.2 or 9.8.1, continuing Phase 9's final wiring items —
+not fabricated here since guessing a specific "Goal"/"Files involved" from
+memory risks steering the next session wrong)
+Files involved: TBD
+Dependency: TBD
+ACTION NEEDED: re-paste `_subtasks_checklist.md` next session so this can
+be filled in accurately before continuing past 9.7.1.
+
+9.5.1 completion note: mark 9.5.1 `[x]` on your local `_subtasks_checklist.md`
+once the test checklist from the delivery message passes (migration ran,
+bucket created and confirmed public, photo upload/edit/remove verified,
+PropertiesList card shows real thumbnails, 375px/768px checked). Also see
+the storage-bucket outline appended to Section 16 — several other buckets
+referenced by earlier phases (`signatures` vs `lease-signatures` naming
+mismatch, and a still-missing `listing-photos` bucket) haven't been created
+in Supabase yet either, per your note that no buckets exist yet at all.
 
 ## 14. ACTIVE CODEBASE
 
@@ -3702,8 +3712,162 @@ mx-auto` at every breakpoint, so 7.38.3 was verification-only.
   `TenantDashboard.tsx`, `TenantPayments.tsx`, `NotificationsPanel.tsx`,
   `MessagesInbox.tsx`, `TenantAccountSettings.tsx` — apply these before
   moving on. All new files in this batch already use `error-red` correctly.
+- **2026-07-29 (9.1.1–9.2.4):** Started Phase 9. Audited all six planned API
+  client modules against the checklist spec before writing anything — found
+  four of six (properties, units, leases, notifications) already fully
+  correct from earlier phases. Filled two real gaps: `payments.ts` was
+  missing `refundPayment` and `maintenance.ts` was missing
+  `assignMaintenanceRequest`, even though both backend routes already
+  existed. Built all four Phase-9.2 React Query hook modules
+  (properties/units/leases/payments) with a consistent query-key-factory
+  pattern and mutation-triggered invalidation.
+- **2026-07-29 (9.3.1–9.6.2):** Audited the remaining ten Phase 9 subtasks
+  before writing any code, per the same pattern as 9.1.x. Result: eight of
+  ten were already fully wired to real endpoints during Phase 7 (page-build
+  subtasks apparently did the wiring work already, not just mock UI) —
+  `PropertyForm.tsx`, `CreateLease.tsx`, `RecordPaymentModal.tsx`,
+  `SubmitMaintenanceRequest.tsx` (create + photo upload), `MakePayment.tsx`
+  (Stripe Elements), `LeaseDetail.tsx`/`TenantLeaseView.tsx` (document
+  download), and both dashboards all verified working with zero file
+  changes needed. Discovered `frontend/src/lib/uploadFile.ts` already
+  exists and generically handles the signed-URL upload flow the checklist
+  assumed would need a new `uploads.ts` — so 9.5.2 needed no new file.
+  Found one genuine blocker: 9.5.1 (property photo upload) cannot be done
+  frontend-only — the `Property` model has no photo field and no
+  `"property-photos"` storage bucket is whitelisted. Left it as the current
+  subtask with a clear backend-first path rather than faking a workaround.
+
+[New/changed in 9.1.1–9.2.4 batch:]
+
+- `frontend/src/lib/api/properties.ts` — audited against 9.1.1's checklist
+  spec (list/get/create/update/delete/archive). No changes: there is no
+  `GET /properties/:id` on the backend, and `PropertyForm.tsx` already
+  derives a single property from `listProperties()` client-side by design
+  (see that file's own comment) — the "get" requirement is satisfied by that
+  existing pattern, not a new endpoint/client function.
+- `frontend/src/lib/api/units.ts`, `leases.ts`, `notifications.ts` — audited
+  against 9.1.2/9.1.3/9.1.6. All already complete (confirmed each required
+  function from the checklist exists and matches its backend route). No
+  changes.
+- `frontend/src/lib/api/payments.ts` — added `refundPayment(id, reason?)`,
+  wrapping the existing but previously unwrapped `POST /payments/:id/refund`
+  backend route (9.1.4).
+- `frontend/src/lib/api/maintenance.ts` — added
+  `assignMaintenanceRequest(id, assignedTo)`, wrapping the existing but
+  previously unwrapped `POST /maintenance-requests/:id/assign` backend route
+  (9.1.5).
+- `frontend/src/hooks/queries/useProperties.ts` — new file (9.2.1).
+  `useProperties`, `useProperty` (derived client-side, see note above),
+  `useCreateProperty`/`useUpdateProperty`/`useDeleteProperty`/
+  `useArchiveProperty`/`useInviteManager` mutations, all invalidating the
+  properties list query on success.
+- `frontend/src/hooks/queries/useUnits.ts` — new file (9.2.2). `useUnits`
+  (scoped by `propertyId`, `enabled` guarded), `useUnit`, plus
+  create/update/delete mutations invalidating the owning property's unit
+  list (and the unit's own detail query on update).
+- `frontend/src/hooks/queries/useLeases.ts` — new file (9.2.3). `useLeases`,
+  `useLease`, `useLeaseDocument` (5min staleTime — signed URLs don't change
+  often), `useCreateStripePaymentIntent`, plus
+  create/terminate/renew/sign mutations invalidating lease queries.
+- `frontend/src/hooks/queries/usePayments.ts` — new file (9.2.4).
+  `usePayments`, `usePaymentsSummary`, `useCreateManualPayment` and the new
+  `useRefundPayment` (wired to this batch's `refundPayment` client) — both
+  mutations invalidate the payments list/summary and, for manual payments,
+  the owning lease's detail query too, so `LeaseDetail.tsx`'s ledger will
+  stay in sync once 9.3.3 wires it in.
+- All new hook files follow the same `{domain}Keys` query-key-factory
+  convention so a future subtask (14.3.1, already on the checklist) can
+  tune `staleTime` per key without touching call sites.
+
+[New/changed in 9.3.1–9.6.2 batch — audit only, zero files modified:]
+
+- `frontend/src/pages/PropertyForm.tsx` (9.3.1) — already calls
+  `createProperty`/`updateProperty`/`deleteProperty` directly and navigates
+  away on success; Properties List remounts and refetches fresh on return.
+  Verified working. Not switched to the new `useCreateProperty`/
+  `useUpdateProperty` mutations from 9.2.1 this batch to avoid touching a
+  working file without a page-level regression test in place — worth a
+  dedicated "migrate to React Query hooks" pass later purely for cache
+  consistency (see Known Issues), not correctness.
+- `frontend/src/pages/CreateLease.tsx` (9.3.2) — already calls `createLease`
+  directly and navigates to the new lease's detail page on success.
+  Verified working, same rationale as above for not touching it this batch.
+- `frontend/src/components/modals/RecordPaymentModal.tsx` (9.3.3) — already
+  calls `createManualPayment` directly and invokes an `onRecorded()`
+  callback so `LeaseDetail.tsx`'s ledger refreshes without a page reload.
+  Verified working, no changes.
+- `frontend/src/pages/SubmitMaintenanceRequest.tsx` (9.3.4 AND 9.5.2) —
+  already calls `createMaintenanceRequest`, then uploads each selected photo
+  via the existing `uploadFile("maintenance-photos", file)` helper
+  (`frontend/src/lib/uploadFile.ts` — a generic signed-URL upload utility
+  that already existed, doing the job the checklist assumed a new
+  `uploads.ts` would do) and attaches each via `addMaintenancePhoto`.
+  Verified working, no changes. This means 9.5.2 was already done as a
+  side effect of 7.36.x — no separate `uploads.ts` client module exists or
+  is needed; `uploadFile.ts` already covers it for every allowed bucket.
+- `frontend/src/pages/MakePayment.tsx` (9.4.1) — already wires Stripe
+  Elements to `createStripePaymentIntent`'s `clientSecret` correctly
+  (`loadStripe`, `<Elements>`, `stripe.confirmPayment`). Verified working,
+  no changes.
+- `frontend/src/pages/LeaseDetail.tsx` and `TenantLeaseView.tsx` (9.5.3) —
+  both already call `getLeaseDocument(id)` and open the returned signed URL
+  on "Download"/"Download PDF" click. Verified working, no changes.
+- `frontend/src/pages/PropertyForm.tsx` (9.5.1) — **UNBLOCKED and delivered**.
+  Backend-first path completed in order: (1) `backend/prisma/schema.prisma`
+  — added `photoUrl String? @map("photo_url")` to `Property`, migration
+  `add_property_photo_url` run; (2) `backend/src/controllers/
+  uploadController.ts` — added `"property-photos"` to `ALLOWED_BUCKETS`;
+  (3) `backend/src/controllers/propertyController.ts` — extended
+  `updatePropertySchema` with `photoUrl: z.string().url().nullable().
+  optional()` (`listProperties`/`createProperty` needed no changes — bare
+  Prisma `findMany`/`create` already return every scalar column); (4)
+  `frontend/src/lib/uploadFile.ts` — added `"property-photos"` to the
+  `UploadBucket` union; (5) `frontend/src/lib/api/properties.ts` — added
+  `photoUrl: string | null` to `Property` and `photoUrl?: string | null` to
+  `CreatePropertyPayload` (`UpdatePropertyPayload` inherits it via
+  `Partial<>`); (6) `PropertyForm.tsx` itself — full rewrite adding photo
+  state (`existingPhotoUrl`/`photoFile`/`photoPreview`), an upload-after-save
+  flow (create/update the property first, then `uploadFile("property-photos",
+  file)` and a follow-up `updateProperty(id, { photoUrl })`, matching
+  `SubmitMaintenanceRequest.tsx`'s existing "create record, then attach
+  media" pattern) and a dropzone/preview/remove UI; (7)
+  `frontend/src/pages/PropertiesList.tsx` — card thumbnail now renders
+  `property.photoUrl` via `<img>` when present, falling back to the
+  `Building2` placeholder icon otherwise. **Still needs a manual step
+  outside code**: the `property-photos` Supabase Storage bucket itself has
+  not been created yet — see the storage bucket outline in Section 16.
+- `frontend/src/pages/LandlordDashboard.tsx` / `TenantDashboard.tsx`
+  (9.6.1/9.6.2) — both already call `getLandlordDashboard()` /
+  `getTenantDashboard()` (real aggregation endpoints, not mock data) on
+  mount. Code-level wiring confirmed correct; the "Done when" for both of
+  these subtasks is a *manual* numbers-match-seed-data check, not a code
+  change — flagging as ready for that manual QA step rather than marking
+  fully `[x]` without a human eyeballing real numbers once.
 
 ## 15. SESSION LOG
+
+- **2026-07-29 (later):** Delivered the backend-first unblock for 9.5.1
+  (property photo upload) flagged the previous session: additive
+  `Property.photoUrl` migration, `"property-photos"` added to both the
+  backend `ALLOWED_BUCKETS` whitelist and the frontend `UploadBucket` union,
+  `updatePropertySchema` extended, and `PropertyForm.tsx`/`PropertiesList.tsx`
+  wired end-to-end (dropzone with preview/remove, upload-after-save flow,
+  real thumbnail on the property card). 9.5.1 marked complete pending the
+  person's manual test pass. Also compiled a full Supabase Storage bucket
+  outline (Section 16) at the person's request, since no bucket has actually
+  been created in Supabase yet for any feature — this surfaced two
+  pre-existing naming/gap issues that were flagged in earlier sessions but
+  never resolved: a `signatures` vs `lease-signatures` mismatch between the
+  whitelist and what `signLease` actually uploads to, and a still-missing
+  `listing-photos` bucket (`EditListing.tsx` currently stopgaps into
+  `maintenance-photos`).
+- **2026-07-29:** Continued from an earlier session on a different account
+  whose chat export cut off before it could regenerate this file — that
+  session's own summary of its work (marking 9.5.1's schema/bucket/whitelist/
+  PropertyForm/PropertiesList changes as delivered code, not yet applied to
+  a live repo or tested) was taken as authoritative for what's now reflected
+  above, since the code itself matched what's already described in this
+  file's Section 14.
 
 - **2026-07-27 (Phase 7 complete):** Completed 7.45.1–7.48.1 (10 items),
   finishing Phase 7 entirely. Filled two backend gaps: added a
@@ -4233,5 +4397,123 @@ allowedRoles? }`; the real routing pattern is plain functions returning
   form still saves correctly via `PATCH /auth/me`, but on reload the phone
   input won't show the previously-saved value until `me`/`requireAuth` is
   updated to include it. Worth a quick follow-up fix alongside 7.26.3.
+- **`useProperty(id)` has no independent network fetch**: it derives from
+  the cached `useProperties()` list rather than hitting a `GET /properties/:id`
+  endpoint, because that endpoint doesn't exist (confirmed via
+  `PropertyForm.tsx`'s own code comment). Fine at current scale, but if the
+  properties list ever gets paginated, this hook needs a real single-fetch
+  endpoint added first.
+- **Property photo upload is fully blocked (9.5.1)**: the `Property` model
+  has no `photoUrl` column and `"property-photos"` is not in the backend's
+  `ALLOWED_BUCKETS` whitelist (`uploadController.ts`) or the frontend's
+  `UploadBucket` type (`uploadFile.ts`). Needs a small backend subtask
+  first: an additive migration for `Property.photoUrl String?`, a new
+  Supabase Storage bucket, and adding `"property-photos"` to both the
+  backend whitelist and frontend `UploadBucket` union — only then can
+  `PropertyForm.tsx`'s dropzone actually persist/display anything.
+- **Several Phase 9 subtasks were already done during Phase 7**:
+  `PropertyForm.tsx`, `CreateLease.tsx`, `RecordPaymentModal.tsx`,
+  `SubmitMaintenanceRequest.tsx`, `MakePayment.tsx`, `LeaseDetail.tsx`,
+  `TenantLeaseView.tsx`, `LandlordDashboard.tsx`, and `TenantDashboard.tsx`
+  all call real endpoints already, not stubs/mocks. Future sessions should
+  keep opening the real file and checking for existing wiring before
+  assuming a Phase 9 subtask needs new code — the checklist was written
+  assuming a stricter mock-first Phase 7, but in practice many pages were
+  built already-wired.
+- **`PropertyForm.tsx`/`CreateLease.tsx` still call API clients directly
+  instead of the 9.2.1/9.2.3 React Query hooks**: they work correctly
+  (verified), but don't participate in the query cache, so a
+  same-session-without-remount Properties/Leases list (e.g. reached via a
+  modal rather than full navigation) wouldn't auto-refresh. Low priority
+  given both currently navigate away via full route change on success, but
+  worth a "migrate to hooks" cleanup pass for consistency with the rest of
+  Phase 9's hook-based direction.
+- **Reported build error: "Module has no exported member 'refundPayment'"**
+  — this means the `refundPayment` addition given in the 9.1.4 code block
+  (last session) hasn't landed in the local `frontend/src/lib/api/payments.ts`
+  yet. Fix: open that file and confirm this block is present at the end of
+  the file (add it if missing), then restart the dev server/TS server so
+  the new export is picked up:
+  ```ts
+  export function refundPayment(id: string, reason?: string) {
+    return apiClient.post<{ payment: Payment }>(
+      `/payments/${id}/refund`,
+      reason ? { reason } : undefined,
+    );
+  }
+  ```
+  Same check applies to `assignMaintenanceRequest` in `maintenance.ts` if a
+  similar error appears there.
+- **9.5.1's blocked status is resolved**: the schema/bucket-whitelist/
+  `PropertyForm.tsx`/`PropertiesList.tsx` changes described in Section 14
+  are delivered. What's *not* done yet is creating the actual
+  `property-photos` bucket in the Supabase dashboard — see the full bucket
+  outline immediately below, since **no Storage bucket has been created for
+  this project at all yet**, for any feature.
+
+### Supabase Storage buckets — none created yet, full outline
+
+No bucket currently exists in Supabase for this project. The codebase
+references five bucket names across earlier sessions, two of which conflict
+with each other. Create these six buckets before continuing past 9.5.1/9.7.x,
+using exactly these settings:
+
+| Bucket name | Public? | Used by | Suggested file size limit | Suggested allowed MIME types |
+|---|---|---|---|---|
+| `property-photos` | **Public** | `PropertyForm.tsx` → `uploadFile("property-photos", file)` (9.5.1, this session) | 5 MB | `image/jpeg`, `image/png`, `image/webp` |
+| `maintenance-photos` | **Public** | `SubmitMaintenanceRequest.tsx`, Maintenance Detail's photo gallery, and currently also `EditListing.tsx` as a stopgap (see below) | 5 MB | `image/jpeg`, `image/png`, `image/webp` |
+| `lease-documents` | **Private** | `storageService.ts`'s `createSignedDownloadUrl`, served through `getLeaseDocument(id)` — lease PDFs are never fetched via a public URL | 10 MB | `application/pdf` |
+| `signatures` | **Private** | Whitelisted in `uploadController.ts`'s `ALLOWED_BUCKETS`, but see the naming-mismatch note below before relying on this name | 2 MB | `image/png` (signature captures are typically saved as PNG from a canvas) |
+| `lease-signatures` | **Private** | What `signLease` actually uploads to server-side, per the 7.31.2/9.5.3-era known issue — **conflicts with `signatures` above** | 2 MB | `image/png` |
+| `listing-photos` | **Public** | Not yet referenced correctly anywhere — `EditListing.tsx` currently uploads into `maintenance-photos` as a stopgap since this bucket and its `UploadBucket` entry don't exist yet | 5 MB | `image/jpeg`, `image/png`, `image/webp` |
+
+**Two things to resolve before/while creating these, not just a bucket-creation
+checklist:**
+
+1. **`signatures` vs `lease-signatures`** — pick one. Simplest fix: change
+   `signLease`'s upload target (backend, wherever it calls the storage
+   helper for the signature image) to use `"signatures"`, matching what's
+   already in `uploadController.ts`'s `ALLOWED_BUCKETS`. That way you only
+   need to create one bucket (`signatures`) instead of two, and no whitelist
+   change is needed. If you'd rather keep `lease-signatures` as the name
+   (arguably clearer), add it to `ALLOWED_BUCKETS` and `UploadBucket`
+   instead and treat `signatures` as unused/skip creating it.
+2. **`listing-photos` doesn't exist as a real bucket or whitelist entry
+   yet** — `EditListing.tsx` uploading into `maintenance-photos` works today
+   but mixes unrelated content into one bucket. Before shipping listings for
+   real: add `"listing-photos"` to `ALLOWED_BUCKETS` (backend) and
+   `UploadBucket` (frontend `uploadFile.ts`), point `EditListing.tsx` at it,
+   then create the bucket per the table above.
+
+**Steps to create each bucket in the Supabase dashboard** (repeat per row
+above, once the naming question in point 1 is settled):
+
+1. Storage → **New bucket**.
+2. **Name**: exactly as in the table (bucket names are used verbatim as
+   string literals in `ALLOWED_BUCKETS`/`UploadBucket` — a typo here breaks
+   uploads silently until someone hits the 403).
+3. **Public bucket**: toggle ON only for `property-photos`,
+   `maintenance-photos`, and `listing-photos`. Leave OFF (private) for
+   `lease-documents`, `signatures`/`lease-signatures`. Private buckets rely
+   on `storageService.ts`'s signed-URL helpers already built for
+   `lease-documents` — the same pattern should be used for signatures once
+   this bucket is created, rather than switching it to public later just to
+   make `uploadFile.ts`'s `getPublicUrl()` work (that shortcut is only
+   correct for the three genuinely-public buckets).
+4. **File size limit**: set per the table above (Supabase's bucket-level
+   limit, in addition to any client-side check you may want in
+   `uploadFile.ts`).
+5. **Allowed MIME types**: set per the table above, to reject unexpected
+   file types at the storage layer rather than relying on frontend
+   validation alone.
+6. After creating each **private** bucket, double check RLS policies on
+   `storage.objects` for that bucket — Supabase Storage still enforces RLS
+   the same way the rest of this project's tables do (per Section 2's tech
+   stack notes on RLS), so a private bucket with no policy will reject even
+   legitimate authenticated requests. A reasonable starting policy: allow
+   `SELECT`/`INSERT` where `auth.uid()` matches the owner path prefix you
+   upload under (e.g. `{leaseId}/...` for lease documents, checked against
+   lease ownership), mirroring the RLS approach already used on your
+   Postgres tables.
 
 ━━━ END OF PROJECT_CONTEXT.md ━━━

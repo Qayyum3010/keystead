@@ -11,6 +11,7 @@ export interface Property {
   postalCode: string;
   country: string;
   currency: string;
+  photoUrl: string | null;
   isArchived: boolean;
   createdAt: string;
   updatedAt: string;
@@ -25,6 +26,7 @@ export interface CreatePropertyPayload {
   postalCode: string;
   country?: string;
   currency?: string;
+  photoUrl?: string | null;
 }
 
 export type UpdatePropertyPayload = Partial<CreatePropertyPayload>;

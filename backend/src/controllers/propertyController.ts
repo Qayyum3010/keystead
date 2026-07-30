@@ -21,7 +21,9 @@ export const createPropertySchema = z.object({
   currency: z.string().optional(),
 });
 
-export const updatePropertySchema = createPropertySchema.partial();
+export const updatePropertySchema = createPropertySchema.partial().extend({
+  photoUrl: z.string().url().nullable().optional(),
+});
 
 // ── Invite manager (existing, unchanged) ────────────────
 

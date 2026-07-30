@@ -223,7 +223,9 @@ const leaseInclude = {
     select: {
       id: true,
       unitNumber: true,
-      property: { select: { id: true, name: true, addressLine1: true, city: true, state: true } },
+      property: {
+        select: { id: true, name: true, addressLine1: true, city: true, state: true },
+      },
     },
   },
   tenant: { select: { id: true, fullName: true } },
@@ -517,7 +519,7 @@ export const signLeaseSchema = z.object({
     .regex(/^data:image\/png;base64,/, "Expected a base64 PNG data URL"),
 });
 
-const LEASE_SIGNATURES_BUCKET = "lease-signatures";
+const LEASE_SIGNATURES_BUCKET = "signatures";
 
 export async function signLease(req: Request, res: Response) {
   const user = req.user!;

@@ -70,6 +70,7 @@ model Property {
   postalCode   String   @map("postal_code")
   country      String   @default("US")
   currency     String   @default("USD")
+  photoUrl     String?  @map("photo_url")
   isArchived   Boolean  @default(false) @map("is_archived")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")

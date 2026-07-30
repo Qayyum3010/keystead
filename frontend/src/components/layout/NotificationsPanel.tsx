@@ -50,7 +50,7 @@ export default function NotificationsPanel() {
       }
     }
     refresh();
-    const interval = setInterval(refresh, 60_000);
+    const interval = setInterval(refresh, 30_000);
     return () => {
       cancelled = true;
       clearInterval(interval);

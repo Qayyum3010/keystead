@@ -79,3 +79,10 @@ export function createManualPayment(
     payload,
   );
 }
+
+export function refundPayment(id: string, reason?: string) {
+  return apiClient.post<{ payment: Payment }>(
+    `/payments/${id}/refund`,
+    reason ? { reason } : undefined,
+  );
+}
